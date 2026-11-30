@@ -21,8 +21,8 @@ import TimestampValue from "../../../components/IndividualPageContent/ContentVal
 import {LearnMoreTooltip} from "../../../components/IndividualPageContent/LearnMoreTooltip";
 import StyledTooltip from "../../../components/StyledTooltip";
 import {TransactionStatus} from "../../../components/TransactionStatus";
-import {type TranslateVars, useTranslation} from "../../../i18n";
 import {useNetworkName} from "../../../global-config/GlobalConfig";
+import {type TranslateVars, useTranslation} from "../../../i18n";
 import type {NetworkName} from "../../../lib/constants";
 import {standardizeAddress, tryStandardizeAddress} from "../../../utils";
 import {extractEntryFunctionPayload} from "../../../utils/cliCommand";
@@ -49,7 +49,15 @@ import {
   confidentialAssetEventParsers,
   parseConfidentialAssetFromPayload,
 } from "../confidentialAsset/parseConfidentialAssetEvents";
+import {
+  type FungibleAssetBurn,
+  parseFungibleAssetBurnEvent,
+} from "../fungibleAsset/parseFungibleAssetBurnEvent";
 import {getLearnMoreTooltip} from "../helpers";
+import {
+  parseThalaCollectFeesEvent,
+  type ThalaCollectFees,
+} from "../thala/parseThalaCollectFeesEvent";
 import {
   findCoinData,
   getTransactionAmount,
@@ -73,7 +81,7 @@ type EconiaState = {
 
 type AssetData = {
   asset: string;
-  amount: number;
+  amount: number | string;
 };
 
 // Fetched from https://aptos-mainnet-econia.nodeinfra.com/markets
@@ -405,6 +413,8 @@ type EventAction =
   | ClaimFeesAndRewards
   | TokenMint
   | TokenBurn
+  | FungibleAssetBurn
+  | ThalaCollectFees
   | LiquidStaking
   | ObjectTransfer
   | FungibleAssetTransfer
@@ -769,11 +779,12 @@ function parseFungibleAssetTransferFromPayload(
   return undefined;
 }
 
-function TransactionActionsRow({
+export function TransactionActionsRow({
   transaction,
 }: {
   transaction: Types.Transaction;
 }) {
+  const networkName = useNetworkName();
   const events: Types.Event[] =
     "events" in transaction ? transaction.events : [];
 
@@ -794,6 +805,16 @@ function TransactionActionsRow({
       if (result) {
         actions.push(result);
       }
+    }
+
+    if ("success" in transaction && transaction.success) {
+      const burn = parseFungibleAssetBurnEvent(event, networkName);
+      if (burn) actions.push(burn);
+      const collectedFees = parseThalaCollectFeesEvent(
+        event,
+        transaction.changes,
+      );
+      if (collectedFees) actions.push(collectedFees);
     }
 
     // Try Econia parser
@@ -844,7 +865,6 @@ function TransactionActionsRow({
   }
 
   const {data: coinData} = useGetCoinList();
-  const networkName = useNetworkName();
   const enrichedActions = enrichCctpBridgeInActions(events, actions);
 
   return (
@@ -869,6 +889,8 @@ function TransactionActionsRow({
             return nftMintAction(action, i);
           case "token burn":
             return nftBurnAction(action, i);
+          case "fungible asset burn":
+            return fungibleAssetBurnAction(action, i);
           case "object transfer":
             return objectTransferAction(action, i);
           case "fungible asset transfer":
@@ -1326,7 +1348,7 @@ const liquidityAction = (
 
 const claimAction = (
   coinData: {data: CoinDescription[]} | undefined,
-  action: ClaimFeesAndRewards,
+  action: ClaimFeesAndRewards | ThalaCollectFees,
   i: number,
 ) => {
   return (
@@ -1573,6 +1595,33 @@ const nftBurnAction = (action: TokenBurn, i: number) => {
     </Box>
   );
 };
+
+const fungibleAssetBurnAction = (action: FungibleAssetBurn, i: number) => (
+  <Box
+    key={`action-${i}`}
+    sx={{
+      marginBottom: 1,
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "center",
+      columnGap: 1,
+      rowGap: 0.5,
+      width: "100%",
+    }}
+  >
+    <TxnCopy messageKey="txn.action.burned" />
+    <CurrencyValue
+      amount={action.amount}
+      decimals={action.decimals}
+      currencyCode={action.symbol}
+    />
+    <HashButton
+      hash={action.asset}
+      type={HashType.FUNGIBLE_ASSET}
+      size="small"
+    />
+  </Box>
+);
 
 const objectTransferAction = (action: ObjectTransfer, i: number) => {
   return (
