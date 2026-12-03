@@ -816,6 +816,20 @@ export const tr = {
     },
     multisigEntity: "Multisig İşlemi",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Kuantum Sonrası",
+      chipWithScheme: "Kuantum Sonrası · {schemes}",
+      title: "Kuantum Sonrası İmza",
+      description:
+        "Kuantum bilgisayar saldırılarına dayanacak şekilde tasarlanmış kuantum sonrası (kuantuma dayanıklı) imza ({schemes}) ile imzalandı (AIP-137).",
+      partialNote: "Kuantum sonrası imzalayan(lar): {roles}.",
+      learnMoreAip137: "Daha fazla bilgi (AIP-137)",
+      ariaLabel: "Kuantum sonrası imza ({schemes})",
+      roleSender: "Gönderici",
+      roleSecondarySigner: "İkincil imzalayan",
+      roleFeePayer: "Ücret ödeyici",
+    },
     hashUnavailable: "İşlem hash'i indexer'dan alınamadı",
     debugInfo: "İşlem Hata Ayıklama Bilgisi",
     apiLinkLabel: "İşlem {hash}",
@@ -2170,9 +2184,13 @@ export const tr = {
     secondarySignerAddressN: "İkincil imzalayan {n} (adres)",
     secp256k1PubKeyDesc: "Sıkıştırılmamış secp256k1 genel anahtarı (hex).",
     ed25519PubKeyDesc: "32 baytlık Ed25519 genel anahtarı (hex).",
+    slhDsaPubKeyDesc:
+      "32 baytlık kuantum sonrası SLH-DSA-SHA2-128s açık anahtarı (hex).",
     secp256k1SigDesc: "İmzalama iletisi üzerindeki ECDSA imzası (hex).",
     ed25519SigDesc:
       "İmzalama iletisi üzerindeki 64 baytlık Ed25519 imzası (hex).",
+    slhDsaSigDesc:
+      "İmza mesajı üzerinde 7.856 baytlık kuantum sonrası SLH-DSA-SHA2-128s imzası (hex).",
     thresholdDesc: "Gerekli minimum imza sayısı.",
     bitmapDesc: "Hangi anahtarların imzaladığının bit maskesi.",
     senderDesc: "Birincil imzalayan doğrulayıcısı.",

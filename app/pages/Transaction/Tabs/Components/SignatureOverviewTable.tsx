@@ -1,11 +1,28 @@
-import {Box, Paper, Table, TableRow, Typography, useTheme} from "@mui/material";
+import {
+  Box,
+  Paper,
+  Stack,
+  Table,
+  TableRow,
+  Typography,
+  useTheme,
+} from "@mui/material";
 import type React from "react";
-import {type TranslateVars, useTranslation} from "../../../../i18n";
 import HashButton, {HashType} from "../../../../components/HashButton";
 import EmptyValue from "../../../../components/IndividualPageContent/ContentValue/EmptyValue";
 import JsonViewCard from "../../../../components/IndividualPageContent/JsonViewCard";
+import {
+  PostQuantumBadge,
+  PostQuantumSignatureBanner,
+} from "../../../../components/PostQuantumBadge";
 import GeneralTableBody from "../../../../components/Table/GeneralTableBody";
 import GeneralTableCell from "../../../../components/Table/GeneralTableCell";
+import {type TranslateVars, useTranslation} from "../../../../i18n";
+import {
+  extractPostQuantumSignatureInfo,
+  humanizePostQuantumScheme,
+  isPostQuantumKeyOrSignatureType,
+} from "../../../../utils/postQuantumSignature";
 
 /** Lets wide hash chips / JSON scroll horizontally on narrow screens without clipping. */
 const signatureTableScrollBoxSx = {
@@ -135,11 +152,46 @@ function humanizeSignatureType(type: string): string {
     ed25519_signature: "Ed25519",
     multi_ed25519_signature: "Multi-Ed25519",
     single_sender: "Single sender",
+    single_key_signature: "Single key",
+    multi_key_signature: "MultiKey",
     multi_agent_signature: "Multi-agent",
     fee_payer_signature: "Fee payer",
     secp256k1_ecdsa_signature: "Secp256k1 ECDSA",
   };
   return map[type] ?? type.replaceAll("_", " ");
+}
+
+function SubTypeValue({rawType}: {rawType: string}) {
+  if (!isPostQuantumKeyOrSignatureType(rawType)) {
+    return <>{rawType}</>;
+  }
+  const scheme = humanizePostQuantumScheme(rawType);
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      sx={{alignItems: "center", flexWrap: "wrap"}}
+    >
+      <span>{scheme}</span>
+      <PostQuantumBadge
+        variant="inline"
+        info={{
+          schemes: [scheme],
+          rawTypes: [rawType],
+          signerRoles: ["sender"],
+          allSignersPostQuantum: true,
+        }}
+      />
+    </Stack>
+  );
+}
+
+function isSlhDsaSha2_128s(rawType: string): boolean {
+  return (
+    isPostQuantumKeyOrSignatureType(rawType) &&
+    humanizePostQuantumScheme(rawType) === "SLH-DSA-SHA2-128s"
+  );
 }
 
 function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
@@ -248,7 +300,94 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
     );
   }
 
-  if (sigType === "single_sender") {
+  if (
+    sigType === "single_sender" ||
+    sigType === "single_key_signature" ||
+    sigType === "multi_key_signature"
+  ) {
+    if (Array.isArray(o.public_keys) && Array.isArray(o.signatures)) {
+      const publicKeys = o.public_keys.filter(
+        (pk): pk is Record<string, unknown> =>
+          Boolean(pk) && typeof pk === "object" && !Array.isArray(pk),
+      );
+      const signatures = o.signatures.filter(
+        (entry): entry is Record<string, unknown> =>
+          Boolean(entry) && typeof entry === "object" && !Array.isArray(entry),
+      );
+      return (
+        <>
+          <SignatureFieldRow labelKey="signature.scheme">
+            {humanizeSignatureType(
+              sigType === "single_sender" ? "multi_key_signature" : sigType,
+            )}
+          </SignatureFieldRow>
+          {typeof o.signatures_required === "string" ||
+          typeof o.signatures_required === "number" ? (
+            <SignatureFieldRow
+              labelKey="signature.threshold"
+              descriptionKey="signature.thresholdDesc"
+            >
+              {String(o.signatures_required)}
+            </SignatureFieldRow>
+          ) : null}
+          {publicKeys.map((pk, i) => {
+            const pkType = typeof pk.type === "string" ? pk.type : "";
+            const pkVal = isHexString(pk.value) ? pk.value : undefined;
+            return (
+              <SignatureFieldRow
+                // biome-ignore lint/suspicious/noArrayIndexKey: positional MultiKey public keys may repeat
+                key={`mk-pk-${pkType}-${i}`}
+                labelKey="signature.publicKeyN"
+                labelVars={{n: i + 1}}
+                descriptionKey={
+                  isSlhDsaSha2_128s(pkType)
+                    ? "signature.slhDsaPubKeyDesc"
+                    : undefined
+                }
+              >
+                <Stack spacing={0.5}>
+                  {pkType ? <SubTypeValue rawType={pkType} /> : null}
+                  {pkVal ? (
+                    <HashButton hash={pkVal} type={HashType.OTHERS} />
+                  ) : null}
+                </Stack>
+              </SignatureFieldRow>
+            );
+          })}
+          {signatures.map((entry, i) => {
+            const inner =
+              entry.signature &&
+              typeof entry.signature === "object" &&
+              !Array.isArray(entry.signature)
+                ? (entry.signature as Record<string, unknown>)
+                : entry;
+            const innerType = typeof inner.type === "string" ? inner.type : "";
+            const innerVal = isHexString(inner.value) ? inner.value : undefined;
+            return (
+              <SignatureFieldRow
+                // biome-ignore lint/suspicious/noArrayIndexKey: positional MultiKey signatures
+                key={`mk-sig-${innerType}-${i}`}
+                labelKey="signature.signatureN"
+                labelVars={{n: i + 1}}
+                descriptionKey={
+                  isSlhDsaSha2_128s(innerType)
+                    ? "signature.slhDsaSigDesc"
+                    : undefined
+                }
+              >
+                <Stack spacing={0.5}>
+                  {innerType ? <SubTypeValue rawType={innerType} /> : null}
+                  {innerVal ? (
+                    <HashButton hash={innerVal} type={HashType.OTHERS} />
+                  ) : null}
+                </Stack>
+              </SignatureFieldRow>
+            );
+          })}
+        </>
+      );
+    }
+
     const pk = o.public_key;
     const signaturePayload = o.signature;
     if (
@@ -261,31 +400,96 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
     ) {
       const pkRec = pk as Record<string, unknown>;
       const sigRec = signaturePayload as Record<string, unknown>;
+      const pkType = typeof pkRec.type === "string" ? pkRec.type : "";
+      const innerSigType = typeof sigRec.type === "string" ? sigRec.type : "";
       return (
         <>
           <SignatureFieldRow labelKey="signature.scheme">
             {humanizeSignatureType(sigType)}
           </SignatureFieldRow>
-          {typeof pkRec.type === "string" ? (
+          {pkType ? (
             <SignatureFieldRow labelKey="signature.publicKeyType">
-              {pkRec.type}
+              <SubTypeValue rawType={pkType} />
             </SignatureFieldRow>
           ) : null}
           {isHexString(pkRec.value) ? (
-            <SignatureFieldRow labelKey="signature.publicKey">
+            <SignatureFieldRow
+              labelKey="signature.publicKey"
+              descriptionKey={
+                isSlhDsaSha2_128s(pkType)
+                  ? "signature.slhDsaPubKeyDesc"
+                  : undefined
+              }
+            >
               <HashButton hash={pkRec.value} type={HashType.OTHERS} />
             </SignatureFieldRow>
           ) : null}
-          {typeof sigRec.type === "string" ? (
+          {innerSigType ? (
             <SignatureFieldRow labelKey="signature.signatureType">
-              {sigRec.type}
+              <SubTypeValue rawType={innerSigType} />
             </SignatureFieldRow>
           ) : null}
           {isHexString(sigRec.value) ? (
-            <SignatureFieldRow labelKey="signature.signature">
+            <SignatureFieldRow
+              labelKey="signature.signature"
+              descriptionKey={
+                isSlhDsaSha2_128s(innerSigType)
+                  ? "signature.slhDsaSigDesc"
+                  : undefined
+              }
+            >
               <HashButton hash={sigRec.value} type={HashType.OTHERS} />
             </SignatureFieldRow>
           ) : null}
+        </>
+      );
+    }
+
+    if (
+      isHexString(o.public_key) &&
+      isHexString(o.signature) &&
+      (typeof o.public_key_type === "string" ||
+        typeof o.any_signature_type === "string")
+    ) {
+      const pkType =
+        typeof o.public_key_type === "string" ? o.public_key_type : "";
+      const innerSigType =
+        typeof o.any_signature_type === "string" ? o.any_signature_type : "";
+      return (
+        <>
+          <SignatureFieldRow labelKey="signature.scheme">
+            {humanizeSignatureType(sigType)}
+          </SignatureFieldRow>
+          {pkType ? (
+            <SignatureFieldRow labelKey="signature.publicKeyType">
+              <SubTypeValue rawType={pkType} />
+            </SignatureFieldRow>
+          ) : null}
+          <SignatureFieldRow
+            labelKey="signature.publicKey"
+            descriptionKey={
+              isSlhDsaSha2_128s(pkType)
+                ? "signature.slhDsaPubKeyDesc"
+                : undefined
+            }
+          >
+            <HashButton hash={o.public_key} type={HashType.OTHERS} />
+          </SignatureFieldRow>
+          {innerSigType ? (
+            <SignatureFieldRow labelKey="signature.signatureType">
+              <SubTypeValue rawType={innerSigType} />
+            </SignatureFieldRow>
+          ) : null}
+          <SignatureFieldRow
+            labelKey="signature.signature"
+            descriptionKey={
+              isSlhDsaSha2_128s(innerSigType)
+                ? "signature.slhDsaSigDesc"
+                : undefined
+            }
+          >
+            <HashButton hash={o.signature} type={HashType.OTHERS} />
+          </SignatureFieldRow>
         </>
       );
     }
@@ -345,6 +549,7 @@ export default function SignatureOverviewTable({
 
   const s = signature as Record<string, unknown>;
   const typeField = typeof s.type === "string" ? s.type : "";
+  const pqInfo = extractPostQuantumSignatureInfo(signature);
 
   let body: React.ReactNode;
 
@@ -356,7 +561,11 @@ export default function SignatureOverviewTable({
     body = <AccountSignatureRows sig={signature} />;
   } else if (typeField === "multi_ed25519_signature") {
     body = <AccountSignatureRows sig={signature} />;
-  } else if (typeField === "single_sender") {
+  } else if (
+    typeField === "single_sender" ||
+    typeField === "single_key_signature" ||
+    typeField === "multi_key_signature"
+  ) {
     body = <AccountSignatureRows sig={signature} />;
   } else if (typeField === "multi_agent_signature") {
     body = (
@@ -547,6 +756,7 @@ export default function SignatureOverviewTable({
 
   return (
     <Paper variant="outlined" sx={{overflow: "hidden", maxWidth: "100%"}}>
+      {pqInfo ? <PostQuantumSignatureBanner info={pqInfo} /> : null}
       <Box sx={signatureTableScrollBoxSx}>
         <Table
           size="small"

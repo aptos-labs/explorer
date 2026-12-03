@@ -2,10 +2,12 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import {Chip, Stack, Typography} from "@mui/material";
 import type {Types} from "~/types/aptos";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
+import {PostQuantumBadge} from "../../components/PostQuantumBadge";
 import TitleHashButton, {HashType} from "../../components/TitleHashButton";
 import {TransactionType} from "../../components/TransactionType";
 import {useTranslation} from "../../i18n";
 import {truncateAddress} from "../../utils";
+import {getTransactionPostQuantumInfo} from "../../utils/postQuantumSignature";
 import {rewriteTxnTab} from "../../utils/routeRedirects";
 import {getTransactionTabHeadLabel} from "./transactionTabMeta";
 import {isMultisigTransaction} from "./utils";
@@ -26,6 +28,7 @@ export default function TransactionTitle({
   const {t} = useTranslation();
   const version = "version" in transaction ? transaction.version : undefined;
   const isMultisig = isMultisigTransaction(transaction);
+  const pqInfo = getTransactionPostQuantumInfo(transaction);
 
   const titleLabel = isMultisig ? t("txn.multisigEntity") : t("txn.entity");
   const tab = rewriteTxnTab(pathTab);
@@ -61,6 +64,9 @@ export default function TransactionTitle({
           transaction.type,
           isMultisig ? "multisig" : "",
           isMultisig ? "multi-signature" : "",
+          pqInfo ? "post-quantum" : "",
+          pqInfo ? "quantum-resistant" : "",
+          ...(pqInfo?.schemes ?? []),
           version ? `version ${version}` : "",
         ].filter(Boolean)}
         canonicalPath={`/txn/${urlTxnHashOrVersion}/${tab}`}
@@ -68,6 +74,7 @@ export default function TransactionTitle({
       <Stack
         direction="row"
         spacing={1.5}
+        useFlexGap
         sx={{alignItems: "center", flexWrap: "wrap"}}
       >
         <Typography variant="h3" component="h1">
@@ -82,6 +89,7 @@ export default function TransactionTitle({
             sx={{fontWeight: 600}}
           />
         )}
+        {pqInfo && <PostQuantumBadge info={pqInfo} variant="title" />}
       </Stack>
       {transaction.hash ? (
         <TitleHashButton hash={transaction.hash} type={HashType.TRANSACTION} />

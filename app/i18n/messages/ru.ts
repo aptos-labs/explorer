@@ -817,6 +817,20 @@ export const ru = {
     },
     multisigEntity: "Транзакция с мультиподписью",
     multisigChip: "Мультиподпись",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Постквантовая",
+      chipWithScheme: "Постквантовая · {schemes}",
+      title: "Постквантовая подпись",
+      description:
+        "Подписано постквантовой (квантово-устойчивой) подписью ({schemes}), защищённой от атак квантовых компьютеров (AIP-137).",
+      partialNote: "Постквантовые подписанты: {roles}.",
+      learnMoreAip137: "Подробнее (AIP-137)",
+      ariaLabel: "Постквантовая подпись ({schemes})",
+      roleSender: "Отправитель",
+      roleSecondarySigner: "Дополнительный подписант",
+      roleFeePayer: "Плательщик комиссии",
+    },
     hashUnavailable: "Хеш транзакции недоступен из индексатора",
     debugInfo: "Отладочная информация транзакции",
     apiLinkLabel: "Транзакция {hash}",
@@ -2169,9 +2183,13 @@ export const ru = {
     secondarySignerAddressN: "Дополнительный подписант {n} (адрес)",
     secp256k1PubKeyDesc: "Несжатый открытый ключ secp256k1 (hex).",
     ed25519PubKeyDesc: "32-байтовый открытый ключ Ed25519 (hex).",
+    slhDsaPubKeyDesc:
+      "32-байтовый постквантовый открытый ключ SLH-DSA-SHA2-128s (hex).",
     secp256k1SigDesc: "Подпись ECDSA по подписываемому сообщению (hex).",
     ed25519SigDesc:
       "64-байтовая подпись Ed25519 по подписываемому сообщению (hex).",
+    slhDsaSigDesc:
+      "7856-байтовая постквантовая подпись SLH-DSA-SHA2-128s для подписываемого сообщения (hex).",
     thresholdDesc: "Минимальное требуемое число подписей.",
     bitmapDesc: "Битовая маска того, какие ключи подписали.",
     senderDesc: "Аутентификатор основного подписанта.",

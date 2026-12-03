@@ -817,6 +817,20 @@ export const ha = {
     },
     multisigEntity: "Ma'amalar multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Bayan-Kwantam",
+      chipWithScheme: "Bayan-Kwantam · {schemes}",
+      title: "Sa Hannu na Bayan-Kwantam",
+      description:
+        "An sanya hannu da sa hannu na bayan-kwantam (mai juriya ga kwantam) ({schemes}) wanda aka tsara don karewa daga hare-haren kwamfutocin kwantam (AIP-137).",
+      partialNote: "Masu sanya hannu na bayan-kwantam: {roles}.",
+      learnMoreAip137: "Ƙara koyo (AIP-137)",
+      ariaLabel: "Sa hannu na bayan-kwantam ({schemes})",
+      roleSender: "Mai aikawa",
+      roleSecondarySigner: "Mai sanya hannu na biyu",
+      roleFeePayer: "Mai biyan kuɗin aiki",
+    },
     hashUnavailable: "Hash na ma'amala ba ya samuwa daga indexer",
     debugInfo: "Bayanai na gyaran ma'amala",
     apiLinkLabel: "Ma'amala {hash}",
@@ -2191,8 +2205,12 @@ export const ha = {
     secondarySignerAddressN: "Mai sa hannu na biyu {n} (adireshi)",
     secp256k1PubKeyDesc: "Maɓallin jama'a na secp256k1 da ba a matsa ba (hex).",
     ed25519PubKeyDesc: "Maɓallin jama'a na Ed25519 na bytes 32 (hex).",
+    slhDsaPubKeyDesc:
+      "Maɓallin jama'a na bayan-kwantam SLH-DSA-SHA2-128s mai baiti 32 (hex).",
     secp256k1SigDesc: "Sa hannun ECDSA a kan saƙon sa hannu (hex).",
     ed25519SigDesc: "Sa hannun Ed25519 na bytes 64 a kan saƙon sa hannu (hex).",
+    slhDsaSigDesc:
+      "Sa hannu na bayan-kwantam SLH-DSA-SHA2-128s mai baiti 7,856 akan saƙon sa hannu (hex).",
     thresholdDesc: "Mafi ƙarancin adadin sa hannun da ake buƙata.",
     bitmapDesc: "Alamar bite na waɗanne maɓalli aka sa hannu.",
     senderDesc: "Mai tabbatarwa na mai sa hannu na farko.",

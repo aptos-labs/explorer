@@ -337,6 +337,16 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 | **Data source** | Transaction body (payload, events, write-set) plus indexer `fungible_asset_activities` already used by FEAT-TXN-003. **No extra REST/view walk.** A client-side call-graph tracker is stubbed (`CLIENT_SIDE_PAYMENT_TRACKER.enabled = false`) because it would multiply API usage. |
 | **Empty** | The tab is not shown when no payment step is identified. If the panel still renders (tests, overridden tab lists), it explains "Network fees only" or "No payment identified". Failed user transactions still describe the intended payment, prefixed as failed. |
 
+### FEAT-TXN-017 — Post-Quantum Signature Indicator
+
+| Aspect | Detail |
+|--------|--------|
+| **Detection** | `extractPostQuantumSignatureInfo` / `getTransactionPostQuantumInfo` (`app/utils/postQuantumSignature.ts`): detects post-quantum signatures (AIP-137 `SLH-DSA-SHA2-128s` — both aptos-core REST `slh_dsa__sha2_128s` and TS SDK / indexer `slh_dsa_sha2_128s` — plus forward-compatible NIST PQC families such as ML-DSA and FN-DSA) across `single_sender`, `single_key_signature`, `multi_key_signature` (checking actual signing entries), `multi_agent_signature`, `fee_payer_signature`, and indexer-reconstructed flat signature rows. |
+| **Transaction tables** | `TransactionsTable` (desktop `Version` cell and mobile `TransactionCard`) shows an unmistakable lock + `PQ` pill (`PostQuantumTransactionBadge` `variant="compact"`) with an explainer tooltip naming the PQ scheme and linking to AIP-137. Mobile `TransactionDetailDialog` shows the full lock + `Post-Quantum` chip. |
+| **Transaction detail header** | `Transaction/Title.tsx` shows a prominent lock + `Post-Quantum · <scheme>` chip next to the `<h1>` (visible across all tabs for user and pending transactions) and adds `post-quantum`, `quantum-resistant`, and the scheme name to `PageMetadata` keywords. |
+| **Signature breakdown** | `SignatureOverviewTable` renders a `PostQuantumSignatureBanner` (lock icon, "Post-Quantum Signature" title, scheme chip, quantum-resistant explanation, partial-signer note when only some signers are PQ, and AIP-137 link), humanizes `slh_dsa__sha2_128s` / `slh_dsa_sha2_128s` to `SLH-DSA-SHA2-128s` with inline `Post-Quantum` lock badges and 32-byte / 7,856-byte descriptions, and formats `single_key_signature` / `multi_key_signature` as structured rows instead of raw JSON. |
+| **Account Info** | `accountKeyType.ts` recognizes `SLH-DSA-SHA2-128s` and nested `single_key_signature` / `multi_key_signature` authenticators; `Account/Tabs/InfoTab.tsx` shows an inline lock + `Post-Quantum` badge alongside PQ key types. |
+
 ---
 
 ## 5. Blocks List
@@ -1536,7 +1546,9 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `e2e/transaction-balance-change.spec.ts` | FEAT-TXN-003 (Playwright: testnet Balance Change tab loads indexer FA activities; asserts gas-fee row; skips outside CI when testnet gateway returns 401 for local preview origin) |
 | `e2e/transaction-payments.spec.ts` | FEAT-TXN-016 (Playwright: Payments tab hidden on fees-only testnet txn; shown and explains a live P2P transfer) |
 | `e2e/encrypted-transaction-localnet.spec.ts` | FEAT-TXN-002 / FEAT-TXN-005 (Playwright: submit encrypted transfer on localnet, assert overview Encryption chips + Coin Transfer + Payload tab; gated by `APTOS_LOCALNET=1`) |
-| `app/pages/Transaction/Tabs/Components/SignatureOverviewTable.test.tsx` | FEAT-TXN-002 (signature overview: Ed25519, multi-Ed25519, single_sender, multi_agent, fee_payer, fallbacks; stable keys for duplicate secondary addresses) |
+| `app/pages/Transaction/Tabs/Components/SignatureOverviewTable.test.tsx` | FEAT-TXN-002 / FEAT-TXN-017 (signature overview: Ed25519, multi-Ed25519, single_sender, multi_agent, fee_payer, PQ banner & SLH-DSA-SHA2-128s rows, fallbacks; stable keys for duplicate secondary addresses) |
+| `app/utils/postQuantumSignature.test.ts` | FEAT-TXN-017 (PQ signature detection across REST `slh_dsa__sha2_128s`, SDK/indexer `slh_dsa_sha2_128s`, SingleKey, MultiKey, multi-agent, fee-payer, pending/system txns, and future NIST PQC families) |
+| `app/components/PostQuantumBadge.test.tsx` | FEAT-TXN-017 (compact `PQ` lock pill, title `Post-Quantum` chip with scheme, transaction badge gating, and `PostQuantumSignatureBanner` with AIP-137 link and partial-signer note) |
 | `app/pages/Transaction/Tabs/Components/TransactionFunction.test.tsx` | FEAT-TXLIST-003 / FEAT-TXN-002 (Coin Transfer vs Fungible Asset Transfer labels for coin, `transfer_fungible_assets`, and `primary_fungible_store::transfer`) |
 | `app/pages/Transaction/Tabs/Components/moveParamTypeDisplay.test.ts` | FEAT-TXN-011 (Move type display badges) |
 | `app/pages/Transaction/txnTabValues.test.ts` | FEAT-TXN-001 (tab selection by transaction type, shared `overview` tab component dispatch, trace tab only for user txns), FEAT-TXN-016 (Payments tab only when a payment is identified), FEAT-TXN-008 (legacy overview path rewrite), FEAT-TXN-012 (conditional Modules tab) |

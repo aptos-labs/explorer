@@ -1,3 +1,8 @@
+import {
+  humanizePostQuantumScheme,
+  isPostQuantumKeyOrSignatureType,
+} from "../../../utils/postQuantumSignature";
+
 /**
  * Account key-type extraction.
  *
@@ -57,6 +62,9 @@ export function humanizeInnerKeyType(type: string): string {
     case "federated_keyless":
       return "Federated Keyless";
     default:
+      if (isPostQuantumKeyOrSignatureType(type)) {
+        return humanizePostQuantumScheme(type);
+      }
       return type.replaceAll("_", " ");
   }
 }
@@ -123,7 +131,11 @@ export function extractAccountKeyTypeFromSignature(
     };
   }
 
-  if (rawType === "single_sender") {
+  if (
+    rawType === "single_sender" ||
+    rawType === "single_key_signature" ||
+    rawType === "multi_key_signature"
+  ) {
     if (Array.isArray(sender.public_keys)) {
       const subKeys: SubKeyType[] = [];
       for (const pk of sender.public_keys) {

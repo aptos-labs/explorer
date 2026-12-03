@@ -806,6 +806,20 @@ export const th = {
     },
     multisigEntity: "ธุรกรรม Multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "โพสต์-ควอนตัม",
+      chipWithScheme: "โพสต์-ควอนตัม · {schemes}",
+      title: "ลายเซ็นโพสต์-ควอนตัม",
+      description:
+        "ลงนามด้วยลายเซ็นโพสต์-ควอนตัม (ต้านทานควอนตัม) ({schemes}) ที่ออกแบบมาเพื่อป้องกันการโจมตีจากคอมพิวเตอร์ควอนตัม (AIP-137)",
+      partialNote: "ผู้ลงนามแบบโพสต์-ควอนตัม: {roles}",
+      learnMoreAip137: "เรียนรู้เพิ่มเติม (AIP-137)",
+      ariaLabel: "ลายเซ็นโพสต์-ควอนตัม ({schemes})",
+      roleSender: "ผู้ส่ง",
+      roleSecondarySigner: "ผู้ลงนามรอง",
+      roleFeePayer: "ผู้จ่ายค่าธรรมเนียม",
+    },
     hashUnavailable: "แฮชธุรกรรมไม่พร้อมจาก indexer",
     debugInfo: "ข้อมูลดีบักธุรกรรม",
     apiLinkLabel: "ธุรกรรม {hash}",
@@ -2082,8 +2096,12 @@ export const th = {
     secondarySignerAddressN: "ผู้ลงนามรอง {n} (ที่อยู่)",
     secp256k1PubKeyDesc: "คีย์สาธารณะ secp256k1 แบบไม่บีบอัด (hex)",
     ed25519PubKeyDesc: "คีย์สาธารณะ Ed25519 32 ไบต์ (hex)",
+    slhDsaPubKeyDesc:
+      "กุญแจสาธารณะโพสต์-ควอนตัม SLH-DSA-SHA2-128s ขนาด 32 ไบต์ (hex)",
     secp256k1SigDesc: "ลายเซ็น ECDSA ของข้อความลงนาม (hex)",
     ed25519SigDesc: "ลายเซ็น Ed25519 64 ไบต์ของข้อความลงนาม (hex)",
+    slhDsaSigDesc:
+      "ลายเซ็นโพสต์-ควอนตัม SLH-DSA-SHA2-128s ขนาด 7,856 ไบต์บนข้อความที่ลงนาม (hex)",
     thresholdDesc: "จำนวนลายเซ็นขั้นต่ำที่ต้องใช้",
     bitmapDesc: "บิตมาสก์ว่าคีย์ใดลงนาม",
     senderDesc: "ตัวยืนยันผู้ลงนามหลัก",

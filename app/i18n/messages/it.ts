@@ -820,6 +820,20 @@ export const it = {
     },
     multisigEntity: "Transazione multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Post-quantistica",
+      chipWithScheme: "Post-quantistica · {schemes}",
+      title: "Firma post-quantistica",
+      description:
+        "Firmata con una firma post-quantistica (resistente ai computer quantistici) ({schemes}) progettata per resistere agli attacchi quantistici (AIP-137).",
+      partialNote: "Firmatario/i post-quantistico/i: {roles}.",
+      learnMoreAip137: "Scopri di più (AIP-137)",
+      ariaLabel: "Firma post-quantistica ({schemes})",
+      roleSender: "Mittente",
+      roleSecondarySigner: "Firmatario secondario",
+      roleFeePayer: "Pagatore della commissione",
+    },
     hashUnavailable: "Hash della transazione non disponibile dall'indexer",
     debugInfo: "Informazioni di debug della transazione",
     apiLinkLabel: "Transazione {hash}",
@@ -2207,8 +2221,12 @@ export const it = {
     secondarySignerAddressN: "Firmatario secondario {n} (indirizzo)",
     secp256k1PubKeyDesc: "Chiave pubblica secp256k1 non compressa (hex).",
     ed25519PubKeyDesc: "Chiave pubblica Ed25519 da 32 byte (hex).",
+    slhDsaPubKeyDesc:
+      "Chiave pubblica post-quantistica SLH-DSA-SHA2-128s da 32 byte (hex).",
     secp256k1SigDesc: "Firma ECDSA sul messaggio di firma (hex).",
     ed25519SigDesc: "Firma Ed25519 da 64 byte sul messaggio di firma (hex).",
+    slhDsaSigDesc:
+      "Firma post-quantistica SLH-DSA-SHA2-128s da 7.856 byte sul messaggio da firmare (hex).",
     thresholdDesc: "Numero minimo di firme richieste.",
     bitmapDesc: "Maschera di bit di quali chiavi hanno firmato.",
     senderDesc: "Autenticatore del firmatario principale.",

@@ -818,6 +818,20 @@ export const nl = {
     },
     multisigEntity: "Multisig-transactie",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Post-kwantum",
+      chipWithScheme: "Post-kwantum · {schemes}",
+      title: "Post-kwantumhandtekening",
+      description:
+        "Ondertekend met een post-kwantum (kwantumbestendige) handtekening ({schemes}) die is ontworpen om aanvallen van kwantumcomputers te weerstaan (AIP-137).",
+      partialNote: "Post-kwantumondertekenaar(s): {roles}.",
+      learnMoreAip137: "Meer informatie (AIP-137)",
+      ariaLabel: "Post-kwantumhandtekening ({schemes})",
+      roleSender: "Afzender",
+      roleSecondarySigner: "Secundaire ondertekenaar",
+      roleFeePayer: "Kostenbetaler",
+    },
     hashUnavailable: "Transactiehash niet beschikbaar via de indexer",
     debugInfo: "Transactie-debuginfo",
     apiLinkLabel: "Transactie {hash}",
@@ -2202,10 +2216,14 @@ export const nl = {
     secondarySignerAddressN: "Secundaire ondertekenaar {n} (adres)",
     secp256k1PubKeyDesc: "Ongecomprimeerde secp256k1-openbare sleutel (hex).",
     ed25519PubKeyDesc: "32-byte Ed25519-openbare sleutel (hex).",
+    slhDsaPubKeyDesc:
+      "32-byte post-kwantum SLH-DSA-SHA2-128s openbare sleutel (hex).",
     secp256k1SigDesc:
       "ECDSA-handtekening over het te ondertekenen bericht (hex).",
     ed25519SigDesc:
       "64-byte Ed25519-handtekening over het te ondertekenen bericht (hex).",
+    slhDsaSigDesc:
+      "7.856-byte post-kwantum SLH-DSA-SHA2-128s handtekening over het te ondertekenen bericht (hex).",
     thresholdDesc: "Minimumaantal vereiste handtekeningen.",
     bitmapDesc: "Bitmasker van welke sleutels hebben ondertekend.",
     senderDesc: "Authenticator van de primaire ondertekenaar.",

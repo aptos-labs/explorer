@@ -820,6 +820,20 @@ export const es = {
     },
     multisigEntity: "Transacción multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Poscuántica",
+      chipWithScheme: "Poscuántica · {schemes}",
+      title: "Firma poscuántica",
+      description:
+        "Firmada con una firma poscuántica (resistente a la computación cuántica) ({schemes}) diseñada para resistir ataques de computadoras cuánticas (AIP-137).",
+      partialNote: "Firmante(s) poscuántico(s): {roles}.",
+      learnMoreAip137: "Más información (AIP-137)",
+      ariaLabel: "Firma poscuántica ({schemes})",
+      roleSender: "Remitente",
+      roleSecondarySigner: "Firmante secundario",
+      roleFeePayer: "Pagador de comisiones",
+    },
     hashUnavailable: "Hash de transacción no disponible desde el indexador",
     debugInfo: "Información de depuración de la transacción",
     apiLinkLabel: "Transacción {hash}",
@@ -2209,9 +2223,13 @@ export const es = {
     secondarySignerAddressN: "Firmante secundario {n} (dirección)",
     secp256k1PubKeyDesc: "Clave pública secp256k1 sin comprimir (hex).",
     ed25519PubKeyDesc: "Clave pública Ed25519 de 32 bytes (hex).",
+    slhDsaPubKeyDesc:
+      "Clave pública poscuántica SLH-DSA-SHA2-128s de 32 bytes (hex).",
     secp256k1SigDesc: "Firma ECDSA sobre el mensaje de firma (hex).",
     ed25519SigDesc:
       "Firma Ed25519 de 64 bytes sobre el mensaje de firma (hex).",
+    slhDsaSigDesc:
+      "Firma poscuántica SLH-DSA-SHA2-128s de 7.856 bytes sobre el mensaje a firmar (hex).",
     thresholdDesc: "Número mínimo de firmas requeridas.",
     bitmapDesc: "Máscara de bits de qué claves firmaron.",
     senderDesc: "Autenticador del firmante principal.",

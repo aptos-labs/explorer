@@ -818,6 +818,20 @@ export const pt = {
     },
     multisigEntity: "Transação multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Pós-quântica",
+      chipWithScheme: "Pós-quântica · {schemes}",
+      title: "Assinatura pós-quântica",
+      description:
+        "Assinada com uma assinatura pós-quântica (resistente à computação quântica) ({schemes}) projetada para resistir a ataques de computadores quânticos (AIP-137).",
+      partialNote: "Signatário(s) pós-quântico(s): {roles}.",
+      learnMoreAip137: "Saiba mais (AIP-137)",
+      ariaLabel: "Assinatura pós-quântica ({schemes})",
+      roleSender: "Remetente",
+      roleSecondarySigner: "Signatário secundário",
+      roleFeePayer: "Pagador da taxa",
+    },
     hashUnavailable: "Hash da transação indisponível no indexer",
     debugInfo: "Informações de debug da transação",
     apiLinkLabel: "Transação {hash}",
@@ -2192,9 +2206,13 @@ export const pt = {
     secondarySignerAddressN: "Signatário secundário {n} (endereço)",
     secp256k1PubKeyDesc: "Chave pública secp256k1 não comprimida (hex).",
     ed25519PubKeyDesc: "Chave pública Ed25519 de 32 bytes (hex).",
+    slhDsaPubKeyDesc:
+      "Chave pública pós-quântica SLH-DSA-SHA2-128s de 32 bytes (hex).",
     secp256k1SigDesc: "Assinatura ECDSA sobre a mensagem de assinatura (hex).",
     ed25519SigDesc:
       "Assinatura Ed25519 de 64 bytes sobre a mensagem de assinatura (hex).",
+    slhDsaSigDesc:
+      "Assinatura pós-quântica SLH-DSA-SHA2-128s de 7.856 bytes sobre a mensagem assinada (hex).",
     thresholdDesc: "Número mínimo de assinaturas exigidas.",
     bitmapDesc: "Máscara de bits de quais chaves assinaram.",
     senderDesc: "Autenticador do signatário principal.",

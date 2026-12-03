@@ -212,6 +212,12 @@ function mapSignature(
     public_key: row.public_key,
     signature: row.signature,
   };
+  if (row.public_key_type) {
+    mapped.public_key_type = row.public_key_type;
+  }
+  if (row.any_signature_type) {
+    mapped.any_signature_type = row.any_signature_type;
+  }
   if (feePayerAddress) {
     mapped.fee_payer_address = feePayerAddress;
   }

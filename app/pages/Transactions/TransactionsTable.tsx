@@ -26,6 +26,7 @@ import {
   TransactionCardSkeleton,
   TransactionRowSkeleton,
 } from "../../components/PageLoadSkeletons";
+import {PostQuantumTransactionBadge} from "../../components/PostQuantumBadge";
 import StyledTooltip from "../../components/StyledTooltip";
 import GeneralTableBody from "../../components/Table/GeneralTableBody";
 import GeneralTableCell from "../../components/Table/GeneralTableCell";
@@ -108,6 +109,10 @@ function TransactionVersionStatusCell({transaction}: TransactionCellProps) {
         {"success" in transaction && (
           <TableTransactionStatus success={transaction.success} />
         )}
+        <PostQuantumTransactionBadge
+          transaction={transaction}
+          variant="compact"
+        />
       </Stack>
     </GeneralTableCell>
   );
@@ -341,8 +346,10 @@ function TransactionDetailDialog({
         <Stack
           direction="row"
           spacing={1}
+          useFlexGap
           sx={{
             alignItems: "center",
+            flexWrap: "wrap",
           }}
         >
           <Typography variant="h6" component="span">
@@ -358,6 +365,11 @@ function TransactionDetailDialog({
           {"success" in transaction && (
             <TableTransactionStatus success={transaction.success} />
           )}
+          <PostQuantumTransactionBadge
+            transaction={transaction}
+            variant="title"
+            showScheme={false}
+          />
         </Stack>
         <IconButton
           aria-label={t("common.closeDialogAria")}
@@ -664,6 +676,10 @@ function TransactionCard({transaction, address}: TransactionCardProps) {
             {"success" in transaction && !transaction.success && (
               <TableTransactionStatus success={false} />
             )}
+            <PostQuantumTransactionBadge
+              transaction={transaction}
+              variant="compact"
+            />
           </Stack>
           <Typography
             variant="caption"

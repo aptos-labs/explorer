@@ -812,6 +812,20 @@ export const vi = {
     },
     multisigEntity: "Giao dịch multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Hậu lượng tử",
+      chipWithScheme: "Hậu lượng tử · {schemes}",
+      title: "Chữ ký hậu lượng tử",
+      description:
+        "Được ký bằng chữ ký hậu lượng tử (chống lượng tử) ({schemes}) được thiết kế để chống lại các cuộc tấn công từ máy tính lượng tử (AIP-137).",
+      partialNote: "Người ký hậu lượng tử: {roles}.",
+      learnMoreAip137: "Tìm hiểu thêm (AIP-137)",
+      ariaLabel: "Chữ ký hậu lượng tử ({schemes})",
+      roleSender: "Người gửi",
+      roleSecondarySigner: "Người ký phụ",
+      roleFeePayer: "Người trả phí",
+    },
     hashUnavailable: "Hash giao dịch không có từ indexer",
     debugInfo: "Thông tin gỡ lỗi giao dịch",
     apiLinkLabel: "Giao dịch {hash}",
@@ -2154,8 +2168,12 @@ export const vi = {
     secondarySignerAddressN: "Người ký phụ {n} (địa chỉ)",
     secp256k1PubKeyDesc: "Khóa công khai secp256k1 không nén (hex).",
     ed25519PubKeyDesc: "Khóa công khai Ed25519 32 byte (hex).",
+    slhDsaPubKeyDesc:
+      "Khóa công khai hậu lượng tử SLH-DSA-SHA2-128s 32 byte (hex).",
     secp256k1SigDesc: "Chữ ký ECDSA trên thông điệp ký (hex).",
     ed25519SigDesc: "Chữ ký Ed25519 64 byte trên thông điệp ký (hex).",
+    slhDsaSigDesc:
+      "Chữ ký hậu lượng tử SLH-DSA-SHA2-128s 7.856 byte trên thông điệp ký (hex).",
     thresholdDesc: "Số chữ ký tối thiểu yêu cầu.",
     bitmapDesc: "Mặt nạ bit cho biết khóa nào đã ký.",
     senderDesc: "Bộ xác thực người ký chính.",

@@ -809,6 +809,20 @@ export const ar = {
     },
     multisigEntity: "معاملة متعددة التوقيعات",
     multisigChip: "متعدد التوقيعات",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "ما بعد الكم",
+      chipWithScheme: "ما بعد الكم · {schemes}",
+      title: "توقيع ما بعد الكم",
+      description:
+        "موقَّعة بتوقيع ما بعد الكم (مقاوم للحوسبة الكمومية) ({schemes}) مصمَّم لمقاومة هجمات الحواسيب الكمومية (AIP-137).",
+      partialNote: "الموقِّعون بتوقيع ما بعد الكم: {roles}.",
+      learnMoreAip137: "اعرف المزيد (AIP-137)",
+      ariaLabel: "توقيع ما بعد الكم ({schemes})",
+      roleSender: "المُرسِل",
+      roleSecondarySigner: "موقِّع ثانوي",
+      roleFeePayer: "دافع الرسوم",
+    },
     hashUnavailable: "تجزئة المعاملة غير متاحة من المفهرس",
     debugInfo: "معلومات تصحيح المعاملة",
     apiLinkLabel: "المعاملة {hash}",
@@ -2116,8 +2130,12 @@ export const ar = {
     secondarySignerAddressN: "الموقّع الثانوي {n} (العنوان)",
     secp256k1PubKeyDesc: "مفتاح عام secp256k1 غير مضغوط (ست عشري).",
     ed25519PubKeyDesc: "مفتاح عام Ed25519 من 32 بايت (ست عشري).",
+    slhDsaPubKeyDesc:
+      "مفتاح عام لما بعد الكم SLH-DSA-SHA2-128s بطول 32 بايت (ست عشري).",
     secp256k1SigDesc: "توقيع ECDSA على رسالة التوقيع (ست عشري).",
     ed25519SigDesc: "توقيع Ed25519 من 64 بايت على رسالة التوقيع (ست عشري).",
+    slhDsaSigDesc:
+      "توقيع ما بعد الكم SLH-DSA-SHA2-128s بطول 7,856 بايت على رسالة التوقيع (ست عشري).",
     thresholdDesc: "الحد الأدنى لعدد التوقيعات المطلوبة.",
     bitmapDesc: "قناع بتي للمفاتيح التي وقّعت.",
     senderDesc: "مصادِق الموقّع الأساسي.",

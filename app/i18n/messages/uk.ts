@@ -817,6 +817,20 @@ export const uk = {
     },
     multisigEntity: "Транзакція з мультипідписом",
     multisigChip: "Мультипідпис",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Постквантовий",
+      chipWithScheme: "Постквантовий · {schemes}",
+      title: "Постквантовий підпис",
+      description:
+        "Підписано постквантовим (квантово-стійким) підписом ({schemes}), розробленим для захисту від атак квантових комп’ютерів (AIP-137).",
+      partialNote: "Постквантові підписанти: {roles}.",
+      learnMoreAip137: "Дізнатися більше (AIP-137)",
+      ariaLabel: "Постквантовий підпис ({schemes})",
+      roleSender: "Відправник",
+      roleSecondarySigner: "Додатковий підписант",
+      roleFeePayer: "Платник комісії",
+    },
     hashUnavailable: "Хеш транзакції недоступний з індексатора",
     debugInfo: "Налагоджувальна інформація транзакції",
     apiLinkLabel: "Транзакція {hash}",
@@ -2173,9 +2187,13 @@ export const uk = {
     secondarySignerAddressN: "Додатковий підписувач {n} (адреса)",
     secp256k1PubKeyDesc: "Нестиснений публічний ключ secp256k1 (hex).",
     ed25519PubKeyDesc: "32-байтовий публічний ключ Ed25519 (hex).",
+    slhDsaPubKeyDesc:
+      "32-байтовий постквантовий відкритий ключ SLH-DSA-SHA2-128s (hex).",
     secp256k1SigDesc: "Підпис ECDSA над повідомленням для підпису (hex).",
     ed25519SigDesc:
       "64-байтовий підпис Ed25519 над повідомленням для підпису (hex).",
+    slhDsaSigDesc:
+      "7856-байтовий постквантовий підпис SLH-DSA-SHA2-128s для повідомлення підпису (hex).",
     thresholdDesc: "Мінімальна кількість необхідних підписів.",
     bitmapDesc: "Бітова маска ключів, які підписали.",
     senderDesc: "Автентифікатор основного підписувача.",
