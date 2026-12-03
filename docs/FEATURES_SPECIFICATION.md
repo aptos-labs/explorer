@@ -275,6 +275,8 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 | Aspect | Detail |
 |--------|--------|
 | **Location** | `UserTransactionOverviewTab.tsx` → `TransactionActionsRow`. |
+| **Fungible-asset burns** | Recognises the exact mainnet GOAT buyback `GoatBurned` event, showing its amount, symbol, and asset link. The reviewed event-to-asset mapping lives in `fungibleAsset/parseFungibleAssetBurnEvent.ts`. Amounts remain integer strings through formatting. Ordinary withdrawals, similarly named events from other publishers, failed transactions, and other networks are not identified as GOAT burns. No supply-history or OFT inference is performed. |
+| **Thala CL fee collections** | Recognises `pool::CollectFeesEvent` and displays each nonzero collection in event order. Resolves both assets from the matching `pool::Pool` write-set resource, including standalone collections without swaps. Skips zero amounts and unresolved pools; does not count fee accruals or project-specific collection notifications twice. |
 | **DEX swaps** | ThalaSwap (v1, v2, CL), Liquidswap (v0, v0.5), PancakeSwap, SushiSwap, AnimeSwap, Obric, Aux Exchange, Cellana Finance, Thetis Market, Cetus, Hyperion, Tapp, Earnium. The same parsers apply to fullnode-decrypted encrypted entry-function payloads. |
 | **LSD/staking** | Amnis, TruFi, ThalaLSD, Kofi. |
 | **Other actions** | Econia order/fill, Circle CCTP bridge out/in (with cross-chain recipient formatting for EVM, Noble bech32, Solana base58, Sui, Aptos), token mint/burn, object transfer, fungible transfers, legacy token deposit/withdraw, claim fees/rewards, add/remove liquidity, **confidential asset** (transfer with encrypted amount hidden; deposit/withdraw with plaintext amounts; register, rollover, normalize, key rotation). Event parsers live in `app/pages/Transaction/confidentialAsset/parseConfidentialAssetEvents.ts` with payload fallbacks for common entry functions. |
@@ -1548,6 +1550,9 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Transaction/Tabs/PaymentsTab.test.tsx` | FEAT-TXN-016 (Payments tab copy, visible fee breakdown, encrypted confidential amounts, Mermaid source for multi-leg flows) |
 | `app/pages/Transaction/transactionModuleChanges.test.ts` | FEAT-TXN-012 (parse PublishPackage events and module write-set rows) |
 | `app/pages/Transaction/txnTabInvariants.test.ts` | FEAT-TXN-009 (DEX/LSD protocol coverage), TransactionTypeName enum values |
+| `app/pages/Transaction/fungibleAsset/parseFungibleAssetBurnEvent.test.ts` | FEAT-TXN-009 (GOAT event identity, network scoping, exact u64 amounts, unrelated events and invalid amounts) |
+| `app/pages/Transaction/thala/parseThalaCollectFeesEvent.test.ts` | FEAT-TXN-009 (real fee collections, pool matching without swaps, zero collections, invalid amounts and unrelated publishers) |
+| `app/pages/Transaction/Tabs/TransactionActionsRow.test.tsx` | FEAT-TXN-002 / FEAT-TXN-009 (mainnet GOAT buyback fixture: ordered fee collections, existing swap and single burn; failed transaction and withdrawal-only negatives) |
 | `app/pages/Transaction/cctp/formatRecipient.test.ts` | FEAT-TXN-009 (CCTP mint recipient formatting: EVM, Noble, Solana, Sui, Aptos) |
 | `app/pages/Transaction/cctp/domains.test.ts` | FEAT-TXN-009 (CCTP domain names and EVM domain recipient formatting) |
 | `app/pages/Transaction/cctp/parseCctpEvents.test.ts` | FEAT-TXN-009 (CCTP DepositForBurn / MintAndWithdraw event parsing) |

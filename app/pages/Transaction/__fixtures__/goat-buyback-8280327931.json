@@ -1,0 +1,940 @@
+{
+  "version": "8280327931",
+  "hash": "0x69012e7cd04eba084629b271daeb70f90da43b063d79526c0ef291eeaa41c750",
+  "state_change_hash": "0x3c77849628cc19f76fe885fc437cc080729ae1900babb86462cd9af7ba9f06ac",
+  "event_root_hash": "0x1ddf0c5adfabf3633daebd4239fc7fd9a441bc40312da98be02ce47fd8aeccfc",
+  "state_checkpoint_hash": null,
+  "gas_used": "2553",
+  "success": true,
+  "vm_status": "Executed successfully",
+  "accumulator_root_hash": "0xcc25ef7a71c16255aaf60196d9ad4bc7971c6c50392fea4846387f43530fb731",
+  "changes": [
+    {
+      "address": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1",
+      "state_key_hash": "0x6d9cfa7c2420263053724bcf4f0b630e882073ac2912bb8d035b5968e7e202f7",
+      "data": {
+        "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::Pool",
+        "data": {
+          "collection_obj": {
+            "inner": "0xeb86a738bc7d0d6167168888e47e5ca32cef3f0df25793659491be6feea15296"
+          },
+          "extend_ref": {
+            "self": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+          },
+          "fee_growth_global_0": "64214978935410",
+          "fee_growth_global_1": "2804531208452429649",
+          "liquidity": "415946959204699",
+          "locked": false,
+          "max_liquidity_per_tick": "2767572984887038632",
+          "metadata_0": {
+            "inner": "0xa"
+          },
+          "metadata_1": {
+            "inner": "0xa4a357a4bc6a3719c8bb669ccbafbe89f7f9bcc42a2949282952e34760a74777"
+          },
+          "mutator_ref": {
+            "self": "0xeb86a738bc7d0d6167168888e47e5ca32cef3f0df25793659491be6feea15296"
+          },
+          "oracle_obj": {
+            "inner": "0xad2d57c0eb9ecc786d2044a05ff1a640eaee705f1219d1f05812e155c733beb9"
+          },
+          "position_id": "10",
+          "sqrt_price": "3891915422363800709175",
+          "swap_fee_bps": "30",
+          "tick": {
+            "bits": "107040"
+          },
+          "tick_bitmap": {
+            "buckets": {
+              "inner": {
+                "handle": "0xdd7fdb747368a036e381f72d48bd08b943e70a3c9289f3fb071c184909d45017"
+              },
+              "length": "2"
+            },
+            "level": 1,
+            "num_buckets": "2",
+            "size": "7",
+            "split_load_threshold": 75,
+            "target_bucket_size": "21"
+          },
+          "tick_spacing": "60",
+          "ticks": {
+            "buckets": {
+              "inner": {
+                "handle": "0xd7b458c1a8815773dadf2b2701c75e25952ebb55d05f7dba9f805031e6517ced"
+              },
+              "length": "2"
+            },
+            "level": 1,
+            "num_buckets": "2",
+            "size": "12",
+            "split_load_threshold": 75,
+            "target_bucket_size": "9"
+          }
+        }
+      },
+      "type": "write_resource"
+    }
+  ],
+  "sender": "0x2d72be9f31f6979272626b884419b23a9cd236790184f6d3f84586869aba7f1d",
+  "sequence_number": "143",
+  "max_gas_amount": "3292",
+  "gas_unit_price": "100",
+  "expiration_timestamp_secs": "1795997223",
+  "payload": {
+    "function": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::collect_buyback_and_burn",
+    "type_arguments": [],
+    "arguments": [],
+    "type": "entry_function_payload"
+  },
+  "replay_protection_nonce": null,
+  "txn_limits_request": null,
+  "events": [
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "6994918",
+        "store": "0x18eb045bb9a289bd03f293795c74f09b3a2b99a301da0e53a69197d637712399"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "6994918",
+        "store": "0x9c18abf13acdaddc5011ad1d030430d0257a0aec6fe59a0ee5c737fd484702b2"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "309953637123",
+        "store": "0xf442ba3560c5584d924e605e46eb5bd749e8c93116febe6c1bdc5f4317f2b776"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "309953637123",
+        "store": "0x69edb334c8782e877cb9bc3afadcd73fb44fd85489b1ed719da97d2259a3651d"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "6994918",
+        "amount_1": "309953637123",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0xf5bb87e31a5009cc62d659ea6f7f10637ee7cc00254cf24eb84c4b2e3be35881"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "6994918",
+        "store": "0x9c18abf13acdaddc5011ad1d030430d0257a0aec6fe59a0ee5c737fd484702b2"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "309953637123",
+        "store": "0x69edb334c8782e877cb9bc3afadcd73fb44fd85489b1ed719da97d2259a3651d"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "6994918",
+        "amount_1": "309953637123",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0xf5bb87e31a5009cc62d659ea6f7f10637ee7cc00254cf24eb84c4b2e3be35881"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "6994918",
+        "store": "0x35135dfe68e88a1fc7c2a9e34415ae3b54df15553b5bc8d193cc2b51732ff80d"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "309953637123",
+        "store": "0x222ed5296fb1f167eac0149623eb08d74956407512827a2a71508e9b8933f377"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "6994918",
+        "goat": "309953637123",
+        "position": "0xf5bb87e31a5009cc62d659ea6f7f10637ee7cc00254cf24eb84c4b2e3be35881"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "279542352",
+        "store": "0x18eb045bb9a289bd03f293795c74f09b3a2b99a301da0e53a69197d637712399"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "279542352",
+        "store": "0xf3bf33901d8f5ebb1e8d1329fb95c91e6a9123cda1727c784686e7ef510d6330"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "12386873301907",
+        "store": "0xf442ba3560c5584d924e605e46eb5bd749e8c93116febe6c1bdc5f4317f2b776"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "12386873301907",
+        "store": "0xcf3d7b202e96a58f62da1b93787faf8d7e76f3ab138befc43170207bdfdce0f9"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "279542352",
+        "amount_1": "12386873301907",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0xffaa9b19e103d0b30f8c90c07829fa1ef1f363effa299eb3e5660e01c37c1cbe"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "279542352",
+        "store": "0xf3bf33901d8f5ebb1e8d1329fb95c91e6a9123cda1727c784686e7ef510d6330"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "12386873301907",
+        "store": "0xcf3d7b202e96a58f62da1b93787faf8d7e76f3ab138befc43170207bdfdce0f9"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "279542352",
+        "amount_1": "12386873301907",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0xffaa9b19e103d0b30f8c90c07829fa1ef1f363effa299eb3e5660e01c37c1cbe"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "279542352",
+        "store": "0x35135dfe68e88a1fc7c2a9e34415ae3b54df15553b5bc8d193cc2b51732ff80d"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "12386873301907",
+        "store": "0x222ed5296fb1f167eac0149623eb08d74956407512827a2a71508e9b8933f377"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "279542352",
+        "goat": "12386873301907",
+        "position": "0xffaa9b19e103d0b30f8c90c07829fa1ef1f363effa299eb3e5660e01c37c1cbe"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0xaa75374520def4aeba630edc132541f5e75000dde476dbbeaad09600c16b0319"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0xaa75374520def4aeba630edc132541f5e75000dde476dbbeaad09600c16b0319"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0xaa75374520def4aeba630edc132541f5e75000dde476dbbeaad09600c16b0319"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x14992d53c1108ef4c5b8664c9dc5e915e32c59a6bf2b3f886a7a67374e222802"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x14992d53c1108ef4c5b8664c9dc5e915e32c59a6bf2b3f886a7a67374e222802"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x14992d53c1108ef4c5b8664c9dc5e915e32c59a6bf2b3f886a7a67374e222802"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x9c423a49e5244a2febf1a4e8db8ba16eb18fb4517cf0c04f1a16d373ccb64e40"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x9c423a49e5244a2febf1a4e8db8ba16eb18fb4517cf0c04f1a16d373ccb64e40"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x9c423a49e5244a2febf1a4e8db8ba16eb18fb4517cf0c04f1a16d373ccb64e40"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x4373567fd6dce027c7527e5c6206f1490964bdd5038dbed84a3741aae2419baf"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x4373567fd6dce027c7527e5c6206f1490964bdd5038dbed84a3741aae2419baf"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x4373567fd6dce027c7527e5c6206f1490964bdd5038dbed84a3741aae2419baf"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x95799e6b0388021771902409f9d8759ae819a8ffa579c28a0ea240bf19a0d28f"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x95799e6b0388021771902409f9d8759ae819a8ffa579c28a0ea240bf19a0d28f"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x95799e6b0388021771902409f9d8759ae819a8ffa579c28a0ea240bf19a0d28f"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x310efb069d925d23ecd47bf3485bf08931897cea6a2e9ff2f73decbaf6e82b8a"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x310efb069d925d23ecd47bf3485bf08931897cea6a2e9ff2f73decbaf6e82b8a"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x310efb069d925d23ecd47bf3485bf08931897cea6a2e9ff2f73decbaf6e82b8a"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x98c843a732a3db0fa7166253d56362fe469fb248fb97df2cb87c99fa805ba92e"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x98c843a732a3db0fa7166253d56362fe469fb248fb97df2cb87c99fa805ba92e"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x98c843a732a3db0fa7166253d56362fe469fb248fb97df2cb87c99fa805ba92e"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::AccrueFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "position_obj": {
+          "inner": "0x88370eee99f370a622ab9c36d21edb87c6128548feb54b1089033b1bc5dd5266"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::CollectFeesEvent",
+      "data": {
+        "amount_0": "0",
+        "amount_1": "0",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "token_obj": {
+          "inner": "0x88370eee99f370a622ab9c36d21edb87c6128548feb54b1089033b1bc5dd5266"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::FeesCollected",
+      "data": {
+        "apt": "0",
+        "goat": "0",
+        "position": "0x88370eee99f370a622ab9c36d21edb87c6128548feb54b1089033b1bc5dd5266"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "286537270",
+        "store": "0x35135dfe68e88a1fc7c2a9e34415ae3b54df15553b5bc8d193cc2b51732ff80d"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::oracle::ObservationEvent",
+      "data": {
+        "liquidity": "415946959204699",
+        "oracle_obj": {
+          "inner": "0xad2d57c0eb9ecc786d2044a05ff1a640eaee705f1219d1f05812e155c733beb9"
+        },
+        "tick": {
+          "bits": "107043"
+        }
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "257883",
+        "store": "0x5b144bb11abc0a3fc90bfc02cfb77024252e6c6531ea37b18315720ef360e6f6"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "286279387",
+        "store": "0x18eb045bb9a289bd03f293795c74f09b3a2b99a301da0e53a69197d637712399"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "12718226502622",
+        "store": "0xf442ba3560c5584d924e605e46eb5bd749e8c93116febe6c1bdc5f4317f2b776"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x75b4890de3e312d9425408c43d9a9752b64ab3562a30e89a55bdc568c645920::pool::SwapEvent",
+      "data": {
+        "amount_in": "286537270",
+        "amount_out": "12718226502622",
+        "exact_in": true,
+        "fee_amount": "859612",
+        "integrator": "GOAT buyback",
+        "metadata_0": {
+          "inner": "0xa"
+        },
+        "metadata_1": {
+          "inner": "0xa4a357a4bc6a3719c8bb669ccbafbe89f7f9bcc42a2949282952e34760a74777"
+        },
+        "pool_balance_0": "53819701821",
+        "pool_balance_1": "281834958132891546",
+        "pool_obj": {
+          "inner": "0xbf529185eff9c67c87fc4a80aabe7b7c87fb208f2954d545e709e437e17b8fb1"
+        },
+        "protocol_fee_amount": "257883",
+        "refund_amount": "0",
+        "zero_for_one": true
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Deposit",
+      "data": {
+        "amount": "12718226502622",
+        "store": "0x222ed5296fb1f167eac0149623eb08d74956407512827a2a71508e9b8933f377"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::fungible_asset::Withdraw",
+      "data": {
+        "amount": "25415053441652",
+        "store": "0x222ed5296fb1f167eac0149623eb08d74956407512827a2a71508e9b8933f377"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::GoatBurned",
+      "data": {
+        "amount": "25415053441652"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x9e37f9087d724b56053500f2ccf55666fbd75860063340b48f62e7c4774b4aa4::buyback::BuybackExecuted",
+      "data": {
+        "apt": "286537270",
+        "average_negative": false,
+        "average_tick": "107042",
+        "goat": "12718226502622",
+        "minimum_goat": "12118456102929",
+        "spot_negative": false,
+        "spot_tick": "107043",
+        "sqrt_limit": "3796069789985867190739"
+      }
+    },
+    {
+      "guid": {
+        "creation_number": "0",
+        "account_address": "0x0"
+      },
+      "sequence_number": "0",
+      "type": "0x1::transaction_fee::FeeStatement",
+      "data": {
+        "execution_gas_units": "1128",
+        "io_gas_units": "1137",
+        "storage_fee_octas": "28800",
+        "storage_fee_refund_octas": "0",
+        "total_charge_gas_units": "2553"
+      }
+    }
+  ],
+  "timestamp": "1795997105055373",
+  "type": "user_transaction"
+}
