@@ -21,6 +21,10 @@ describe("humanizeInnerKeyType", () => {
     expect(humanizeInnerKeyType("secp256r1_ecdsa")).toBe("Secp256r1 ECDSA");
     expect(humanizeInnerKeyType("keyless")).toBe("Keyless");
     expect(humanizeInnerKeyType("federated_keyless")).toBe("Federated Keyless");
+    expect(humanizeInnerKeyType("slh_dsa__sha2_128s")).toBe(
+      "SLH-DSA-SHA2-128s",
+    );
+    expect(humanizeInnerKeyType("slh_dsa_sha2_128s")).toBe("SLH-DSA-SHA2-128s");
   });
 
   it("falls back to a humanized version of unknown types", () => {
@@ -179,6 +183,24 @@ describe("extractAccountKeyTypeFromSignature", () => {
     const result = extractAccountKeyTypeFromSignature(sig);
     expect(result?.scheme).toBe("Single Key");
     expect(result?.innerType).toBe("Keyless");
+  });
+
+  it("unwraps fee_payer_signature.sender with single_key_signature SLH-DSA-SHA2-128s", () => {
+    const sig = {
+      type: "fee_payer_signature",
+      fee_payer_address: "0xfee",
+      sender: {
+        type: "single_key_signature",
+        public_key: {type: "slh_dsa__sha2_128s", value: "0xpq"},
+        signature: {type: "slh_dsa__sha2_128s", value: "0xsig"},
+      },
+      secondary_signer_addresses: [],
+      secondary_signers: [],
+      fee_payer_signer: ed25519Account,
+    };
+    const result = extractAccountKeyTypeFromSignature(sig);
+    expect(result?.scheme).toBe("Single Key");
+    expect(result?.innerType).toBe("SLH-DSA-SHA2-128s");
   });
 
   it("returns null for unrecognized or missing signature shapes", () => {

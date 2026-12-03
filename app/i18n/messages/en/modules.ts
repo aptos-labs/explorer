@@ -204,8 +204,11 @@ export const signature = {
   secondarySignerAddressN: "Secondary signer {n} (address)",
   secp256k1PubKeyDesc: "Uncompressed secp256k1 public key (hex).",
   ed25519PubKeyDesc: "32-byte Ed25519 public key (hex).",
+  slhDsaPubKeyDesc: "32-byte post-quantum SLH-DSA-SHA2-128s public key (hex).",
   secp256k1SigDesc: "ECDSA signature over the signing message (hex).",
   ed25519SigDesc: "64-byte Ed25519 signature over the signing message (hex).",
+  slhDsaSigDesc:
+    "7,856-byte post-quantum SLH-DSA-SHA2-128s signature over the signing message (hex).",
   thresholdDesc: "Minimum number of signatures required.",
   bitmapDesc: "Bitmask of which keys signed.",
   senderDesc: "Primary signer authenticator.",

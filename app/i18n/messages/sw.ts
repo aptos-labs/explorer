@@ -817,6 +817,20 @@ export const sw = {
     },
     multisigEntity: "Muamala wa multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Baada ya Kwantamu",
+      chipWithScheme: "Baada ya Kwantamu · {schemes}",
+      title: "Sahihi ya Baada ya Kwantamu",
+      description:
+        "Imesainiwa kwa sahihi ya baada ya kwantamu (inayostahimili kwantamu) ({schemes}) iliyoundwa kupinga mashambulizi ya kompyuta za kwantamu (AIP-137).",
+      partialNote: "Wasaini wa baada ya kwantamu: {roles}.",
+      learnMoreAip137: "Jifunze zaidi (AIP-137)",
+      ariaLabel: "Sahihi ya baada ya kwantamu ({schemes})",
+      roleSender: "Mtumaji",
+      roleSecondarySigner: "Msaini wa pili",
+      roleFeePayer: "Mlipaji wa ada",
+    },
     hashUnavailable: "Hash ya muamala haipatikani kutoka indexer",
     debugInfo: "Taarifa ya urekebishaji wa muamala",
     apiLinkLabel: "Muamala {hash}",
@@ -2198,10 +2212,14 @@ export const sw = {
     secp256k1PubKeyDesc:
       "Funguo ya umma ya secp256k1 isiyoshinikizwa (heksadesimali).",
     ed25519PubKeyDesc: "Funguo ya umma ya Ed25519 ya baiti 32 (heksadesimali).",
+    slhDsaPubKeyDesc:
+      "Ufunguo wa umma wa baada ya kwantamu wa SLH-DSA-SHA2-128s wa baiti 32 (hex).",
     secp256k1SigDesc:
       "Sahihi ya ECDSA juu ya ujumbe wa kutia saini (heksadesimali).",
     ed25519SigDesc:
       "Sahihi ya Ed25519 ya baiti 64 juu ya ujumbe wa kutia saini (heksadesimali).",
+    slhDsaSigDesc:
+      "Sahihi ya baada ya kwantamu ya SLH-DSA-SHA2-128s ya baiti 7,856 juu ya ujumbe wa kusaini (hex).",
     thresholdDesc: "Idadi ya chini ya sahihi zinazohitajika.",
     bitmapDesc: "Kinyago cha biti cha funguo gani zilitia saini.",
     senderDesc: "Kithibitishaji cha mtiasaini mkuu.",

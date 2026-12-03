@@ -207,4 +207,76 @@ describe("SignatureOverviewTable — FEAT-TXN-002", () => {
       "not_a_real_variant",
     );
   });
+
+  // Covers FEAT-TXN-017 — Post-Quantum Signature Indicator
+  it("renders Post-Quantum banner, lock badge, and SLH-DSA-SHA2-128s rows for PQ single_sender", () => {
+    const signature = {
+      type: "single_sender",
+      public_key: {
+        type: "slh_dsa__sha2_128s",
+        value:
+          "0x1111111111111111111111111111111111111111111111111111111111111111",
+      },
+      signature: {
+        type: "slh_dsa__sha2_128s",
+        value:
+          "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    };
+
+    const {container, getByTestId} = render(
+      withTheme(<SignatureOverviewTable signature={signature} />),
+    );
+    const banner = getByTestId("pq-signature-banner");
+    expect(banner.textContent).toContain("Post-Quantum Signature");
+    expect(banner.textContent).toContain("SLH-DSA-SHA2-128s");
+
+    const text = container.textContent ?? "";
+    expect(text).toContain("SLH-DSA-SHA2-128s");
+    expect(text).toContain("Post-Quantum");
+    expect(text).toContain("32-byte post-quantum SLH-DSA-SHA2-128s public key");
+    expect(text).toContain(
+      "7,856-byte post-quantum SLH-DSA-SHA2-128s signature",
+    );
+  });
+
+  it("renders structured table and PQ banner for fee_payer_signature with PQ sender", () => {
+    const signature = {
+      type: "fee_payer_signature",
+      fee_payer_address:
+        "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      sender: {
+        type: "single_key_signature",
+        public_key: {
+          type: "slh_dsa__sha2_128s",
+          value:
+            "0x1111111111111111111111111111111111111111111111111111111111111111",
+        },
+        signature: {
+          type: "slh_dsa__sha2_128s",
+          value:
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        },
+      },
+      secondary_signer_addresses: [],
+      secondary_signers: [],
+      fee_payer_signer: ed25519Account,
+    };
+
+    const {container, getByTestId, queryByTestId} = render(
+      withTheme(<SignatureOverviewTable signature={signature} />),
+    );
+    const banner = getByTestId("pq-signature-banner");
+    expect(banner.textContent).toContain("Post-Quantum Signature");
+    expect(banner.textContent).toContain("Post-quantum signer(s): Sender.");
+    expect(queryByTestId("json-view-stub")).toBeNull();
+    expect(container.textContent).toContain("SLH-DSA-SHA2-128s");
+  });
+
+  it("does not render Post-Quantum banner for classical Ed25519 signatures", () => {
+    const {queryByTestId} = render(
+      withTheme(<SignatureOverviewTable signature={ed25519Account} />),
+    );
+    expect(queryByTestId("pq-signature-banner")).toBeNull();
+  });
 });

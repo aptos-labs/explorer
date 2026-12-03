@@ -821,6 +821,20 @@ export const zu = {
     },
     multisigEntity: "Ukuthengiselana Kwe-Multisig",
     multisigChip: "I-Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Ngemva Kwe-Quantum",
+      chipWithScheme: "Ngemva Kwe-Quantum · {schemes}",
+      title: "Isiginesha Yangemva Kwe-Quantum",
+      description:
+        "Isayinwe ngesiginesha yangemva kwe-quantum (emelana ne-quantum) ({schemes}) eyaklanyelwa ukumelana nokuhlasela kwamakhompyutha e-quantum (AIP-137).",
+      partialNote: "Abasayini bangemva kwe-quantum: {roles}.",
+      learnMoreAip137: "Funda kabanzi (AIP-137)",
+      ariaLabel: "Isiginesha yangemva kwe-quantum ({schemes})",
+      roleSender: "Umthumeli",
+      roleSecondarySigner: "Umsayini wesibili",
+      roleFeePayer: "Umkhokhi wemali",
+    },
     hashUnavailable: "I-hash yokuthengiselana ayitholakali ku-indexer",
     debugInfo: "Ulwazi Lokulungisa Ukuthengiselana",
     apiLinkLabel: "Ukuthengiselana {hash}",
@@ -2198,9 +2212,13 @@ export const zu = {
       "Ukhiye womphakathi we-secp256k1 ongacindezelwanga (i-hex).",
     ed25519PubKeyDesc:
       "Ukhiye womphakathi we-Ed25519 wamabayithi angu-32 (i-hex).",
+    slhDsaPubKeyDesc:
+      "Ukhiye womphakathi wangemva kwe-quantum we-SLH-DSA-SHA2-128s onama-byte angu-32 (hex).",
     secp256k1SigDesc: "Isignesha ye-ECDSA phezu komlayezo wokusayina (i-hex).",
     ed25519SigDesc:
       "Isignesha ye-Ed25519 yamabayithi angu-64 phezu komlayezo wokusayina (i-hex).",
+    slhDsaSigDesc:
+      "Isiginesha yangemva kwe-quantum ye-SLH-DSA-SHA2-128s enama-byte angu-7,856 emlayezweni wokusayina (hex).",
     thresholdDesc: "Inani elincane lamasignesha adingekayo.",
     bitmapDesc: "I-bitmask yokuthi yimiphi imikhiye esayiniwe.",
     senderDesc: "Umqinisekisi womsayini oyinhloko.",

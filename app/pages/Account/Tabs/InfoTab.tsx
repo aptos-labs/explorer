@@ -17,8 +17,13 @@ import ContentRow from "../../../components/IndividualPageContent/ContentRow";
 import IntegerValue from "../../../components/IndividualPageContent/ContentValue/IntegerValue";
 import EmptyTabContent from "../../../components/IndividualPageContent/EmptyTabContent";
 import {ContentRowsSkeleton} from "../../../components/PageLoadSkeletons";
+import {PostQuantumBadge} from "../../../components/PostQuantumBadge";
 import {useTranslation} from "../../../i18n";
 import {tryStandardizeAddress} from "../../../utils";
+import {
+  humanizePostQuantumScheme,
+  isPostQuantumKeyOrSignatureType,
+} from "../../../utils/postQuantumSignature";
 import {getLearnMoreTooltip} from "../../Transaction/helpers";
 
 type InfoTabProps = {
@@ -146,6 +151,23 @@ export default function InfoTab({
         (k.scheme === "MultiKey" || k.scheme === "Multi-Ed25519") &&
         k.subKeys &&
         k.subKeys.length > 0;
+      const pqSubKeys = (k.subKeys ?? []).filter((sub) =>
+        isPostQuantumKeyOrSignatureType(sub.type),
+      );
+      const pqAccountInfo =
+        pqSubKeys.length > 0
+          ? {
+              schemes: Array.from(
+                new Set(
+                  pqSubKeys.map((sub) => humanizePostQuantumScheme(sub.type)),
+                ),
+              ),
+              rawTypes: Array.from(new Set(pqSubKeys.map((sub) => sub.type))),
+              signerRoles: ["sender" as const],
+              allSignersPostQuantum:
+                pqSubKeys.length === (k.subKeys?.length ?? 0),
+            }
+          : null;
       keyTypeValue = (
         <Stack
           spacing={0.75}
@@ -153,13 +175,23 @@ export default function InfoTab({
             alignItems: "flex-start",
           }}
         >
-          <Chip
-            label={headline}
-            size="small"
-            color="primary"
-            variant="outlined"
-            sx={{fontWeight: 500}}
-          />
+          <Stack
+            direction="row"
+            spacing={0.75}
+            useFlexGap
+            sx={{alignItems: "center", flexWrap: "wrap"}}
+          >
+            <Chip
+              label={headline}
+              size="small"
+              color="primary"
+              variant="outlined"
+              sx={{fontWeight: 500}}
+            />
+            {pqAccountInfo ? (
+              <PostQuantumBadge info={pqAccountInfo} variant="inline" />
+            ) : null}
+          </Stack>
           {showSubKeys ? (
             <Box
               sx={{

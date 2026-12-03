@@ -817,6 +817,20 @@ export const pl = {
     },
     multisigEntity: "Transakcja multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Postkwantowy",
+      chipWithScheme: "Postkwantowy · {schemes}",
+      title: "Podpis postkwantowy",
+      description:
+        "Podpisano podpisem postkwantowym (odpornym na komputery kwantowe) ({schemes}), zaprojektowanym z myślą o odporności na ataki kwantowe (AIP-137).",
+      partialNote: "Podpisujący postkwantowo: {roles}.",
+      learnMoreAip137: "Dowiedz się więcej (AIP-137)",
+      ariaLabel: "Podpis postkwantowy ({schemes})",
+      roleSender: "Nadawca",
+      roleSecondarySigner: "Dodatkowy podpisujący",
+      roleFeePayer: "Płatnik opłaty",
+    },
     hashUnavailable: "Hash transakcji niedostępny z indexera",
     debugInfo: "Informacje diagnostyczne transakcji",
     apiLinkLabel: "Transakcja {hash}",
@@ -2173,8 +2187,12 @@ export const pl = {
     secondarySignerAddressN: "Dodatkowy podpisujący {n} (adres)",
     secp256k1PubKeyDesc: "Nieskompresowany klucz publiczny secp256k1 (hex).",
     ed25519PubKeyDesc: "32-bajtowy klucz publiczny Ed25519 (hex).",
+    slhDsaPubKeyDesc:
+      "32-bajtowy postkwantowy klucz publiczny SLH-DSA-SHA2-128s (hex).",
     secp256k1SigDesc: "Podpis ECDSA komunikatu do podpisu (hex).",
     ed25519SigDesc: "64-bajtowy podpis Ed25519 komunikatu do podpisu (hex).",
+    slhDsaSigDesc:
+      "7856-bajtowy podpis postkwantowy SLH-DSA-SHA2-128s dla podpisywanej wiadomości (hex).",
     thresholdDesc: "Minimalna wymagana liczba podpisów.",
     bitmapDesc: "Maska bitowa kluczy, które podpisały.",
     senderDesc: "Autentykator głównego podpisującego.",

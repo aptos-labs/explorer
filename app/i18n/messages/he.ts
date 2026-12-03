@@ -808,6 +808,20 @@ export const he = {
     },
     multisigEntity: "עסקת Multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "פוסט-קוונטי",
+      chipWithScheme: "פוסט-קוונטי · {schemes}",
+      title: "חתימה פוסט-קוונטית",
+      description:
+        "נחתמה בחתימה פוסט-קוונטית (עמידה בפני מחשוב קוונטי) ({schemes}) שנועדה להגן מפני מתקפות של מחשבים קוונטיים (AIP-137).",
+      partialNote: "חותמים פוסט-קוונטיים: {roles}.",
+      learnMoreAip137: "מידע נוסף (AIP-137)",
+      ariaLabel: "חתימה פוסט-קוונטית ({schemes})",
+      roleSender: "שולח",
+      roleSecondarySigner: "חותם משני",
+      roleFeePayer: "משלם עמלה",
+    },
     hashUnavailable: "גיבוב העסקה אינו זמין מה-indexer",
     debugInfo: "מידע דיבאג של העסקה",
     apiLinkLabel: "עסקה {hash}",
@@ -2112,8 +2126,12 @@ export const he = {
     secondarySignerAddressN: "חותם משני {n} (כתובת)",
     secp256k1PubKeyDesc: "מפתח ציבורי secp256k1 לא דחוס (hex).",
     ed25519PubKeyDesc: "מפתח ציבורי Ed25519 באורך 32 bytes (hex).",
+    slhDsaPubKeyDesc:
+      "מפתח ציבורי פוסט-קוונטי SLH-DSA-SHA2-128s בגודל 32 בתים (הקסדצימלי).",
     secp256k1SigDesc: "חתימת ECDSA על הודעת החתימה (hex).",
     ed25519SigDesc: "חתימת Ed25519 באורך 64 bytes על הודעת החתימה (hex).",
+    slhDsaSigDesc:
+      "חתימה פוסט-קוונטית SLH-DSA-SHA2-128s בגודל 7,856 בתים על הודעת החתימה (הקסדצימלי).",
     thresholdDesc: "מספר החתימות המינימלי הנדרש.",
     bitmapDesc: "מסיכת סיביות של אילו מפתחות חתמו.",
     senderDesc: "Authenticator של החותם הראשי.",

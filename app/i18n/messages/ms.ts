@@ -818,6 +818,20 @@ export const ms = {
     },
     multisigEntity: "Transaksi multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Pasca-Kuantum",
+      chipWithScheme: "Pasca-Kuantum · {schemes}",
+      title: "Tandatangan Pasca-Kuantum",
+      description:
+        "Ditandatangani dengan tandatangan pasca-kuantum (tahan kuantum) ({schemes}) yang direka untuk menentang serangan komputer kuantum (AIP-137).",
+      partialNote: "Penandatangan pasca-kuantum: {roles}.",
+      learnMoreAip137: "Ketahui lebih lanjut (AIP-137)",
+      ariaLabel: "Tandatangan pasca-kuantum ({schemes})",
+      roleSender: "Penghantar",
+      roleSecondarySigner: "Penandatangan sekunder",
+      roleFeePayer: "Pembayar fi",
+    },
     hashUnavailable: "Hash transaksi tidak tersedia daripada pengindeks",
     debugInfo: "Maklumat nyahpepijat transaksi",
     apiLinkLabel: "Transaksi {hash}",
@@ -2180,9 +2194,13 @@ export const ms = {
     secondarySignerAddressN: "Penandatangan sekunder {n} (alamat)",
     secp256k1PubKeyDesc: "Kunci awam secp256k1 tidak termampat (hex).",
     ed25519PubKeyDesc: "Kunci awam Ed25519 32-bait (hex).",
+    slhDsaPubKeyDesc:
+      "Kunci awam pasca-kuantum SLH-DSA-SHA2-128s 32-bait (hex).",
     secp256k1SigDesc: "Tandatangan ECDSA atas mesej penandatanganan (hex).",
     ed25519SigDesc:
       "Tandatangan Ed25519 64-bait atas mesej penandatanganan (hex).",
+    slhDsaSigDesc:
+      "Tandatangan pasca-kuantum SLH-DSA-SHA2-128s 7,856-bait ke atas mesej tandatangan (hex).",
     thresholdDesc: "Bilangan minimum tandatangan diperlukan.",
     bitmapDesc: "Topeng bit kunci mana yang menandatangani.",
     senderDesc: "Pengesah penandatangan utama.",

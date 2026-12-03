@@ -128,6 +128,20 @@ describe("mapIndexerUserTransaction", () => {
     });
     expect(txn.payload.type).toBe("script_payload");
   });
+
+  it("preserves public_key_type and any_signature_type for post-quantum signatures", () => {
+    const txn = mapIndexerUserTransaction({
+      ...row,
+      signature: {
+        ...row.signature,
+        type: "single_key_signature",
+        public_key_type: "slh_dsa_sha2_128s",
+        any_signature_type: "slh_dsa_sha2_128s",
+      },
+    });
+    expect(txn.signature?.public_key_type).toBe("slh_dsa_sha2_128s");
+    expect(txn.signature?.any_signature_type).toBe("slh_dsa_sha2_128s");
+  });
 });
 
 describe("mapIndexerBlockMetadataTransaction", () => {

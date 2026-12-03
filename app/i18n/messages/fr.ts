@@ -821,6 +821,20 @@ export const fr = {
     },
     multisigEntity: "Transaction multisig",
     multisigChip: "Multisig",
+    postQuantum: {
+      compactChip: "PQ",
+      chip: "Post-quantique",
+      chipWithScheme: "Post-quantique · {schemes}",
+      title: "Signature post-quantique",
+      description:
+        "Signée avec une signature post-quantique (résistante au quantique) ({schemes}) conçue pour résister aux attaques d’ordinateurs quantiques (AIP-137).",
+      partialNote: "Signataire(s) post-quantique(s) : {roles}.",
+      learnMoreAip137: "En savoir plus (AIP-137)",
+      ariaLabel: "Signature post-quantique ({schemes})",
+      roleSender: "Expéditeur",
+      roleSecondarySigner: "Signataire secondaire",
+      roleFeePayer: "Payeur de frais",
+    },
     hashUnavailable: "Hash de transaction indisponible depuis l'indexeur",
     debugInfo: "Infos de débogage de la transaction",
     apiLinkLabel: "Transaction {hash}",
@@ -2219,9 +2233,13 @@ export const fr = {
     secondarySignerAddressN: "Signataire secondaire {n} (adresse)",
     secp256k1PubKeyDesc: "Clé publique secp256k1 non compressée (hex).",
     ed25519PubKeyDesc: "Clé publique Ed25519 de 32 octets (hex).",
+    slhDsaPubKeyDesc:
+      "Clé publique post-quantique SLH-DSA-SHA2-128s de 32 octets (hex).",
     secp256k1SigDesc: "Signature ECDSA sur le message à signer (hex).",
     ed25519SigDesc:
       "Signature Ed25519 de 64 octets sur le message à signer (hex).",
+    slhDsaSigDesc:
+      "Signature post-quantique SLH-DSA-SHA2-128s de 7 856 octets sur le message à signer (hex).",
     thresholdDesc: "Nombre minimal de signatures requises.",
     bitmapDesc: "Masque de bits indiquant quelles clés ont signé.",
     senderDesc: "Authentificateur du signataire principal.",
