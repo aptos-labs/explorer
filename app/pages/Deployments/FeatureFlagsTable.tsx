@@ -1,12 +1,14 @@
 import CancelIcon from "@mui/icons-material/Cancel";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   Box,
   Button,
   Chip,
   CircularProgress,
+  Link,
   Paper,
   Stack,
   Table,
@@ -22,6 +24,8 @@ import {useQueryClient} from "@tanstack/react-query";
 import {useMemo, useState} from "react";
 import {
   APTOS_FEATURE_FLAGS,
+  getFeatureFlagAip,
+  getFeatureFlagAipUrl,
   getFeatureFlagName,
   hasStaticFeatureFlagLabel,
 } from "../../api/hooks/aptosFeatureFlags";
@@ -263,12 +267,15 @@ export function FeatureFlagsTable() {
           // Below `sm` we let the table scroll horizontally rather than
           // letting names crush together. The min-width keeps the network
           // columns at a tappable size while the name column stays readable.
-          sx={{minWidth: 560}}
+          sx={{minWidth: 650}}
         >
           <TableHead>
             <TableRow>
               <TableCell sx={{width: 64}}>{t("flags.id")}</TableCell>
               <TableCell sx={{minWidth: 200}}>{t("table.name")}</TableCell>
+              <TableCell sx={{width: 112, minWidth: 96}}>
+                {t("flags.aip")}
+              </TableCell>
               {NETWORKS.map((network) => (
                 <TableCell
                   key={network}
@@ -283,7 +290,7 @@ export function FeatureFlagsTable() {
           <TableBody>
             {visibleIds.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={2 + NETWORKS.length} align="center">
+                <TableCell colSpan={3 + NETWORKS.length} align="center">
                   <Typography
                     variant="body2"
                     sx={{
@@ -298,29 +305,66 @@ export function FeatureFlagsTable() {
                 </TableCell>
               </TableRow>
             ) : (
-              visibleIds.map((id) => (
-                <TableRow key={id} hover>
-                  <TableCell sx={{fontFamily: "monospace"}}>{id}</TableCell>
-                  <TableCell
-                    sx={{wordBreak: "break-word", whiteSpace: "normal"}}
-                  >
-                    {!hasStaticFeatureFlagLabel(id) &&
-                    upstreamNames.isLoading ? (
-                      <CircularProgress
-                        size={14}
-                        aria-label={t("flags.loadingName")}
-                      />
-                    ) : (
-                      resolveFeatureDisplayName(id)
-                    )}
-                  </TableCell>
-                  {NETWORKS.map((network) => (
-                    <TableCell key={network} align="center">
-                      <FeatureCell state={cellState(network, id)} />
+              visibleIds.map((id) => {
+                const aipNumber = getFeatureFlagAip(id);
+                const aipUrl = getFeatureFlagAipUrl(id);
+                return (
+                  <TableRow key={id} hover>
+                    <TableCell sx={{fontFamily: "monospace"}}>{id}</TableCell>
+                    <TableCell
+                      sx={{wordBreak: "break-word", whiteSpace: "normal"}}
+                    >
+                      {!hasStaticFeatureFlagLabel(id) &&
+                      upstreamNames.isLoading ? (
+                        <CircularProgress
+                          size={14}
+                          aria-label={t("flags.loadingName")}
+                        />
+                      ) : (
+                        resolveFeatureDisplayName(id)
+                      )}
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))
+                    <TableCell sx={{whiteSpace: "nowrap"}}>
+                      {aipNumber !== undefined && aipUrl ? (
+                        <Tooltip title={t("aips.openOnGithub")}>
+                          <Link
+                            href={aipUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={t("aips.openAipAria", {
+                              number: aipNumber,
+                            })}
+                            underline="hover"
+                            sx={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 0.5,
+                              fontFamily: "monospace",
+                              fontSize: "0.8125rem",
+                            }}
+                          >
+                            {`AIP-${aipNumber}`}
+                            <OpenInNewIcon sx={{fontSize: "0.875rem"}} />
+                          </Link>
+                        </Tooltip>
+                      ) : (
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          sx={{color: "text.secondary"}}
+                        >
+                          —
+                        </Typography>
+                      )}
+                    </TableCell>
+                    {NETWORKS.map((network) => (
+                      <TableCell key={network} align="center">
+                        <FeatureCell state={cellState(network, id)} />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

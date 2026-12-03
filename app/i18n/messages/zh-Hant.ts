@@ -1531,6 +1531,7 @@ export const zhHant = {
     networkError: "一個或多個網路無法訪問。這些網路的單元格顯示為未知。",
     tableAria: "按網路的功能旗標",
     id: "ID",
+    aip: "AIP",
     heading: "按網路的功能旗標",
     intro:
       "從 `0x1::features::Features` 解碼的鏈上功能旗標。**差異**檢視會凸顯各網路間不同步的旗標。",

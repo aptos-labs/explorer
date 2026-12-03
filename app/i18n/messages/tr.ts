@@ -1619,6 +1619,7 @@ export const tr = {
       "Bir veya daha fazla ağa ulaşılamadı. Bu ağların hücreleri bilinmeyen olarak gösterilir.",
     tableAria: "Ağa göre özellik bayrakları",
     id: "ID",
+    aip: "AIP",
     heading: "Ağa Göre Özellik Bayrakları",
     intro:
       "`0x1::features::Features` içinden çözülen zincir üzeri özellik bayrakları. **Farklar** görünümü, ağlar arasında senkron olmayan bayrakları vurgular.",

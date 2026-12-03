@@ -1644,6 +1644,7 @@ export const es = {
       "No se pudo alcanzar una o más redes. Las celdas de esas redes se muestran como desconocidas.",
     tableAria: "Indicadores de funciones por red",
     id: "ID",
+    aip: "AIP",
     heading: "Indicadores de funciones por red",
     intro:
       "Indicadores de funciones en cadena decodificados de `0x1::features::Features`. La vista de **Diferencias** resalta los indicadores que no están sincronizados entre redes.",

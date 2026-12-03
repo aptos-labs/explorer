@@ -1603,6 +1603,7 @@ export const vi = {
       "Không tới được một hoặc nhiều mạng. Ô của các mạng đó hiện là không xác định.",
     tableAria: "Cờ tính năng theo mạng",
     id: "ID",
+    aip: "AIP",
     heading: "Cờ tính năng theo mạng",
     intro:
       "Cờ tính năng on-chain được giải mã từ `0x1::features::Features`. View **Khác biệt** làm nổi các cờ không đồng bộ giữa các mạng.",

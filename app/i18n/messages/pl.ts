@@ -1615,6 +1615,7 @@ export const pl = {
       "Nie udało się osiągnąć jednej lub więcej sieci. Komórki tych sieci są pokazywane jako nieznane.",
     tableAria: "Flagi funkcji według sieci",
     id: "ID",
+    aip: "AIP",
     heading: "Flagi funkcji według sieci",
     intro:
       "Flagi funkcji on-chain zdekodowane z `0x1::features::Features`. Widok **Różnice** wyróżnia flagi niezsynchronizowane między sieciami.",

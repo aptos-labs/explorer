@@ -1637,6 +1637,7 @@ export const sw = {
       "Mtandao mmoja au zaidi haukuweza kufikiwa. Seli za mitandao hiyo zinaonyeshwa kama haijulikani.",
     tableAria: "Alama za vipengele kwa mtandao",
     id: "ID",
+    aip: "AIP",
     heading: "Alama za vipengele kwa mtandao",
     intro:
       "Alama za vipengele kwenye mnyororo zilizochanganuliwa kutoka `0x1::features::Features`. Mwonekano wa **Tofauti** unaonyesha alama ambazo hazilingani katika mitandao.",

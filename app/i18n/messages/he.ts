@@ -1571,6 +1571,7 @@ export const he = {
       "לא ניתן היה להגיע לרשת אחת או יותר. התאים של הרשתות האלה מוצגים כלא ידועים.",
     tableAria: "Feature flags לפי רשת",
     id: "ID",
+    aip: "AIP",
     heading: "Feature Flags לפי רשת",
     intro:
       "feature flags בשרשרת שמפוענחים מ-`0x1::features::Features`. תצוגת **הבדלים** מדגישה דגלים שאינם מסונכרנים בין הרשתות.",

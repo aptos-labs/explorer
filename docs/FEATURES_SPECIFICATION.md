@@ -1321,7 +1321,7 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 |--------|--------|
 | **Framework release** | Shown per network from `0x1::gas_schedule::GasScheduleV2.feature_version`, mapped to a framework train via aptos-core `gas_feature_versions` (`app/utils/aptosDeploymentVersions.ts`). When unmapped, UI shows `gas N (unmapped)` and `frameworkRelease` in API data is `null`. |
 | **Bytecode format (max)** | Highest Move module bytecode format enabled, derived from VM Binary Format feature flags (see `maxBytecodeFormatVersionFromFlags`). |
-| **Feature flags** | Table compares on-chain `0x1::features::Features` per network. Static labels mirror aptos-core `FeatureFlag`; labels not yet in the static list are filled from live aptos-core source when available (jsDelivr mirror). |
+| **Feature flags** | Table compares on-chain `0x1::features::Features` per network (`ID`, `Name`, `AIP`, `Mainnet`, `Testnet`, `Devnet`). Static labels mirror aptos-core `FeatureFlag` (`1..=132`, `115` unassigned); labels not yet in the static list are filled from live aptos-core source when available (jsDelivr mirror). Flags tied to an Aptos Improvement Proposal render an `AIP-{N}` link opening the canonical `aptos-foundation/AIPs` markdown spec on GitHub in a new tab (`—` when none applies). |
 | **Genesis time** | Each network card shows when that chain started. The genesis block (`block_timestamp` on height 0, same instant as the genesis transaction) is used when it is a real timestamp. Aptos leaves that value unset (`0`, and the genesis transaction omits `timestamp`); the card then shows block 1, whose timestamp is transaction version 1. The time links to that transaction on the card's network. Pruned fullnodes (410) are retried on the advertised archive without the gateway API key. |
 
 ---
@@ -1473,6 +1473,8 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Guide/GuidePage.test.tsx` | FEAT-GUIDE-001 (guide page layout, TOC, article sections) |
 | `app/pages/Guide/useGuideActiveSection.test.ts` | FEAT-GUIDE-001 (TOC active-section selection from intersection ratios and scroll spy hook) |
 | `app/utils/routerParams.test.ts` | FEAT-ROUTING-003 (`pathSplatToSegments` normalization) |
+| `app/api/hooks/aptosFeatureFlags.test.ts` | FEAT-RELEASES-001 (feature bitmap decoding, static flag labels including 131–132, AIP number & canonical GitHub URL mapping) |
+| `app/pages/Deployments/FeatureFlagsTable.test.tsx` | FEAT-RELEASES-001 (Feature Flags table AIP column links, unlinked `—` fallback, and new flag rows) |
 | `app/api/hooks/aptosFeatureFlagsUpstream.test.ts` | FEAT-RELEASES-001 (upstream Rust enum parse for unlisted feature flag names) |
 | `app/api/hooks/useGetNetworkStatus.test.ts` | FEAT-RELEASES-001 (`fetchNetworkStatus`, genesis time from transaction 1) |
 | `app/api/hooks/genesisTimestamp.test.ts` | FEAT-RELEASES-001 (genesis timestamp selection; archive retry without the gateway key) |

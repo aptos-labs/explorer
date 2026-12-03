@@ -1,6 +1,11 @@
 import {describe, expect, it} from "vitest";
 import {
+  AIP_PATHS_BY_NUMBER,
+  APTOS_FEATURE_FLAGS,
   decodeFeatureBitmap,
+  getAipGithubUrl,
+  getFeatureFlagAip,
+  getFeatureFlagAipUrl,
   getFeatureFlagName,
   hasStaticFeatureFlagLabel,
 } from "./aptosFeatureFlags";
@@ -57,6 +62,10 @@ describe("getFeatureFlagName", () => {
     expect(getFeatureFlagName(113)).toBe("Storage Slot Natives");
     expect(getFeatureFlagName(128)).toBe("Enable MonoMove");
     expect(getFeatureFlagName(130)).toBe("Disable Eager Module Initialization");
+    expect(getFeatureFlagName(131)).toBe(
+      "Check Phantom Params Behind References",
+    );
+    expect(getFeatureFlagName(132)).toBe("Check Borrow Field Handle Shape");
   });
 
   it("returns a fallback for unknown IDs so they are still surfaced", () => {
@@ -69,8 +78,48 @@ describe("getFeatureFlagName", () => {
 describe("hasStaticFeatureFlagLabel", () => {
   it("is true for curated IDs and false for unknown", () => {
     expect(hasStaticFeatureFlagLabel(112)).toBe(true);
-    expect(hasStaticFeatureFlagLabel(130)).toBe(true);
+    expect(hasStaticFeatureFlagLabel(132)).toBe(true);
     expect(hasStaticFeatureFlagLabel(115)).toBe(false);
     expect(hasStaticFeatureFlagLabel(9999)).toBe(false);
+  });
+});
+
+describe("feature flag AIP links", () => {
+  it("returns the AIP number and canonical GitHub URL for AIP-tied flags", () => {
+    expect(getFeatureFlagAip(9)).toBe(9);
+    expect(getFeatureFlagAipUrl(9)).toBe(
+      "https://github.com/aptos-foundation/AIPs/blob/main/aips/aip-009-resource-groups.md",
+    );
+    expect(getFeatureFlagAip(46)).toBe(61);
+    expect(getFeatureFlagAipUrl(46)).toBe(
+      "https://github.com/aptos-foundation/AIPs/blob/main/aips/aip-061-keyless-accounts.md",
+    );
+    expect(getFeatureFlagAip(118)).toBe(120);
+    expect(getFeatureFlagAipUrl(118)).toBe(
+      "https://github.com/aptos-foundation/AIPs/blob/main/aips/aip-120-trading-engine-on-aptos.md",
+    );
+  });
+
+  it("returns undefined for flags without an AIP or unknown IDs", () => {
+    expect(getFeatureFlagAip(1)).toBeUndefined();
+    expect(getFeatureFlagAipUrl(1)).toBeUndefined();
+    expect(getFeatureFlagAip(9999)).toBeUndefined();
+    expect(getFeatureFlagAipUrl(9999)).toBeUndefined();
+    expect(getAipGithubUrl(9999)).toBeUndefined();
+  });
+
+  it("registers a valid GitHub path for every AIP referenced in APTOS_FEATURE_FLAGS", () => {
+    for (const flag of APTOS_FEATURE_FLAGS) {
+      if (flag.aip !== undefined) {
+        const path = AIP_PATHS_BY_NUMBER[flag.aip];
+        expect(
+          path,
+          `Missing AIP_PATHS_BY_NUMBER entry for AIP-${flag.aip} (flag ${flag.id})`,
+        ).toMatch(/^aips\/aip-\d{3}-.*\.md$/);
+        expect(getFeatureFlagAipUrl(flag.id)).toBe(
+          `https://github.com/aptos-foundation/AIPs/blob/main/${path}`,
+        );
+      }
+    }
   });
 });

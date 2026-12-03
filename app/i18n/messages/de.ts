@@ -1648,6 +1648,7 @@ export const de = {
       "Ein oder mehrere Netzwerke konnten nicht erreicht werden. Zellen für diese Netzwerke werden als unbekannt angezeigt.",
     tableAria: "Feature-Flags nach Netzwerk",
     id: "ID",
+    aip: "AIP",
     heading: "Feature-Flags nach Netzwerk",
     intro:
       "On-chain Feature-Flags, dekodiert aus `0x1::features::Features`. Die Ansicht **Unterschiede** hebt Flags hervor, die zwischen Netzwerken nicht synchron sind.",

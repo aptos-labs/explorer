@@ -1632,6 +1632,7 @@ export const ha = {
       "Ba a iya kai ɗaya ko fiye da hanyoyin sadarwa ba. Sel ɗin waɗannan hanyoyin sadarwa suna nuna ba a sani ba.",
     tableAria: "Alamomin fasali ta hanyar sadarwa",
     id: "ID",
+    aip: "AIP",
     heading: "Alamomin fasali ta hanyar sadarwa",
     intro:
       "Alamomin fasali na kan sarkar da aka fassara daga `0x1::features::Features`. Ra'ayin **Bambance-bambance** yana nuna alamomin da ba su daidaita ba a hanyoyin sadarwa.",
