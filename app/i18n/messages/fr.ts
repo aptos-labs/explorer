@@ -1646,6 +1646,7 @@ export const fr = {
       "Un ou plusieurs réseaux n'ont pas pu être joints. Les cellules de ces réseaux s'affichent comme inconnues.",
     tableAria: "Indicateurs de fonctionnalités par réseau",
     id: "ID",
+    aip: "AIP",
     heading: "Indicateurs de fonctionnalités par réseau",
     intro:
       "Indicateurs de fonctionnalités on-chain décodés depuis `0x1::features::Features`. La vue **Différences** met en évidence les indicateurs qui ne sont pas synchronisés entre les réseaux.",

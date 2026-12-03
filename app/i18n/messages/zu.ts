@@ -1632,6 +1632,7 @@ export const zu = {
       "Inethiwekhi eyodwa noma ngaphezulu ayikwazanga ukufinyelelwa. Amaseli alawo manethiwekhi abonisa njengokungaziwa.",
     tableAria: "Ama-feature flag ngenethiwekhi",
     id: "I-ID",
+    aip: "AIP",
     heading: "Ama-Feature Flag Ngenethiwekhi",
     intro:
       "Ama-feature flag asesiqeshini ahumushwe kusuka ku-`0x1::features::Features`. Ukubuka **Umehluko** kugqamisa ama-flag angahambisani kumanethiwekhi.",

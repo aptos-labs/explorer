@@ -1614,6 +1614,7 @@ export const id = {
       "Satu atau lebih jaringan tidak dapat dijangkau. Sel untuk jaringan itu ditampilkan tidak diketahui.",
     tableAria: "Flag fitur menurut jaringan",
     id: "ID",
+    aip: "AIP",
     heading: "Flag fitur menurut jaringan",
     intro:
       "Flag fitur on-chain yang didekode dari `0x1::features::Features`. Tampilan **Perbedaan** menyorot flag yang tidak sinkron antar jaringan.",

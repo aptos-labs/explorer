@@ -1622,6 +1622,7 @@ export const ms = {
       "Satu atau lebih rangkaian tidak dapat dicapai. Sel untuk rangkaian tersebut ditunjukkan sebagai tidak diketahui.",
     tableAria: "Bendera ciri mengikut rangkaian",
     id: "ID",
+    aip: "AIP",
     heading: "Bendera ciri mengikut rangkaian",
     intro:
       "Bendera ciri on-chain dinyahkod daripada `0x1::features::Features`. Paparan **Perbezaan** menonjolkan bendera yang tidak segerak merentas rangkaian.",

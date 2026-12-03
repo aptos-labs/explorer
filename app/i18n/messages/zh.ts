@@ -1530,6 +1530,7 @@ export const zh = {
     networkError: "一个或多个网络无法访问。这些网络的单元格显示为未知。",
     tableAria: "按网络的功能开关",
     id: "ID",
+    aip: "AIP",
     heading: "按网络的功能开关",
     intro:
       "从 `0x1::features::Features` 解码的链上功能开关。**差异**视图会突出各网络间不同步的开关。",

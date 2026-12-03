@@ -338,6 +338,7 @@ export const flags = {
     "One or more networks could not be reached. Cells for those networks show as unknown.",
   tableAria: "Feature flags by network",
   id: "ID",
+  aip: "AIP",
   heading: "Feature Flags by Network",
   intro:
     "On-chain feature flags decoded from `0x1::features::Features`. The **Differences** view highlights flags that are not in sync across networks.",

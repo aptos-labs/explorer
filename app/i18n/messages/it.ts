@@ -1642,6 +1642,7 @@ export const it = {
       "Una o più reti non sono raggiungibili. Le celle di quelle reti risultano sconosciute.",
     tableAria: "Feature flag per rete",
     id: "ID",
+    aip: "AIP",
     heading: "Feature flag per rete",
     intro:
       "Feature flag on-chain decodificate da `0x1::features::Features`. La vista **Differenze** evidenzia i flag non allineati tra le reti.",

@@ -1641,6 +1641,7 @@ export const fil = {
       "Hindi maabot ang isa o higit pang network. Unknown ang mga cell para sa mga network na iyon.",
     tableAria: "Mga feature flag ayon sa network",
     id: "ID",
+    aip: "AIP",
     heading: "Mga feature flag ayon sa network",
     intro:
       "On-chain feature flag na na-decode mula sa `0x1::features::Features`. Itinatampok ng view na **Mga pagkakaiba** ang mga flag na hindi naka-sync sa mga network.",

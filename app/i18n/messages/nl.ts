@@ -1639,6 +1639,7 @@ export const nl = {
       "Een of meer netwerken konden niet worden bereikt. Cellen voor die netwerken worden als onbekend getoond.",
     tableAria: "Feature flags per netwerk",
     id: "ID",
+    aip: "AIP",
     heading: "Feature flags per netwerk",
     intro:
       "On-chain feature flags gedecodeerd uit `0x1::features::Features`. De weergave **Verschillen** markeert flags die niet synchroon zijn tussen netwerken.",

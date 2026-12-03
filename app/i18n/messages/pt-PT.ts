@@ -1626,6 +1626,7 @@ export const ptPT = {
       "Uma ou mais redes não puderam ser alcançadas. As células dessas redes aparecem como desconhecidas.",
     tableAria: "Feature flags por rede",
     id: "ID",
+    aip: "AIP",
     heading: "Feature flags por rede",
     intro:
       "Feature flags on-chain descodificados de `0x1::features::Features`. A visualização **Diferenças** destaca flags que não estão sincronizados entre as redes.",
