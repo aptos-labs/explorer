@@ -52,6 +52,11 @@ minimumReleaseAgeExclude: [
     "node-releases@2.0.59",
     # Renovate security update: undici@8.12.2
     undici@8.12.2,
+
+    # @aptos-labs/ts-sdk 8.0.0. Published 2026-12-04. First-party package
+    # (excluded from Safe Chain's 48h floor); inside pnpm's 5-day gate.
+    # Remove after 2026-12-09.
+    "@aptos-labs/ts-sdk@8.0.0",
   ]
 
 allowBuilds:
@@ -62,7 +67,7 @@ allowBuilds:
 
 overrides:
   "@aptos-labs/wallet-standard": 2.0.0
-  "@aptos-labs/ts-sdk": 7.5.0
+  "@aptos-labs/ts-sdk": 8.0.0
   "@babel/core": 8.1.2
   "@babel/traverse": 8.1.2
   "@opentelemetry/core": 3.1.1

@@ -6,7 +6,7 @@ settings:
 
 overrides:
   '@aptos-labs/wallet-standard': 2.0.0
-  '@aptos-labs/ts-sdk': 7.5.0
+  '@aptos-labs/ts-sdk': 8.0.0
   '@babel/core': 8.1.2
   '@babel/traverse': 8.1.2
   '@opentelemetry/core': 3.1.1
@@ -59,11 +59,11 @@ importers:
   .:
     dependencies:
       '@aptos-labs/ts-sdk':
-        specifier: 7.5.0
-        version: 7.5.0
+        specifier: 8.0.0
+        version: 8.0.0(@aptos-labs/aptos-cli@3.0.1)
       '@aptos-labs/wallet-adapter-react':
         specifier: 9.0.0
-        version: 9.0.0(@aptos-labs/ts-sdk@7.5.0)(@telegram-apps/bridge@1.9.2)(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)
+        version: 9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)
       '@download/blockies':
         specifier: 1.0.3
         version: 1.0.3
@@ -251,17 +251,17 @@ packages:
   '@aptos-connect/wallet-adapter-plugin@3.0.4':
     resolution: {integrity: sha512-E10XgQ1CU0zpKKPD9hHh2mM4kbLc52QDgShLxL8Qe8On7LN2Wuc1dJdcRqrbIS9J5yqSgVGJ/G+T+hdpoI09Jg==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
 
   '@aptos-connect/wallet-api@0.6.1':
     resolution: {integrity: sha512-ai9Xw5Nu+wcWleK6hsMBMCBNGnat3wYiXXlTMUIoKcwcnk/AdMBdDk69r7PeZD8JqwBYLTRGCAI87XrtR+8zig==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
 
   '@aptos-connect/web-transport@0.6.2':
     resolution: {integrity: sha512-HWmMJ8FS3/gueTi5RBV22/gAFXJuL08Fefc8qbuTgdYxxoxSPRWnc3OGMfXQl00x8z+LvdVyyyong0V7Z8PvUg==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
       '@aptos-labs/wallet-standard': 2.0.0
       '@telegram-apps/bridge': ^1.0.0
 
@@ -276,14 +276,19 @@ packages:
     resolution: {integrity: sha512-QNr8OV3b6oZB+5LSh86wee9RbK+FAYCKh0wvu3epSf5JJnHezszpnAgtr3DJGBG6t00MJHaiu6VUbmujrl97iQ==}
     engines: {node: '>=22.0.0'}
 
-  '@aptos-labs/ts-sdk@7.5.0':
-    resolution: {integrity: sha512-Q0rwVFOrRMY1uSJQlCKqxAwr8HDkvvnXWtJJHEqntAgJNu6RwyyTRccgQ8nM4F8fN9dgixzUYPZhK/lOc8gXqQ==}
+  '@aptos-labs/ts-sdk@8.0.0':
+    resolution: {integrity: sha512-YLAMw/naDgj76rQAKv4xr4ae2kol9bJUuLryWJKd+cBXPBkmG4c5I/4ZKv9r7EnUTXw3hlbOXhBw2eMZdShuOQ==}
     engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aptos-labs/aptos-cli': ^3.0.0
+    peerDependenciesMeta:
+      '@aptos-labs/aptos-cli':
+        optional: true
 
   '@aptos-labs/wallet-adapter-core@9.0.0':
     resolution: {integrity: sha512-XWzBn3kJJwjl6uKnuj/Jj/ALjQh7hp46HOL0MC/TL1uZnDLkN3j7UK/QSmaM4sb9sXvCq+x19s9wRXi/uCLaIg==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
 
   '@aptos-labs/wallet-adapter-react@9.0.0':
     resolution: {integrity: sha512-WdB6SLaT1FJW1j76CVSLUkCGb9BSehLcO+wVBuShl48oLNYH1xelX9+wpCabzDYKtrcba+sic9vVi4bsj0zryw==}
@@ -294,7 +299,7 @@ packages:
     resolution: {integrity: sha512-A5bEyaUzb0w1rSzllkfcTycN/5V+9RlWbJmDkBnzaUcSngGFCH2p6i2UXBFQRG1GsJk5RnvE4YW5QYkYDwtAGA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
       '@wallet-standard/core': ^1.0.3
 
   '@babel/code-frame@7.29.7':
@@ -572,18 +577,18 @@ packages:
   '@identity-connect/crypto@0.3.1':
     resolution: {integrity: sha512-Y4sZf6gKqJpuRIIpiFFPKfxO/Fg8Nth3Svnue5Z6IDeQDszf9RgQDvimKKz+4OsHzEniyLkjRxwjjmzx6WRN3g==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
 
   '@identity-connect/dapp-sdk@0.16.2':
     resolution: {integrity: sha512-11SaXsvMqZzT/oBOfpq/fuQN1hb7IkWDbFdHxUMY9g1Rvj49madaaSeJ7gzi9nVeMOON+7NioBfIyFcfV+730w==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
       '@aptos-labs/wallet-standard': 2.0.0
 
   '@identity-connect/wallet-api@0.2.0':
     resolution: {integrity: sha512-23Toe3bxeUN/DLsbBVYbt7gmG+msxxzAh19nXYjj32ybz0mKLLsdQWTf/nzqesmMD7r2u8QCF1ZYclm8Oie2Kg==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0
 
   '@internationalized/number@3.6.9':
     resolution: {integrity: sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g==}
@@ -725,6 +730,10 @@ packages:
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
     engines: {node: '>= 20.19.0'}
 
+  '@noble/curves@2.0.1':
+    resolution: {integrity: sha512-vs1Az2OOTBiP4q0pwjW5aF0xp9n4MxVrmkFBxc6EKZc6ddYx5gaZiAsZoq0uRRXWbi3AT/sBqn05eRPtn1JCPw==}
+    engines: {node: '>= 20.19.0'}
+
   '@noble/curves@2.4.0':
     resolution: {integrity: sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==}
     engines: {node: '>= 20.19.0'}
@@ -733,8 +742,16 @@ packages:
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
 
+  '@noble/hashes@2.0.1':
+    resolution: {integrity: sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==}
+    engines: {node: '>= 20.19.0'}
+
   '@noble/hashes@2.4.0':
     resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/post-quantum@0.5.4':
+    resolution: {integrity: sha512-leww0zzIirrvwaYMPI9fj6aRIlA/c6Y0/lifQQ1YOOyHEr0MNH3yYpjXeiVG+tWdPps4XxGclFWX2INPO3Yo5w==}
     engines: {node: '>= 20.19.0'}
 
   '@octokit/auth-token@6.0.0':
@@ -3096,6 +3113,10 @@ packages:
     resolution: {integrity: sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
+  tree-kill@1.2.2:
+    resolution: {integrity: sha512-L0Orpi8qGpRG//Nd+H90vFB+3iHnue1zSSGmNOOCh1GLJ7rUKVwV2HvijphGQS2UmhUZewS9VgvxYIdgr+fG1A==}
+    hasBin: true
+
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -3480,32 +3501,32 @@ snapshots:
 
   '@actions/io@3.0.2': {}
 
-  '@aptos-connect/wallet-adapter-plugin@3.0.4(@aptos-labs/ts-sdk@7.5.0)(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@aptos-connect/wallet-adapter-plugin@3.0.4(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 7.5.0
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@identity-connect/crypto': 0.3.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@identity-connect/dapp-sdk': 0.16.2(@aptos-labs/ts-sdk@7.5.0)(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@identity-connect/crypto': 0.3.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@identity-connect/dapp-sdk': 0.16.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
     transitivePeerDependencies:
       - '@telegram-apps/bridge'
       - '@wallet-standard/core'
       - debug
       - supports-color
 
-  '@aptos-connect/wallet-api@0.6.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)':
+  '@aptos-connect/wallet-api@0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       '@identity-connect/api': 0.8.0
     transitivePeerDependencies:
       - '@wallet-standard/core'
 
-  '@aptos-connect/web-transport@0.6.2(@aptos-labs/ts-sdk@7.5.0)(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)':
+  '@aptos-connect/web-transport@0.6.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 7.5.0
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
+      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       '@telegram-apps/bridge': 1.9.2
       uuid: 14.0.3
     transitivePeerDependencies:
@@ -3514,29 +3535,33 @@ snapshots:
   '@aptos-labs/aptos-cli@3.0.1':
     dependencies:
       commander: 15.1.0
+    optional: true
 
   '@aptos-labs/aptos-client@4.1.0':
     dependencies:
       got: 15.1.0
 
-  '@aptos-labs/ts-sdk@7.5.0':
+  '@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1)':
     dependencies:
-      '@aptos-labs/aptos-cli': 3.0.1
       '@aptos-labs/aptos-client': 4.1.0
       '@noble/ciphers': 2.4.0
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
+      '@noble/post-quantum': 0.5.4
       '@scure/bip32': 2.4.0
       '@scure/bip39': 2.4.0
       eventemitter3: 5.0.4
       jwt-decode: 4.0.0
       poseidon-lite: 0.3.0
+      tree-kill: 1.2.2
+    optionalDependencies:
+      '@aptos-labs/aptos-cli': 3.0.1
 
-  '@aptos-labs/wallet-adapter-core@9.0.0(@aptos-labs/ts-sdk@7.5.0)(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@aptos-labs/wallet-adapter-core@9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      '@aptos-connect/wallet-adapter-plugin': 3.0.4(@aptos-labs/ts-sdk@7.5.0)(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-      '@aptos-labs/ts-sdk': 7.5.0
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
+      '@aptos-connect/wallet-adapter-plugin': 3.0.4(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       eventemitter3: 5.0.4
     transitivePeerDependencies:
       - '@telegram-apps/bridge'
@@ -3544,9 +3569,9 @@ snapshots:
       - debug
       - supports-color
 
-  '@aptos-labs/wallet-adapter-react@9.0.0(@aptos-labs/ts-sdk@7.5.0)(@telegram-apps/bridge@1.9.2)(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)':
+  '@aptos-labs/wallet-adapter-react@9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
-      '@aptos-labs/wallet-adapter-core': 9.0.0(@aptos-labs/ts-sdk@7.5.0)(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@aptos-labs/wallet-adapter-core': 9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       '@radix-ui/react-slot': 1.5.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
@@ -3557,9 +3582,9 @@ snapshots:
       - debug
       - supports-color
 
-  '@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)':
+  '@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
       '@wallet-standard/core': 1.1.2
 
   '@babel/code-frame@7.29.7':
@@ -3862,25 +3887,25 @@ snapshots:
 
   '@identity-connect/api@0.8.0': {}
 
-  '@identity-connect/crypto@0.3.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)':
+  '@identity-connect/crypto@0.3.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
       '@noble/hashes': 1.8.0
       ed2curve: 0.3.0
       tweetnacl: 1.0.3
     transitivePeerDependencies:
       - '@wallet-standard/core'
 
-  '@identity-connect/dapp-sdk@0.16.2(@aptos-labs/ts-sdk@7.5.0)(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@identity-connect/dapp-sdk@0.16.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@aptos-connect/web-transport': 0.6.2(@aptos-labs/ts-sdk@7.5.0)(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 7.5.0
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
+      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-connect/web-transport': 0.6.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       '@identity-connect/api': 0.8.0
-      '@identity-connect/crypto': 0.3.1(@aptos-labs/ts-sdk@7.5.0)(@wallet-standard/core@1.1.2)
-      '@identity-connect/wallet-api': 0.2.0(@aptos-labs/ts-sdk@7.5.0)
+      '@identity-connect/crypto': 0.3.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@identity-connect/wallet-api': 0.2.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))
       axios: 1.21.1(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       uuid: 14.0.3
     transitivePeerDependencies:
@@ -3889,9 +3914,9 @@ snapshots:
       - debug
       - supports-color
 
-  '@identity-connect/wallet-api@0.2.0(@aptos-labs/ts-sdk@7.5.0)':
+  '@identity-connect/wallet-api@0.2.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))':
     dependencies:
-      '@aptos-labs/ts-sdk': 7.5.0
+      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
 
   '@internationalized/number@3.6.9':
     dependencies:
@@ -4043,13 +4068,24 @@ snapshots:
 
   '@noble/ciphers@2.4.0': {}
 
+  '@noble/curves@2.0.1':
+    dependencies:
+      '@noble/hashes': 2.0.1
+
   '@noble/curves@2.4.0':
     dependencies:
       '@noble/hashes': 2.4.0
 
   '@noble/hashes@1.8.0': {}
 
+  '@noble/hashes@2.0.1': {}
+
   '@noble/hashes@2.4.0': {}
+
+  '@noble/post-quantum@0.5.4':
+    dependencies:
+      '@noble/curves': 2.0.1
+      '@noble/hashes': 2.0.1
 
   '@octokit/auth-token@6.0.0': {}
 
@@ -5172,7 +5208,8 @@ snapshots:
 
   commander@13.1.0: {}
 
-  commander@15.1.0: {}
+  commander@15.1.0:
+    optional: true
 
   commander@2.20.3: {}
 
@@ -6174,6 +6211,8 @@ snapshots:
   tr46@7.0.0:
     dependencies:
       punycode: 2.3.1
+
+  tree-kill@1.2.2: {}
 
   tslib@2.9.1: {}
 
