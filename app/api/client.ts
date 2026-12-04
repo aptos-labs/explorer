@@ -1,3 +1,4 @@
+import type {MoveValue} from "@aptos-labs/ts-sdk";
 import type {Types} from "~/types/aptos";
 import {emitRateLimit} from "../context/rate-limit/rateLimitEvents";
 import type {AptosSdkClient} from "./aptosSdkClient";
@@ -331,7 +332,7 @@ export async function getValidators(client: AptosSdkClient) {
 /**
  * View function call
  */
-export async function viewFunction<T extends unknown[]>(
+export async function viewFunction<T extends MoveValue[]>(
   client: AptosSdkClient,
   payload: {
     function: `${string}::${string}::${string}`;

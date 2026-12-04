@@ -9,6 +9,7 @@ import {
   SigningScheme,
   SigningSchemeInput,
 } from "@aptos-labs/ts-sdk";
+import {SlhDsaSha2128sPublicKey} from "@aptos-labs/ts-sdk/slh-dsa-sha2-128s";
 import {sha3_256} from "@noble/hashes/sha3.js";
 import {describe, expect, it} from "vitest";
 // Covers FEAT-ACCOUNT-010 — Account public key inference & auth-key verification
@@ -269,15 +270,10 @@ describe("FEAT-ACCOUNT-010 — extractAccountPublicKeyFromSignature & verifyAcco
 
   it("extracts and verifies post-quantum SLH-DSA-SHA2-128s public keys (REST and SDK type names)", () => {
     const pqBytes = new Uint8Array(32).fill(0x7e);
-    const pqHex = bytesToHex(pqBytes);
-
-    const preimage = new Serializer();
-    preimage.serializeU32AsUleb128(5);
-    preimage.serializeBytes(pqBytes);
-    const expectedAuthKey = sha3Hex(
-      preimage.toUint8Array(),
-      SigningScheme.SingleKey,
-    );
+    const pqPublicKey = new SlhDsaSha2128sPublicKey(pqBytes);
+    const pqAnyPublicKey = new AnyPublicKey(pqPublicKey);
+    const pqHex = pqPublicKey.toString();
+    const expectedAuthKey = pqAnyPublicKey.authKey().toString();
 
     for (const rawType of ["slh_dsa__sha2_128s", "slh_dsa_sha2_128s"]) {
       const verified = extractVerifiedAccountPublicKey(
@@ -294,6 +290,45 @@ describe("FEAT-ACCOUNT-010 — extractAccountPublicKeyFromSignature & verifyAcco
         derivedAuthenticationKey: expectedAuthKey,
       });
     }
+
+    // Also verify a mixed Ed25519 + SLH-DSA MultiKey against ts-sdk's MultiKey.authKey()
+    const edAccount = Account.generate({
+      scheme: SigningSchemeInput.Ed25519,
+      legacy: false,
+    });
+    const mixedMultiKey = new MultiKey({
+      publicKeys: [edAccount.publicKey, pqAnyPublicKey],
+      signaturesRequired: 2,
+    });
+    const verifiedMixed = extractVerifiedAccountPublicKey(
+      {
+        type: "multi_key_signature",
+        public_keys: [
+          {type: "ed25519", value: edAccount.publicKey.publicKey.toString()},
+          {type: "slh_dsa__sha2_128s", value: pqHex},
+        ],
+        signatures: [],
+        signatures_required: 2,
+      },
+      mixedMultiKey.authKey().toString(),
+    );
+    expect(verifiedMixed).toEqual({
+      scheme: "MultiKey",
+      threshold: 2,
+      keys: [
+        {
+          type: "ed25519",
+          displayType: "Ed25519",
+          value: edAccount.publicKey.publicKey.toString(),
+        },
+        {
+          type: "slh_dsa__sha2_128s",
+          displayType: "SLH-DSA-SHA2-128s",
+          value: pqHex,
+        },
+      ],
+      derivedAuthenticationKey: mixedMultiKey.authKey().toString(),
+    });
   });
 
   it("extracts and verifies MultiKey accounts and unwraps fee-payer / multi-agent wrappers", () => {
