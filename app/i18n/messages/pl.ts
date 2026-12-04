@@ -716,6 +716,7 @@ export const pl = {
     tokenProperties: "Właściwości tokena:",
     lastTransaction: "Ostatnia transakcja:",
     authenticationKey: "Klucz uwierzytelniania:",
+    publicKey: "Klucz publiczny:",
     keyTypeAuth: "Typ klucza:",
     owner: "Właściciel:",
     transferrable: "Zbywalny:",
@@ -1229,6 +1230,8 @@ export const pl = {
       "Hash korzenia akumulatora to hash korzenia akumulatora Merkle.",
     authenticationKey:
       "Klucz uwierzytelniania to hash klucza publicznego konta",
+    publicKey:
+      "Kryptograficzny klucz publiczny wywnioskowany z ostatniej transakcji konta i zweryfikowany względem jego klucza uwierzytelniania on-chain. Ponieważ Aptos przechowuje on-chain wyłącznie skrót klucza uwierzytelniania, klucz publiczny jest nieznany, dopóki transakcja nim podpisana nie zostanie zapisana on-chain.",
     keyType:
       "Schemat uwierzytelniania wywnioskowany z najnowszej transakcji wysłanej przez to konto. Dla kont MultiKey składowe typy podkluczy są wymienione w kolejności.",
     blockHeight: "Wysokość bloku to numer bloku w blockchainie.",
@@ -2055,6 +2058,15 @@ export const pl = {
     exists: "Istnieje",
     notCreated: "Nie utworzono",
     scanningCreation: "Skanowanie transakcji utworzenia...",
+    inspectingLatestTransaction: "Sprawdzanie ostatniej transakcji...",
+    publicKeyUnknown: "Nieznany (jeszcze niezapisany on-chain)",
+    failedPublicKey: "Nie udało się ustalić klucza publicznego.",
+    copyPublicKey: "Kopiuj klucz publiczny",
+    copyPublicKeyN: "Kopiuj klucz publiczny {n}",
+    verifiedAgainstAuthKey:
+      "Zweryfikowano względem klucza uwierzytelniania (z txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "Zweryfikowano względem klucza uwierzytelniania",
     showZeroBalance: "Pokaż zerowe saldo",
     showEmojicoins: "Pokaż emojicoiny",
     coin: "Moneta",

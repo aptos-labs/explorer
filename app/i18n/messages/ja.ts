@@ -713,6 +713,7 @@ export const ja = {
     tokenProperties: "トークンプロパティ:",
     lastTransaction: "最後のトランザクション:",
     authenticationKey: "認証キー:",
+    publicKey: "公開鍵:",
     keyTypeAuth: "キータイプ:",
     owner: "オーナー:",
     transferrable: "譲渡可能:",
@@ -1232,6 +1233,8 @@ export const ja = {
     accumulatorRootHash:
       "アキュムレータルートハッシュは、Merkle アキュムレータのルートハッシュです。",
     authenticationKey: "認証キーは、アカウントの公開鍵のハッシュです",
+    publicKey:
+      "アカウントの最新トランザクションから推定され、オンチェーンの認証キーと照合・検証された暗号公開鍵です。Aptos はオンチェーンに認証キーのハッシュのみを保存するため、その鍵で署名されたトランザクションがオンチェーンに記録されるまで公開鍵は不明です。",
     keyType:
       "このアカウントが直近に送信したトランザクションから推定される認証スキームです。MultiKey アカウントでは構成するサブキータイプが順に列挙されます。",
     blockHeight: "ブロック高は、ブロックチェーン内のブロック番号です。",
@@ -2051,6 +2054,14 @@ export const ja = {
     exists: "存在",
     notCreated: "未作成",
     scanningCreation: "作成トランザクションをスキャン中...",
+    inspectingLatestTransaction: "最新のトランザクションを確認中...",
+    publicKeyUnknown: "不明（まだオンチェーンに記録されていません）",
+    failedPublicKey: "公開鍵の取得に失敗しました。",
+    copyPublicKey: "公開鍵をコピー",
+    copyPublicKeyN: "公開鍵 {n} をコピー",
+    verifiedAgainstAuthKey:
+      "認証キーと一致を確認済み（トランザクション {version} より）",
+    verifiedAgainstAuthKeyNoVersion: "認証キーと一致を確認済み",
     showZeroBalance: "残高 0 を表示",
     showEmojicoins: "Emojicoins を表示",
     coin: "コイン",

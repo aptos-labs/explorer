@@ -705,6 +705,7 @@ export const th = {
     tokenProperties: "คุณสมบัติโทเค็น:",
     lastTransaction: "ธุรกรรมล่าสุด:",
     authenticationKey: "คีย์ยืนยันตัวตน:",
+    publicKey: "คีย์สาธารณะ:",
     keyTypeAuth: "ประเภทคีย์:",
     owner: "เจ้าของ:",
     transferrable: "โอนได้:",
@@ -1200,6 +1201,8 @@ export const th = {
   tooltips: {
     accumulatorRootHash: "แฮชรากตัวสะสมคือแฮชรากของ Merkle accumulator",
     authenticationKey: "คีย์ยืนยันตัวตนคือแฮชของคีย์สาธารณะของบัญชี",
+    publicKey:
+      "คีย์สาธารณะเชิงวิทยาการเข้ารหัสที่อนุมานจากธุรกรรมล่าสุดของบัญชีและตรวจสอบความตรงกับคีย์ยืนยันตัวตนบนเชน เนื่องจาก Aptos เก็บเฉพาะแฮชของคีย์ยืนยันตัวตนบนเชน คีย์สาธารณะจึงไม่ทราบจนกว่าจะมีการบันทึกธุรกรรมที่ลงนามด้วยคีย์นั้นบนเชน",
     keyType:
       "สคีมยืนยันตัวตนที่อนุมานจากธุรกรรมล่าสุดที่บัญชีนี้ส่ง สำหรับบัญชี MultiKey จะแสดงประเภทย่อยของคีย์ตามลำดับ",
     blockHeight: "ความสูงบล็อกคือหมายเลขบล็อกในบล็อกเชน",
@@ -1977,6 +1980,13 @@ export const th = {
     exists: "มีอยู่",
     notCreated: "ยังไม่ได้สร้าง",
     scanningCreation: "กำลังสแกนธุรกรรมที่สร้าง...",
+    inspectingLatestTransaction: "กำลังตรวจสอบธุรกรรมล่าสุด...",
+    publicKeyUnknown: "ไม่ทราบ (ยังไม่ได้บันทึกบนเชน)",
+    failedPublicKey: "ไม่สามารถระบุคีย์สาธารณะได้",
+    copyPublicKey: "คัดลอกคีย์สาธารณะ",
+    copyPublicKeyN: "คัดลอกคีย์สาธารณะ {n}",
+    verifiedAgainstAuthKey: "ตรวจสอบตรงกับคีย์ยืนยันตัวตนแล้ว (จากธุรกรรม {version})",
+    verifiedAgainstAuthKeyNoVersion: "ตรวจสอบตรงกับคีย์ยืนยันตัวตนแล้ว",
     showZeroBalance: "แสดงยอดศูนย์",
     showEmojicoins: "แสดง Emojicoins",
     coin: "เหรียญ",

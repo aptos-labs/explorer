@@ -715,6 +715,7 @@ export const tr = {
     tokenProperties: "Token Özellikleri:",
     lastTransaction: "Son işlem:",
     authenticationKey: "Kimlik Doğrulama Anahtarı:",
+    publicKey: "Açık Anahtar:",
     keyTypeAuth: "Anahtar Türü:",
     owner: "Sahip:",
     transferrable: "Aktarılabilir:",
@@ -1233,6 +1234,8 @@ export const tr = {
       "Akümülatör kök hash'i, bir Merkle akümülatörünün kök hash'idir.",
     authenticationKey:
       "Kimlik doğrulama anahtarı, bir hesabın genel anahtarının hash'idir",
+    publicKey:
+      "Hesabın en son işleminden çıkarılan ve zincir üstü kimlik doğrulama anahtarıyla doğrulanan kriptografik açık anahtar. Aptos zincir üstünde yalnızca kimlik doğrulama anahtarı özetini sakladığından, bu anahtarla imzalanmış bir işlem zincir üstünde kaydedilene kadar açık anahtar bilinmez.",
     keyType:
       "Bu hesabın gönderdiği son işlemden çıkarılan kimlik doğrulama şeması. MultiKey hesaplarda alt anahtar türleri sırayla listelenir.",
     blockHeight: "Blok yüksekliği, blockchain'deki blok numarasıdır.",
@@ -2055,6 +2058,14 @@ export const tr = {
     exists: "Var",
     notCreated: "Oluşturulmadı",
     scanningCreation: "Oluşturma işlemi taranıyor...",
+    inspectingLatestTransaction: "En son işlem inceleniyor...",
+    publicKeyUnknown: "Bilinmiyor (henüz zincir üstünde kaydedilmedi)",
+    failedPublicKey: "Açık anahtar belirlenemedi.",
+    copyPublicKey: "Açık anahtarı kopyala",
+    copyPublicKeyN: "Açık anahtar {n} kopyala",
+    verifiedAgainstAuthKey:
+      "Kimlik doğrulama anahtarıyla doğrulandı (işlem {version})",
+    verifiedAgainstAuthKeyNoVersion: "Kimlik doğrulama anahtarıyla doğrulandı",
     showZeroBalance: "Sıfır Bakiyeyi Göster",
     showEmojicoins: "Emojicoin'leri Göster",
     coin: "Coin",

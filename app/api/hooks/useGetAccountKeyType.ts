@@ -5,12 +5,23 @@ import {
   type AccountKeyTypeInfo,
   extractAccountKeyTypeFromSignature,
 } from "../../pages/Account/utils/accountKeyType";
+import {
+  type AccountPublicKeyInfo,
+  extractAccountPublicKeyFromSignature,
+} from "../../pages/Account/utils/accountPublicKey";
+import {tryStandardizeAddress} from "../../utils";
 import type {ResponseError} from "../client";
 import {getAccountTransactions} from "../index";
 
 export type AccountKeyTypeResult = {
   /** Structured key type info derived from the latest sender transaction. */
   keyType: AccountKeyTypeInfo | null;
+  /**
+   * Public key(s) and derived authentication key extracted from the latest
+   * sender transaction. Callers must verify `derivedAuthenticationKey` against
+   * the account's current on-chain `authentication_key` before displaying it.
+   */
+  publicKey: AccountPublicKeyInfo | null;
   /** Version of the transaction the key type was inferred from. */
   transactionVersion: string | null;
   /** Hash of the transaction the key type was inferred from. */
@@ -51,6 +62,7 @@ export function useGetAccountKeyType(
       if (!hasTransactions) {
         return {
           keyType: null,
+          publicKey: null,
           transactionVersion: null,
           transactionHash: null,
         };
@@ -64,15 +76,25 @@ export function useGetAccountKeyType(
       if (!latest) {
         return {
           keyType: null,
+          publicKey: null,
           transactionVersion: null,
           transactionHash: null,
         };
       }
       const userTxn = latest as Partial<Types.Transaction_UserTransaction>;
-      const keyType =
-        extractAccountKeyTypeFromSignature(userTxn.signature) ?? null;
+      const senderMatches =
+        !userTxn.sender ||
+        tryStandardizeAddress(userTxn.sender) ===
+          tryStandardizeAddress(address);
+      const keyType = senderMatches
+        ? (extractAccountKeyTypeFromSignature(userTxn.signature) ?? null)
+        : null;
+      const publicKey = senderMatches
+        ? extractAccountPublicKeyFromSignature(userTxn.signature)
+        : null;
       return {
         keyType,
+        publicKey,
         transactionVersion: userTxn.version ?? null,
         transactionHash: userTxn.hash ?? null,
       };

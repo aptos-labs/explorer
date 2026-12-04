@@ -711,6 +711,7 @@ export const hi = {
     tokenProperties: "टोकन गुण:",
     lastTransaction: "अंतिम लेन-देन:",
     authenticationKey: "प्रमाणीकरण कुंजी:",
+    publicKey: "पब्लिक की:",
     keyTypeAuth: "कुंजी प्रकार:",
     owner: "स्वामी:",
     transferrable: "हस्तांतरणीय:",
@@ -1209,6 +1210,8 @@ export const hi = {
   tooltips: {
     accumulatorRootHash: "अक्यूमुलेटर रूट हैश Merkle अक्यूमुलेटर का रूट हैश है।",
     authenticationKey: "प्रमाणीकरण कुंजी खाते की सार्वजनिक कुंजी का हैश है",
+    publicKey:
+      "खाते के नवीनतम लेन-देन से अनुमानित और इसकी ऑन-चेन ऑथेंटिकेशन की के विरुद्ध सत्यापित क्रिप्टोग्राफ़िक पब्लिक की। चूंकि Aptos ऑन-चेन केवल ऑथेंटिकेशन की का हैश संग्रहीत करता है, इसके द्वारा हस्ताक्षरित लेन-देन ऑन-चेन दर्ज होने तक पब्लिक की अज्ञात रहती है।",
     keyType:
       "इस खाते द्वारा भेजे गए नवीनतम लेन-देन से अनुमानित प्रमाणीकरण योजना। MultiKey खातों के लिए घटक उप-कुंजी प्रकार क्रम में सूचीबद्ध हैं।",
     blockHeight: "ब्लॉक ऊँचाई ब्लॉकचेन में ब्लॉक संख्या है।",
@@ -1996,6 +1999,13 @@ export const hi = {
     exists: "मौजूद",
     notCreated: "नहीं बना",
     scanningCreation: "निर्माण लेन-देन स्कैन हो रहा है...",
+    inspectingLatestTransaction: "नवीनतम लेन-देन की जाँच की जा रही है...",
+    publicKeyUnknown: "अज्ञात (अभी तक ऑन-चेन दर्ज नहीं)",
+    failedPublicKey: "पब्लिक की निर्धारित करने में विफल।",
+    copyPublicKey: "पब्लिक की कॉपी करें",
+    copyPublicKeyN: "पब्लिक की {n} कॉपी करें",
+    verifiedAgainstAuthKey: "ऑथेंटिकेशन की से सत्यापित (लेन-देन {version} से)",
+    verifiedAgainstAuthKeyNoVersion: "ऑथेंटिकेशन की से सत्यापित",
     showZeroBalance: "शून्य बैलेंस दिखाएँ",
     showEmojicoins: "Emojicoin दिखाएँ",
     coin: "कॉइन",

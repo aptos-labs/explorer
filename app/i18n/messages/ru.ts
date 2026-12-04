@@ -716,6 +716,7 @@ export const ru = {
     tokenProperties: "Свойства токена:",
     lastTransaction: "Последняя транзакция:",
     authenticationKey: "Ключ аутентификации:",
+    publicKey: "Публичный ключ:",
     keyTypeAuth: "Тип ключа:",
     owner: "Владелец:",
     transferrable: "Передаваемый:",
@@ -1231,6 +1232,8 @@ export const ru = {
     accumulatorRootHash:
       "Корневой хеш аккумулятора — корневой хеш аккумулятора Меркла.",
     authenticationKey: "Ключ аутентификации — хеш открытого ключа аккаунта",
+    publicKey:
+      "Криптографический публичный ключ, определённый по последней транзакции аккаунта и проверенный по его ключу аутентификации on-chain. Поскольку Aptos хранит on-chain только хеш ключа аутентификации, публичный ключ остаётся неизвестным, пока подписанная им транзакция не будет записана on-chain.",
     keyType:
       "Схема аутентификации, выведенная из последней транзакции этого аккаунта. Для аккаунтов MultiKey типы входящих подключей перечислены по порядку.",
     blockHeight: "Высота блока — номер блока в блокчейне.",
@@ -2053,6 +2056,14 @@ export const ru = {
     exists: "Существует",
     notCreated: "Не создан",
     scanningCreation: "Поиск транзакции создания...",
+    inspectingLatestTransaction: "Проверка последней транзакции...",
+    publicKeyUnknown: "Неизвестен (ещё не записан on-chain)",
+    failedPublicKey: "Не удалось определить публичный ключ.",
+    copyPublicKey: "Копировать публичный ключ",
+    copyPublicKeyN: "Копировать публичный ключ {n}",
+    verifiedAgainstAuthKey:
+      "Проверен по ключу аутентификации (из транзакции {version})",
+    verifiedAgainstAuthKeyNoVersion: "Проверен по ключу аутентификации",
     showZeroBalance: "Показать нулевой баланс",
     showEmojicoins: "Показать Emojicoin",
     coin: "Монета",

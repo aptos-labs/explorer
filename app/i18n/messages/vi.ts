@@ -711,6 +711,7 @@ export const vi = {
     tokenProperties: "Thuộc tính token:",
     lastTransaction: "Giao dịch gần nhất:",
     authenticationKey: "Khóa xác thực:",
+    publicKey: "Khóa công khai:",
     keyTypeAuth: "Loại khóa:",
     owner: "Chủ sở hữu:",
     transferrable: "Có thể chuyển:",
@@ -1224,6 +1225,8 @@ export const vi = {
       "Hash gốc accumulator là hash gốc của một Merkle accumulator.",
     authenticationKey:
       "Khóa xác thực là hash của khóa công khai của một tài khoản",
+    publicKey:
+      "Khóa công khai mật mã được suy ra từ giao dịch gần nhất của tài khoản và xác minh khớp với khóa xác thực on-chain. Vì Aptos chỉ lưu băm khóa xác thực trên chuỗi nên khóa công khai vẫn chưa rõ cho đến khi có giao dịch được ký bằng khóa đó ghi nhận trên chuỗi.",
     keyType:
       "Lược đồ xác thực suy ra từ giao dịch mới nhất do tài khoản này gửi. Với tài khoản MultiKey, các loại khóa con được liệt kê theo thứ tự.",
     blockHeight: "Chiều cao khối là số thứ tự khối trên blockchain.",
@@ -2038,6 +2041,14 @@ export const vi = {
     exists: "Tồn tại",
     notCreated: "Chưa tạo",
     scanningCreation: "Đang quét giao dịch tạo...",
+    inspectingLatestTransaction: "Đang kiểm tra giao dịch mới nhất...",
+    publicKeyUnknown: "Không rõ (chưa được ghi nhận on-chain)",
+    failedPublicKey: "Không thể xác định khóa công khai.",
+    copyPublicKey: "Sao chép khóa công khai",
+    copyPublicKeyN: "Sao chép khóa công khai {n}",
+    verifiedAgainstAuthKey:
+      "Đã xác minh với khóa xác thực (từ giao dịch {version})",
+    verifiedAgainstAuthKeyNoVersion: "Đã xác minh với khóa xác thực",
     showZeroBalance: "Hiện số dư bằng 0",
     showEmojicoins: "Hiện Emojicoin",
     coin: "Coin",

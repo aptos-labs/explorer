@@ -93,6 +93,7 @@ export const fields = {
   tokenProperties: "Token Properties:",
   lastTransaction: "Last transaction:",
   authenticationKey: "Authentication Key:",
+  publicKey: "Public Key:",
   keyTypeAuth: "Key Type:",
   owner: "Owner:",
   transferrable: "Transferrable:",

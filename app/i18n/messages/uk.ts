@@ -716,6 +716,7 @@ export const uk = {
     tokenProperties: "Властивості токена:",
     lastTransaction: "Остання транзакція:",
     authenticationKey: "Ключ автентифікації:",
+    publicKey: "Публічний ключ:",
     keyTypeAuth: "Тип ключа:",
     owner: "Власник:",
     transferrable: "Можна передавати:",
@@ -1232,6 +1233,8 @@ export const uk = {
     accumulatorRootHash:
       "Кореневий хеш акумулятора — це кореневий хеш акумулятора Merkle.",
     authenticationKey: "Ключ автентифікації — хеш відкритого ключа акаунта",
+    publicKey:
+      "Криптографічний публічний ключ, визначений з останньої транзакції облікового запису та перевірений за його ключем автентифікації on-chain. Оскільки Aptos зберігає on-chain лише хеш ключа автентифікації, публічний ключ невідомий, доки підписана ним транзакція не буде записана on-chain.",
     keyType:
       "Схема автентифікації, визначена з останньої транзакції, надісланої цим акаунтом. Для акаунтів MultiKey типи складових підключів перелічено в порядку.",
     blockHeight: "Висота блоку — номер блоку в блокчейні.",
@@ -2055,6 +2058,14 @@ export const uk = {
     exists: "Існує",
     notCreated: "Не створено",
     scanningCreation: "Пошук транзакції створення...",
+    inspectingLatestTransaction: "Перевірка останньої транзакції...",
+    publicKeyUnknown: "Невідомий (ще не записаний on-chain)",
+    failedPublicKey: "Не вдалося визначити публічний ключ.",
+    copyPublicKey: "Копіювати публічний ключ",
+    copyPublicKeyN: "Копіювати публічний ключ {n}",
+    verifiedAgainstAuthKey:
+      "Перевірено за ключем автентифікації (з транзакції {version})",
+    verifiedAgainstAuthKeyNoVersion: "Перевірено за ключем автентифікації",
     showZeroBalance: "Показати нульовий баланс",
     showEmojicoins: "Показати emojicoins",
     coin: "Монета",

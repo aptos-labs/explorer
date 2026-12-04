@@ -716,6 +716,7 @@ export const ptPT = {
     tokenProperties: "Propriedades do token:",
     lastTransaction: "Última transação:",
     authenticationKey: "Chave de autenticação:",
+    publicKey: "Chave pública:",
     keyTypeAuth: "Tipo da chave:",
     owner: "Proprietário:",
     transferrable: "Transferível:",
@@ -1231,6 +1232,8 @@ export const ptPT = {
       "Um hash raiz de acumulador é o hash raiz de um acumulador Merkle.",
     authenticationKey:
       "A chave de autenticação é um hash da chave pública de uma conta",
+    publicKey:
+      "Chave pública criptográfica inferida a partir da transação mais recente da conta e verificada relativamente à sua chave de autenticação on-chain. Como o Aptos armazena apenas o hash da chave de autenticação on-chain, a chave pública permanece desconhecida até que uma transação assinada com ela seja registada on-chain.",
     keyType:
       "Esquema de autenticação inferido da última transação enviada por esta conta. Para contas MultiKey, os tipos de subchaves constituintes são listados em ordem.",
     blockHeight: "A altura do bloco é o número do bloco na blockchain.",
@@ -2069,6 +2072,14 @@ export const ptPT = {
     exists: "Existe",
     notCreated: "Não criada",
     scanningCreation: "A analisar transação de criação...",
+    inspectingLatestTransaction: "A inspecionar a transação mais recente...",
+    publicKeyUnknown: "Desconhecida (ainda não registada on-chain)",
+    failedPublicKey: "Não foi possível determinar a chave pública.",
+    copyPublicKey: "Copiar chave pública",
+    copyPublicKeyN: "Copiar chave pública {n}",
+    verifiedAgainstAuthKey:
+      "Verificada com a chave de autenticação (da txn {version})",
+    verifiedAgainstAuthKeyNoVersion: "Verificada com a chave de autenticação",
     showZeroBalance: "Mostrar saldo zero",
     showEmojicoins: "Mostrar emojicoins",
     coin: "Moeda",

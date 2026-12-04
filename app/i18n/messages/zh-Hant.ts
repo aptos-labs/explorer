@@ -701,6 +701,7 @@ export const zhHant = {
     tokenProperties: "Token 屬性：",
     lastTransaction: "最近交易：",
     authenticationKey: "認證密鑰：",
+    publicKey: "公鑰：",
     keyTypeAuth: "密鑰類型：",
     owner: "所有者：",
     transferrable: "可轉移：",
@@ -1192,6 +1193,8 @@ export const zhHant = {
   tooltips: {
     accumulatorRootHash: "累加器根雜湊是 Merkle 累加器的根雜湊。",
     authenticationKey: "認證密鑰是帳戶公鑰的雜湊",
+    publicKey:
+      "從帳戶最新交易推斷並與鏈上驗證金鑰核對相符的密碼學公鑰。由於 Aptos 僅在鏈上儲存驗證金鑰雜湊，因此在該金鑰簽署的交易記錄於鏈上之前，公鑰皆為未知。",
     keyType:
       "根據此帳戶最近提交的交易推斷的認證方案。對於 MultiKey 帳戶，組成子密鑰類型按順序列出。",
     blockHeight: "區塊高度是區塊鏈中的區塊編號。",
@@ -1953,6 +1956,13 @@ export const zhHant = {
     exists: "已存在",
     notCreated: "未建立",
     scanningCreation: "正在掃描建立交易...",
+    inspectingLatestTransaction: "正在檢查最新交易...",
+    publicKeyUnknown: "未知（尚未記錄於鏈上）",
+    failedPublicKey: "無法判定公鑰。",
+    copyPublicKey: "複製公鑰",
+    copyPublicKeyN: "複製公鑰 {n}",
+    verifiedAgainstAuthKey: "已與驗證金鑰核對相符（來自交易 {version}）",
+    verifiedAgainstAuthKeyNoVersion: "已與驗證金鑰核對相符",
     showZeroBalance: "顯示零餘額",
     showEmojicoins: "顯示 Emojicoins",
     coin: "代幣",

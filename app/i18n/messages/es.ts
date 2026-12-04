@@ -719,6 +719,7 @@ export const es = {
     tokenProperties: "Propiedades del token:",
     lastTransaction: "Última transacción:",
     authenticationKey: "Clave de autenticación:",
+    publicKey: "Clave pública:",
     keyTypeAuth: "Tipo de clave:",
     owner: "Propietario:",
     transferrable: "Transferible:",
@@ -1245,6 +1246,8 @@ export const es = {
       "Un hash raíz de acumulador es el hash raíz de un acumulador de Merkle.",
     authenticationKey:
       "La clave de autenticación es un hash de la clave pública de una cuenta",
+    publicKey:
+      "Clave pública criptográfica inferida de la última transacción de la cuenta y verificada contra su clave de autenticación on-chain. Como Aptos solo almacena el hash de la clave de autenticación on-chain, la clave pública es desconocida hasta que se registre on-chain una transacción firmada con ella.",
     keyType:
       "Esquema de autenticación inferido de la última transacción enviada por esta cuenta. En las cuentas MultiKey, los tipos de subclaves constitutivas se listan en orden.",
     blockHeight:
@@ -2089,6 +2092,15 @@ export const es = {
     exists: "Existe",
     notCreated: "No creada",
     scanningCreation: "Buscando la transacción de creación...",
+    inspectingLatestTransaction: "Inspeccionando la última transacción...",
+    publicKeyUnknown: "Desconocida (aún no registrada on-chain)",
+    failedPublicKey: "No se pudo determinar la clave pública.",
+    copyPublicKey: "Copiar clave pública",
+    copyPublicKeyN: "Copiar clave pública {n}",
+    verifiedAgainstAuthKey:
+      "Verificada contra la clave de autenticación (de la txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "Verificada contra la clave de autenticación",
     showZeroBalance: "Mostrar saldo cero",
     showEmojicoins: "Mostrar emojicoins",
     coin: "Moneda",

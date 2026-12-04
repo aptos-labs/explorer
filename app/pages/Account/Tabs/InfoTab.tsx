@@ -16,6 +16,7 @@ import ContentBox from "../../../components/IndividualPageContent/ContentBox";
 import ContentRow from "../../../components/IndividualPageContent/ContentRow";
 import IntegerValue from "../../../components/IndividualPageContent/ContentValue/IntegerValue";
 import EmptyTabContent from "../../../components/IndividualPageContent/EmptyTabContent";
+import HexBytesValue from "../../../components/IndividualPageContent/HexBytesValue";
 import {ContentRowsSkeleton} from "../../../components/PageLoadSkeletons";
 import {PostQuantumBadge} from "../../../components/PostQuantumBadge";
 import {useTranslation} from "../../../i18n";
@@ -25,6 +26,7 @@ import {
   isPostQuantumKeyOrSignatureType,
 } from "../../../utils/postQuantumSignature";
 import {getLearnMoreTooltip} from "../../Transaction/helpers";
+import {verifyAccountPublicKey} from "../utils/accountPublicKey";
 
 type InfoTabProps = {
   address: string;
@@ -243,6 +245,102 @@ export default function InfoTab({
       );
     }
 
+    const verifiedPublicKey = verifyAccountPublicKey(
+      keyTypeResult?.publicKey,
+      accountData.authentication_key,
+    );
+
+    let publicKeyValue: React.ReactNode;
+    if (!hasSubmittedTransactions) {
+      publicKeyValue = (
+        <Typography variant="body2" sx={{color: "text.secondary"}}>
+          {t("accountUi.publicKeyUnknown")}
+        </Typography>
+      );
+    } else if (keyTypeLoading) {
+      publicKeyValue = (
+        <Box sx={{display: "flex", alignItems: "center", gap: 1}}>
+          <CircularProgress size={16} />
+          <Typography variant="body2" sx={{color: "text.secondary"}}>
+            {t("accountUi.inspectingLatestTransaction")}
+          </Typography>
+        </Box>
+      );
+    } else if (keyTypeError) {
+      publicKeyValue = (
+        <Typography variant="body2" sx={{color: "error.main"}}>
+          {t("accountUi.failedPublicKey")}{" "}
+          <Link
+            component="button"
+            variant="body2"
+            onClick={() => window.location.reload()}
+            sx={{verticalAlign: "baseline"}}
+          >
+            {t("common.tryAgain")}
+          </Link>
+        </Typography>
+      );
+    } else if (verifiedPublicKey && verifiedPublicKey.keys.length > 0) {
+      const isMultiKey =
+        verifiedPublicKey.scheme === "MultiKey" ||
+        verifiedPublicKey.scheme === "Multi-Ed25519";
+      const verificationCaption = keyTypeResult?.transactionVersion
+        ? t("accountUi.verifiedAgainstAuthKey", {
+            version: keyTypeResult.transactionVersion,
+          })
+        : t("accountUi.verifiedAgainstAuthKeyNoVersion");
+      publicKeyValue = (
+        <Stack
+          spacing={0.75}
+          sx={{alignItems: "flex-start", minWidth: 0, maxWidth: "100%"}}
+        >
+          {isMultiKey ? (
+            verifiedPublicKey.keys.map((pk, i) => (
+              <Stack
+                // biome-ignore lint/suspicious/noArrayIndexKey: sub-keys are positional and may repeat
+                key={`${pk.type}-${pk.value}-${i}`}
+                direction={{xs: "column", sm: "row"}}
+                spacing={0.75}
+                sx={{
+                  alignItems: {xs: "flex-start", sm: "center"},
+                  minWidth: 0,
+                  maxWidth: "100%",
+                }}
+              >
+                <Chip
+                  label={`${i + 1}. ${pk.displayType}`}
+                  size="small"
+                  variant="outlined"
+                  sx={{fontWeight: 500, flexShrink: 0}}
+                />
+                <HexBytesValue
+                  hex={pk.value}
+                  copyAriaLabel={t("accountUi.copyPublicKeyN", {n: i + 1})}
+                />
+              </Stack>
+            ))
+          ) : (
+            <HexBytesValue
+              hex={verifiedPublicKey.keys[0].value}
+              copyAriaLabel={t("accountUi.copyPublicKey")}
+            />
+          )}
+          <Typography
+            variant="caption"
+            sx={{color: theme.palette.text.secondary}}
+          >
+            {verificationCaption}
+          </Typography>
+        </Stack>
+      );
+    } else {
+      publicKeyValue = (
+        <Typography variant="body2" sx={{color: "text.secondary"}}>
+          {t("accountUi.publicKeyUnknown")}
+        </Typography>
+      );
+    }
+
     accountInfo = (
       <Box
         sx={{
@@ -281,6 +379,11 @@ export default function InfoTab({
             titleKey="fields.keyType"
             value={keyTypeValue}
             tooltip={getLearnMoreTooltip("key_type")}
+          />
+          <ContentRow
+            titleKey="fields.publicKey"
+            value={publicKeyValue}
+            tooltip={getLearnMoreTooltip("public_key")}
           />
         </ContentBox>
       </Box>

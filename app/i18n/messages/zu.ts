@@ -720,6 +720,7 @@ export const zu = {
     tokenProperties: "Izici Ze-Token:",
     lastTransaction: "Ukuthengiselana kokugcina:",
     authenticationKey: "Ukhiye Wokuqinisekisa:",
+    publicKey: "Ukhiye Womphakathi:",
     keyTypeAuth: "Uhlobo Lokhiye:",
     owner: "Umnikazi:",
     transferrable: "Kuyadluliswa:",
@@ -1239,6 +1240,8 @@ export const zu = {
       "I-hash yempande ye-accumulator iyi-hash yempande ye-Merkle accumulator.",
     authenticationKey:
       "Ukhiye wokuqinisekisa uyi-hash yokhiye womphakathi we-akhawunti",
+    publicKey:
+      "Ukhiye womphakathi we-cryptographic otholwe emsebenzini wakamuva we-akhawunti futhi waqinisekiswa ngokumelene nokhiye wayo wokuqinisekisa ku-chain. Ngoba i-Aptos igcina i-hash yokhiye wokuqinisekisa kuphela ku-chain, ukhiye womphakathi awaziwa kuze kube umsebenzi osayinwe ngawo ubhalwa ku-chain.",
     keyType:
       "Uhlelo lokuqinisekisa oluqaguliwe ekuthengiselaneni kokugcina okuthunyelwe yile akhawunti. Kuma-akhawunti e-MultiKey izinhlobo zokhiye abancane zibhalwa ngokulandelana.",
     blockHeight: "Ubude bebhulokhi yinombolo yebhulokhi ku-blockchain.",
@@ -2076,6 +2079,14 @@ export const zu = {
     exists: "Ikhona",
     notCreated: "Ayidalwanga",
     scanningCreation: "Kuhlolwa ukuthengiselana kokudala...",
+    inspectingLatestTransaction: "Ihlola umsebenzi wakamuva...",
+    publicKeyUnknown: "Akwaziwa (akukabhalwa ku-chain)",
+    failedPublicKey: "Kwehlulekile ukuthola ukhiye womphakathi.",
+    copyPublicKey: "Kopisha ukhiye womphakathi",
+    copyPublicKeyN: "Kopisha ukhiye womphakathi {n}",
+    verifiedAgainstAuthKey:
+      "Kuqinisekisiwe ngokhiye wokuqinisekisa (kusuka ku-txn {version})",
+    verifiedAgainstAuthKeyNoVersion: "Kuqinisekisiwe ngokhiye wokuqinisekisa",
     showZeroBalance: "Bonisa Ibhalansi Engu-Zero",
     showEmojicoins: "Bonisa ama-Emojicoin",
     coin: "Inhlamvu yemali",

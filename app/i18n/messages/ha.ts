@@ -716,6 +716,7 @@ export const ha = {
     tokenProperties: "Kaddarorin token:",
     lastTransaction: "Ma'amala ta ƙarshe:",
     authenticationKey: "Maɓallin tabbatarwa:",
+    publicKey: "Maɓallin Jama'a:",
     keyTypeAuth: "Nau'in maɓalli:",
     owner: "Mai shi:",
     transferrable: "Ana iya canja wuri:",
@@ -1236,6 +1237,8 @@ export const ha = {
       "Hash na tushen accumulator shine hash na tushen Merkle accumulator.",
     authenticationKey:
       "Maɓallin tabbatarwa hash ne na maɓallin jama'a na asusun",
+    publicKey:
+      "Maɓallin jama'a na sirri da aka ciro daga ma'amalar asusun kwanan nan kuma aka tabbatar da shi da maɓallin tantancewa na kan sarka. Saboda Aptos yana adana hash na maɓallin tantancewa ne kawai a kan sarka, ba a san maɓallin jama'a ba har sai an yi rikodin ma'amalar da aka sa hannu da shi a kan sarka.",
     keyType:
       "Tsarin tabbatarwa da aka samo daga sabuwar ma'amala da wannan asusun ya ƙaddamar. Ga asusunan MultiKey ana jera nau'ukan ƙananan maɓalli a jere.",
     blockHeight: "Tsayin bulo shine lambar bulo a cikin blockchain.",
@@ -2074,6 +2077,15 @@ export const ha = {
     exists: "Yana wanzu",
     notCreated: "Ba a ƙirƙira ba",
     scanningCreation: "Ana duba ma'amalar ƙirƙira...",
+    inspectingLatestTransaction: "Ana duba ma'amalar kwanan nan...",
+    publicKeyUnknown: "Ba a sani ba (ba a rubuta a kan sarka ba tukuna)",
+    failedPublicKey: "An kasa gano maɓallin jama'a.",
+    copyPublicKey: "Kwafi maɓallin jama'a",
+    copyPublicKeyN: "Kwafi maɓallin jama'a {n}",
+    verifiedAgainstAuthKey:
+      "An tabbatar da shi da maɓallin tantancewa (daga txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "An tabbatar da shi da maɓallin tantancewa",
     showZeroBalance: "Nuna ma'aunin sifili",
     showEmojicoins: "Nuna emojicoin",
     coin: "Tsabar kuɗi",

@@ -720,6 +720,7 @@ export const fr = {
     tokenProperties: "Propriétés du token :",
     lastTransaction: "Dernière transaction :",
     authenticationKey: "Clé d'authentification :",
+    publicKey: "Clé publique :",
     keyTypeAuth: "Type de clé :",
     owner: "Propriétaire :",
     transferrable: "Transférable :",
@@ -1246,6 +1247,8 @@ export const fr = {
       "Un hash racine d'accumulateur est le hash racine d'un accumulateur de Merkle.",
     authenticationKey:
       "La clé d'authentification est un hash de la clé publique d'un compte",
+    publicKey:
+      "Clé publique cryptographique déduite de la dernière transaction du compte et vérifiée par rapport à sa clé d'authentification on-chain. Comme Aptos ne stocke on-chain que le hachage de la clé d'authentification, la clé publique reste inconnue tant qu'aucune transaction signée par celle-ci n'a été enregistrée on-chain.",
     keyType:
       "Schéma d'authentification déduit de la dernière transaction soumise par ce compte. Pour les comptes MultiKey, les types de sous-clés constitutifs sont listés dans l'ordre.",
     blockHeight: "La hauteur de bloc est le numéro du bloc dans la blockchain.",
@@ -2096,6 +2099,15 @@ export const fr = {
     exists: "Existe",
     notCreated: "Non créé",
     scanningCreation: "Analyse de la transaction de création...",
+    inspectingLatestTransaction: "Inspection de la dernière transaction...",
+    publicKeyUnknown: "Inconnue (pas encore enregistrée on-chain)",
+    failedPublicKey: "Impossible de déterminer la clé publique.",
+    copyPublicKey: "Copier la clé publique",
+    copyPublicKeyN: "Copier la clé publique {n}",
+    verifiedAgainstAuthKey:
+      "Vérifiée par rapport à la clé d'authentification (depuis la txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "Vérifiée par rapport à la clé d'authentification",
     showZeroBalance: "Afficher le solde zéro",
     showEmojicoins: "Afficher les emojicoins",
     coin: "Coin",

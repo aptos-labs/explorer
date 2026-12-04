@@ -704,6 +704,7 @@ export const am = {
     tokenProperties: "የቶከን ባህሪያት፦",
     lastTransaction: "የመጨረሻ ግብይት፦",
     authenticationKey: "የማረጋገጫ ቁልፍ፦",
+    publicKey: "የሕዝብ ቁልፍ:",
     keyTypeAuth: "የቁልፍ አይነት፦",
     owner: "ባለቤት፦",
     transferrable: "ሊተላለፍ የሚችል፦",
@@ -1196,6 +1197,8 @@ export const am = {
   tooltips: {
     accumulatorRootHash: "የአኩሙሌተር ሥር ሃሽ የMerkle አኩሙሌተር ሥር ሃሽ ነው።",
     authenticationKey: "የማረጋገጫ ቁልፍ የመለያው የህዝብ ቁልፍ ሃሽ ነው",
+    publicKey:
+      "ከመለያው የቅርብ ጊዜ ግብይት የተወሰደ እና በሰንሰለቱ ላይ ካለው የማረጋገጫ ቁልፍ ጋር የተረጋገጠ ክሪፕቶግራፊክ የሕዝብ ቁልፍ። Aptos በሰንሰለቱ ላይ የማረጋገጫ ቁልፍ ሃሽ ብቻ ስለሚያስቀምጥ፣ በእሱ የተፈረመ ግብይት በሰንሰለቱ ላይ እስኪመዘገብ ድረስ የሕዝብ ቁልፉ አይታወቅም።",
     keyType:
       "ከዚህ መለያ በቅርብ ከተላከ ግብይት የተገመተ የማረጋገጫ ስርዓት። ለMultiKey መለያዎች የንዑስ ቁልፍ አይነቶች በቅደም ተከተል ይዘረዘራሉ።",
     blockHeight: "የብሎክ ቁመት በብሎክቼይን ውስጥ ያለው የብሎክ ቁጥር ነው።",
@@ -1969,6 +1972,13 @@ export const am = {
     exists: "አለ",
     notCreated: "አልተፈጠረም",
     scanningCreation: "የፍጠራ ግብይት በመቃኘት ላይ...",
+    inspectingLatestTransaction: "የቅርብ ጊዜውን ግብይት በመፈተሽ ላይ...",
+    publicKeyUnknown: "አይታወቅም (ገና በሰንሰለቱ ላይ አልተመዘገበም)",
+    failedPublicKey: "የሕዝብ ቁልፉን መለየት አልተቻለም።",
+    copyPublicKey: "የሕዝብ ቁልፍ ቅዳ",
+    copyPublicKeyN: "የሕዝብ ቁልፍ {n} ቅዳ",
+    verifiedAgainstAuthKey: "ከማረጋገጫ ቁልፍ ጋር ተረጋግጧል (ከግብይት {version})",
+    verifiedAgainstAuthKeyNoVersion: "ከማረጋገጫ ቁልፍ ጋር ተረጋግጧል",
     showZeroBalance: "ዜሮ ቀሪ ሂሳብ አሳይ",
     showEmojicoins: "Emojicoins አሳይ",
     coin: "ኮይን",

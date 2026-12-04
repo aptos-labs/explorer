@@ -701,6 +701,7 @@ export const zh = {
     tokenProperties: "通证属性：",
     lastTransaction: "最近交易：",
     authenticationKey: "认证密钥：",
+    publicKey: "公钥：",
     keyTypeAuth: "密钥类型：",
     owner: "所有者：",
     transferrable: "可转移：",
@@ -1192,6 +1193,8 @@ export const zh = {
   tooltips: {
     accumulatorRootHash: "累加器根哈希是 Merkle 累加器的根哈希。",
     authenticationKey: "认证密钥是账户公钥的哈希",
+    publicKey:
+      "从账户最新交易推断并与链上认证密钥核验一致的密码学公钥。由于 Aptos 链上仅存储认证密钥哈希，在该密钥签名的交易记录上链之前，公钥为未知。",
     keyType:
       "根据此账户最近提交的交易推断的认证方案。对于 MultiKey 账户，组成子密钥类型按顺序列出。",
     blockHeight: "区块高度是区块链中的区块编号。",
@@ -1952,6 +1955,13 @@ export const zh = {
     exists: "已存在",
     notCreated: "未创建",
     scanningCreation: "正在扫描创建交易...",
+    inspectingLatestTransaction: "正在检查最新交易...",
+    publicKeyUnknown: "未知（尚未记录在链上）",
+    failedPublicKey: "无法确定公钥。",
+    copyPublicKey: "复制公钥",
+    copyPublicKeyN: "复制公钥 {n}",
+    verifiedAgainstAuthKey: "已与认证密钥核验一致（来自交易 {version}）",
+    verifiedAgainstAuthKeyNoVersion: "已与认证密钥核验一致",
     showZeroBalance: "显示零余额",
     showEmojicoins: "显示 Emojicoins",
     coin: "代币",

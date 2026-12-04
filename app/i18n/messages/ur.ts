@@ -714,6 +714,7 @@ export const ur = {
     tokenProperties: "ٹوکن پراپرٹیز:",
     lastTransaction: "آخری ٹرانزیکشن:",
     authenticationKey: "تصدیقی کلید:",
+    publicKey: "عوامی کلید:",
     keyTypeAuth: "کلید کی قسم:",
     owner: "مالک:",
     transferrable: "منتقل ہونے کے قابل:",
@@ -1222,6 +1223,8 @@ export const ur = {
   tooltips: {
     accumulatorRootHash: "اکیومولیٹر روٹ ہیش Merkle اکیومولیٹر کا روٹ ہیش ہے۔",
     authenticationKey: "تصدیقی کلید اکاؤنٹ کی پبلک کلید کا ہیش ہے",
+    publicKey:
+      "اکاؤنٹ کے تازہ ترین لین دین سے اخذ کردہ اور آن چین توثیقی کلید کے ساتھ تصدیق شدہ کرپٹوگرافک عوامی کلید۔ چونکہ Aptos آن چین صرف توثیقی کلید کا ہیش محفوظ کرتا ہے، اس لیے عوامی کلید اس وقت تک نامعلوم رہتی ہے جب تک اس سے دستخط شدہ لین دین آن چین ریکارڈ نہ ہو جائے۔",
     keyType:
       "اس اکاؤنٹ کی تازہ ترین جمع ٹرانزیکشن سے اخذ تصدیقی اسکیم۔ MultiKey اکاؤنٹس کے لیے ذیلی کلید اقسام ترتیب سے درج ہیں۔",
     blockHeight: "بلاک اونچائی بلاک چین میں بلاک کا نمبر ہے۔",
@@ -2026,6 +2029,13 @@ export const ur = {
     exists: "موجود",
     notCreated: "نہیں بنایا گیا",
     scanningCreation: "تخلیق ٹرانزیکشن اسکین ہو رہی ہے...",
+    inspectingLatestTransaction: "تازہ ترین لین دین کا معائنہ ہو رہا ہے...",
+    publicKeyUnknown: "نامعلوم (ابھی آن چین ریکارڈ نہیں ہوئی)",
+    failedPublicKey: "عوامی کلید کا تعین کرنے میں ناکامی۔",
+    copyPublicKey: "عوامی کلید کاپی کریں",
+    copyPublicKeyN: "عوامی کلید {n} کاپی کریں",
+    verifiedAgainstAuthKey: "توثیقی کلید سے تصدیق شدہ (لین دین {version} سے)",
+    verifiedAgainstAuthKeyNoVersion: "توثیقی کلید سے تصدیق شدہ",
     showZeroBalance: "صفر بیلنس دکھائیں",
     showEmojicoins: "Emojicoins دکھائیں",
     coin: "کوائن",
