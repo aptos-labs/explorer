@@ -708,6 +708,7 @@ export const ar = {
     tokenProperties: "خصائص الرمز:",
     lastTransaction: "آخر معاملة:",
     authenticationKey: "مفتاح المصادقة:",
+    publicKey: "المفتاح العام:",
     keyTypeAuth: "نوع المفتاح:",
     owner: "المالك:",
     transferrable: "قابل للتحويل:",
@@ -1209,6 +1210,8 @@ export const ar = {
   tooltips: {
     accumulatorRootHash: "تجزئة جذر المركّم هي تجزئة جذر مركّم Merkle.",
     authenticationKey: "مفتاح المصادقة هو تجزئة المفتاح العام للحساب",
+    publicKey:
+      "مفتاح عام مشفّر مُستنتج من أحدث معاملة للحساب ومُتحقّق من مطابقته لمفتاح المصادقة على السلسلة. نظرًا لأن Aptos تخزّن تجزئة مفتاح المصادقة فقط على السلسلة، يظل المفتاح العام غير معروف حتى تُسجَّل معاملة موقَّعة به على السلسلة.",
     keyType:
       "مخطط المصادقة المستنتج من أحدث معاملة أرسلها هذا الحساب. لحسابات MultiKey تُسرد أنواع المفاتيح الفرعية المكوِّنة بالترتيب.",
     blockHeight: "ارتفاع الكتلة هو رقم الكتلة في سلسلة الكتل.",
@@ -2005,6 +2008,14 @@ export const ar = {
     exists: "موجود",
     notCreated: "غير مُنشأ",
     scanningCreation: "جارٍ فحص معاملة الإنشاء...",
+    inspectingLatestTransaction: "جارٍ فحص أحدث معاملة...",
+    publicKeyUnknown: "غير معروف (لم يُسجَّل على السلسلة بعد)",
+    failedPublicKey: "تعذّر تحديد المفتاح العام.",
+    copyPublicKey: "نسخ المفتاح العام",
+    copyPublicKeyN: "نسخ المفتاح العام {n}",
+    verifiedAgainstAuthKey:
+      "تم التحقق مقابل مفتاح المصادقة (من المعاملة {version})",
+    verifiedAgainstAuthKeyNoVersion: "تم التحقق مقابل مفتاح المصادقة",
     showZeroBalance: "إظهار الرصيد الصفري",
     showEmojicoins: "إظهار Emojicoins",
     coin: "عملة",

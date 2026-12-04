@@ -9,6 +9,7 @@ const hexTypography = {
   m: 0,
   fontFamily: "monospace",
   fontSize: "0.85rem",
+  whiteSpace: "pre-wrap",
   wordBreak: "break-all",
   overflowWrap: "anywhere",
 } as const;

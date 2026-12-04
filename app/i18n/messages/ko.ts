@@ -710,6 +710,7 @@ export const ko = {
     tokenProperties: "토큰 속성:",
     lastTransaction: "마지막 트랜잭션:",
     authenticationKey: "인증 키:",
+    publicKey: "공개 키:",
     keyTypeAuth: "키 유형:",
     owner: "소유자:",
     transferrable: "전송 가능:",
@@ -1222,6 +1223,8 @@ export const ko = {
   tooltips: {
     accumulatorRootHash: "누산기 루트 해시는 Merkle 누산기의 루트 해시입니다.",
     authenticationKey: "인증 키는 계정의 공개 키 해시입니다",
+    publicKey:
+      "계정의 최신 트랜잭션에서 추론하고 온체인 인증 키와 대조하여 검증한 암호화 공개 키입니다. Aptos는 온체인에 인증 키 해시만 저장하므로, 해당 키로 서명된 트랜잭션이 온체인에 기록되기 전까지는 공개 키를 알 수 없습니다.",
     keyType:
       "이 계정이 제출한 최신 트랜잭션에서 추론한 인증 스킴입니다. MultiKey 계정의 경우 구성 하위 키 유형이 순서대로 나열됩니다.",
     blockHeight: "블록 높이는 블록체인에서 해당 블록의 번호입니다.",
@@ -2026,6 +2029,13 @@ export const ko = {
     exists: "존재함",
     notCreated: "생성되지 않음",
     scanningCreation: "생성 트랜잭션 스캔 중...",
+    inspectingLatestTransaction: "최신 트랜잭션 확인 중...",
+    publicKeyUnknown: "알 수 없음(아직 온체인에 기록되지 않음)",
+    failedPublicKey: "공개 키를 확인하지 못했습니다.",
+    copyPublicKey: "공개 키 복사",
+    copyPublicKeyN: "공개 키 {n} 복사",
+    verifiedAgainstAuthKey: "인증 키와 일치 검증됨(트랜잭션 {version})",
+    verifiedAgainstAuthKeyNoVersion: "인증 키와 일치 검증됨",
     showZeroBalance: "잔액 0 표시",
     showEmojicoins: "Emojicoin 표시",
     coin: "코인",

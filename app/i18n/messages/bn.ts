@@ -709,6 +709,7 @@ export const bn = {
     tokenProperties: "টোকেন প্রপার্টি:",
     lastTransaction: "শেষ লেনদেন:",
     authenticationKey: "অথেন্টিকেশন কী:",
+    publicKey: "পাবলিক কী:",
     keyTypeAuth: "কী প্রকার:",
     owner: "মালিক:",
     transferrable: "স্থানান্তরযোগ্য:",
@@ -1211,6 +1212,8 @@ export const bn = {
     accumulatorRootHash:
       "অ্যাকিউমুলেটর রুট হ্যাশ হলো একটি Merkle অ্যাকিউমুলেটরের রুট হ্যাশ।",
     authenticationKey: "অথেন্টিকেশন কী হলো একটি অ্যাকাউন্টের পাবলিক কী-এর হ্যাশ",
+    publicKey:
+      "অ্যাকাউন্টের সর্বশেষ লেনদেন থেকে অনুমিত এবং অন-চেইন অথেনটিকেশন কী-এর বিপরীতে যাচাইকৃত ক্রিপ্টোগ্রাফিক পাবলিক কী। যেহেতু Aptos অন-চেইনে শুধুমাত্র অথেনটিকেশন কী হ্যাশ সংরক্ষণ করে, এটি দ্বারা স্বাক্ষরিত লেনদেন অন-চেইনে রেকর্ড না হওয়া পর্যন্ত পাবলিক কী অজানা থাকে।",
     keyType:
       "এই অ্যাকাউন্টের সর্বশেষ জমা দেওয়া লেনদেন থেকে অনুমান করা অথেন্টিকেশন স্কিম। MultiKey অ্যাকাউন্টের জন্য গঠনকারী সাব-কী প্রকার ক্রমানুসারে তালিকাভুক্ত।",
     blockHeight: "ব্লক উচ্চতা হলো ব্লকচেইনে ব্লকের নম্বর।",
@@ -1996,6 +1999,14 @@ export const bn = {
     exists: "আছে",
     notCreated: "তৈরি হয়নি",
     scanningCreation: "সৃষ্টির লেনদেন স্ক্যান হচ্ছে...",
+    inspectingLatestTransaction: "সর্বশেষ লেনদেন পরীক্ষা করা হচ্ছে...",
+    publicKeyUnknown: "অজানা (এখনও অন-চেইনে রেকর্ড হয়নি)",
+    failedPublicKey: "পাবলিক কী নির্ধারণ করতে ব্যর্থ হয়েছে।",
+    copyPublicKey: "পাবলিক কী কপি করুন",
+    copyPublicKeyN: "পাবলিক কী {n} কপি করুন",
+    verifiedAgainstAuthKey:
+      "অথেনটিকেশন কী-এর সাথে যাচাইকৃত (লেনদেন {version} থেকে)",
+    verifiedAgainstAuthKeyNoVersion: "অথেনটিকেশন কী-এর সাথে যাচাইকৃত",
     showZeroBalance: "শূন্য ব্যালেন্স দেখান",
     showEmojicoins: "Emojicoin দেখান",
     coin: "কয়েন",

@@ -717,6 +717,7 @@ export const ms = {
     tokenProperties: "Sifat token:",
     lastTransaction: "Transaksi terakhir:",
     authenticationKey: "Kunci pengesahan:",
+    publicKey: "Kunci Awam:",
     keyTypeAuth: "Jenis kunci:",
     owner: "Pemilik:",
     transferrable: "Boleh dipindahkan:",
@@ -1234,6 +1235,8 @@ export const ms = {
       "Hash akar akumulator ialah hash akar bagi akumulator Merkle.",
     authenticationKey:
       "Kunci pengesahan ialah hash kunci awam bagi sesuatu akaun",
+    publicKey:
+      "Kunci awam kriptografi yang disimpulkan daripada transaksi terkini akaun dan disahkan terhadap kunci pengesahan on-chain. Oleh kerana Aptos hanya menyimpan hash kunci pengesahan secara on-chain, kunci awam tidak diketahui sehingga transaksi yang ditandatangani dengannya direkodkan secara on-chain.",
     keyType:
       "Skim pengesahan yang disimpulkan daripada transaksi terkini yang dihantar oleh akaun ini. Untuk akaun MultiKey, jenis sub-kunci disenaraikan mengikut tertib.",
     blockHeight: "Ketinggian blok ialah nombor blok dalam blockchain.",
@@ -2063,6 +2066,14 @@ export const ms = {
     exists: "Wujud",
     notCreated: "Belum dicipta",
     scanningCreation: "Mengimbas transaksi penciptaan...",
+    inspectingLatestTransaction: "Memeriksa transaksi terkini...",
+    publicKeyUnknown: "Tidak diketahui (belum direkodkan secara on-chain)",
+    failedPublicKey: "Gagal menentukan kunci awam.",
+    copyPublicKey: "Salin kunci awam",
+    copyPublicKeyN: "Salin kunci awam {n}",
+    verifiedAgainstAuthKey:
+      "Disahkan terhadap kunci pengesahan (daripada txn {version})",
+    verifiedAgainstAuthKeyNoVersion: "Disahkan terhadap kunci pengesahan",
     showZeroBalance: "Tunjukkan baki sifar",
     showEmojicoins: "Tunjukkan emojicoin",
     coin: "Koin",

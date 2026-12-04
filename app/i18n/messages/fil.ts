@@ -719,6 +719,7 @@ export const fil = {
     tokenProperties: "Mga property ng token:",
     lastTransaction: "Huling transaksyon:",
     authenticationKey: "Authentication key:",
+    publicKey: "Public Key:",
     keyTypeAuth: "Uri ng key:",
     owner: "May-ari:",
     transferrable: "Puwedeng i-transfer:",
@@ -1244,6 +1245,8 @@ export const fil = {
       "Ang accumulator root hash ay ang root hash ng Merkle accumulator.",
     authenticationKey:
       "Ang authentication key ay hash ng public key ng isang account",
+    publicKey:
+      "Kriptograpikong public key na hinango mula sa pinakabagong transaksyon ng account at bineripika laban sa on-chain authentication key nito. Dahil ang hash lamang ng authentication key ang nakaimbak sa Aptos on-chain, hindi malalaman ang public key hangga't walang naitatalang transaksyong pinirmahan nito on-chain.",
     keyType:
       "Authentication scheme na hinango mula sa pinakabagong transaksyong isinumite ng account na ito. Para sa MultiKey na account, naka-list ang mga constituent sub-key type ayon sa pagkakasunod.",
     blockHeight: "Ang block height ay ang numero ng block sa blockchain.",
@@ -2082,6 +2085,14 @@ export const fil = {
     exists: "Umiiral",
     notCreated: "Hindi pa nagawa",
     scanningCreation: "Sina-scan ang transaksyon ng paggawa...",
+    inspectingLatestTransaction: "Sinusuri ang pinakabagong transaksyon...",
+    publicKeyUnknown: "Hindi alam (hindi pa naitatala on-chain)",
+    failedPublicKey: "Nabigong tukuyin ang public key.",
+    copyPublicKey: "Kopyahin ang public key",
+    copyPublicKeyN: "Kopyahin ang public key {n}",
+    verifiedAgainstAuthKey:
+      "Bineripika laban sa authentication key (mula sa txn {version})",
+    verifiedAgainstAuthKeyNoVersion: "Bineripika laban sa authentication key",
     showZeroBalance: "Ipakita ang zero balance",
     showEmojicoins: "Ipakita ang mga emojicoin",
     coin: "Coin",

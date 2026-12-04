@@ -723,6 +723,7 @@ export const de = {
     tokenProperties: "Token-Eigenschaften:",
     lastTransaction: "Letzte Transaktion:",
     authenticationKey: "Authentifizierungsschlüssel:",
+    publicKey: "Öffentlicher Schlüssel:",
     keyTypeAuth: "Schlüsseltyp:",
     owner: "Eigentümer:",
     transferrable: "Übertragbar:",
@@ -1251,6 +1252,8 @@ export const de = {
       "Ein Accumulator-Root-Hash ist der Root-Hash eines Merkle-Akkumulators.",
     authenticationKey:
       "Der Authentifizierungsschlüssel ist ein Hash des öffentlichen Schlüssels eines Kontos",
+    publicKey:
+      "Kryptografischer öffentlicher Schlüssel, abgeleitet aus der neuesten Transaktion des Kontos und anhand des On-Chain-Authentifizierungsschlüssels verifiziert. Da Aptos on-chain nur den Hash des Authentifizierungsschlüssels speichert, bleibt der öffentliche Schlüssel unbekannt, bis eine damit signierte Transaktion on-chain aufgezeichnet wurde.",
     keyType:
       "Authentifizierungsschema, abgeleitet aus der letzten von diesem Konto eingereichten Transaktion. Bei MultiKey-Konten werden die enthaltenen Sub-Schlüsseltypen in Reihenfolge aufgeführt.",
     blockHeight: "Die Blockhöhe ist die Nummer des Blocks in der Blockchain.",
@@ -2093,6 +2096,15 @@ export const de = {
     exists: "Existiert",
     notCreated: "Nicht erstellt",
     scanningCreation: "Erstellungs-Transaktion wird gescannt...",
+    inspectingLatestTransaction: "Neueste Transaktion wird geprüft...",
+    publicKeyUnknown: "Unbekannt (noch nicht on-chain aufgezeichnet)",
+    failedPublicKey: "Öffentlicher Schlüssel konnte nicht ermittelt werden.",
+    copyPublicKey: "Öffentlichen Schlüssel kopieren",
+    copyPublicKeyN: "Öffentlichen Schlüssel {n} kopieren",
+    verifiedAgainstAuthKey:
+      "Anhand des Authentifizierungsschlüssels verifiziert (aus Txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "Anhand des Authentifizierungsschlüssels verifiziert",
     showZeroBalance: "Nullsaldo anzeigen",
     showEmojicoins: "Emojicoins anzeigen",
     coin: "Coin",

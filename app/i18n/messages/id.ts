@@ -716,6 +716,7 @@ export const id = {
     tokenProperties: "Properti token:",
     lastTransaction: "Transaksi terakhir:",
     authenticationKey: "Kunci autentikasi:",
+    publicKey: "Kunci Publik:",
     keyTypeAuth: "Tipe kunci:",
     owner: "Pemilik:",
     transferrable: "Dapat ditransfer:",
@@ -1229,6 +1230,8 @@ export const id = {
     accumulatorRootHash:
       "Hash akar akumulator adalah hash akar dari akumulator Merkle.",
     authenticationKey: "Kunci autentikasi adalah hash kunci publik suatu akun",
+    publicKey:
+      "Kunci publik kriptografi yang disimpulkan dari transaksi terbaru akun dan diverifikasi terhadap kunci autentikasi on-chain. Karena Aptos hanya menyimpan hash kunci autentikasi di on-chain, kunci publik belum diketahui sampai transaksi yang ditandatanganinya tercatat di on-chain.",
     keyType:
       "Skema autentikasi yang disimpulkan dari transaksi terbaru yang dikirim akun ini. Untuk akun MultiKey, tipe sub-kunci penyusun dicantumkan berurutan.",
     blockHeight: "Tinggi blok adalah nomor blok di blockchain.",
@@ -2053,6 +2056,14 @@ export const id = {
     exists: "Ada",
     notCreated: "Belum dibuat",
     scanningCreation: "Memindai transaksi pembuatan...",
+    inspectingLatestTransaction: "Memeriksa transaksi terbaru...",
+    publicKeyUnknown: "Tidak diketahui (belum tercatat di on-chain)",
+    failedPublicKey: "Gagal menentukan kunci publik.",
+    copyPublicKey: "Salin kunci publik",
+    copyPublicKeyN: "Salin kunci publik {n}",
+    verifiedAgainstAuthKey:
+      "Terverifikasi terhadap kunci autentikasi (dari txn {version})",
+    verifiedAgainstAuthKeyNoVersion: "Terverifikasi terhadap kunci autentikasi",
     showZeroBalance: "Tampilkan saldo nol",
     showEmojicoins: "Tampilkan Emojicoin",
     coin: "Koin",

@@ -34,6 +34,13 @@ function LearnMoreTooltipField({field}: {field: string}): React.JSX.Element {
       return <LearnMoreTooltip text={t("tooltips.amount")} />;
     case "authentication_key":
       return <LearnMoreTooltip text={t("tooltips.authenticationKey")} />;
+    case "public_key":
+      return (
+        <LearnMoreTooltip
+          text={t("tooltips.publicKey")}
+          link="https://aptos.dev/en/network/blockchain/accounts"
+        />
+      );
     case "key_type":
       return (
         <LearnMoreTooltip

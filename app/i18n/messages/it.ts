@@ -719,6 +719,7 @@ export const it = {
     tokenProperties: "Proprietà del token:",
     lastTransaction: "Ultima transazione:",
     authenticationKey: "Chiave di autenticazione:",
+    publicKey: "Chiave pubblica:",
     keyTypeAuth: "Tipo di chiave:",
     owner: "Proprietario:",
     transferrable: "Trasferibile:",
@@ -1242,6 +1243,8 @@ export const it = {
       "Un hash radice di accumulatore è l'hash radice di un accumulatore Merkle.",
     authenticationKey:
       "La chiave di autenticazione è un hash della chiave pubblica di un account",
+    publicKey:
+      "Chiave pubblica crittografica dedotta dall'ultima transazione dell'account e verificata rispetto alla chiave di autenticazione on-chain. Poiché Aptos memorizza on-chain solo l'hash della chiave di autenticazione, la chiave pubblica resta sconosciuta finché una transazione firmata con essa non viene registrata on-chain.",
     keyType:
       "Schema di autenticazione inferito dall'ultima transazione inviata da questo account. Per gli account MultiKey i tipi di sotto-chiave costituenti sono elencati in ordine.",
     blockHeight:
@@ -2086,6 +2089,15 @@ export const it = {
     exists: "Esiste",
     notCreated: "Non creato",
     scanningCreation: "Ricerca della transazione di creazione...",
+    inspectingLatestTransaction: "Ispezione dell'ultima transazione...",
+    publicKeyUnknown: "Sconosciuta (non ancora registrata on-chain)",
+    failedPublicKey: "Impossibile determinare la chiave pubblica.",
+    copyPublicKey: "Copia chiave pubblica",
+    copyPublicKeyN: "Copia chiave pubblica {n}",
+    verifiedAgainstAuthKey:
+      "Verificata rispetto alla chiave di autenticazione (dalla txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "Verificata rispetto alla chiave di autenticazione",
     showZeroBalance: "Mostra saldo zero",
     showEmojicoins: "Mostra emojicoin",
     coin: "Moneta",

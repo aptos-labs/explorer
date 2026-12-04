@@ -716,6 +716,7 @@ export const sw = {
     tokenProperties: "Sifa za tokeni:",
     lastTransaction: "Muamala wa mwisho:",
     authenticationKey: "Funguo ya uthibitishaji:",
+    publicKey: "Ufunguo wa Umma:",
     keyTypeAuth: "Aina ya funguo:",
     owner: "Mmiliki:",
     transferrable: "Inaweza kuhamishwa:",
@@ -1240,6 +1241,8 @@ export const sw = {
       "Hash ya mzizi wa accumulator ni hash ya mzizi wa Merkle accumulator.",
     authenticationKey:
       "Funguo ya uthibitishaji ni hash ya funguo ya umma ya akaunti",
+    publicKey:
+      "Ufunguo wa umma wa kriptografia uliobainishwa kutoka kwa muamala wa hivi karibuni wa akaunti na kuthibitishwa dhidi ya ufunguo wake wa uthibitishaji kwenye mnyororo. Kwa kuwa Aptos huhifadhi hashi ya ufunguo wa uthibitishaji pekee kwenye mnyororo, ufunguo wa umma haujulikani hadi muamala uliotiwa saini nao urekodiwe kwenye mnyororo.",
     keyType:
       "Mpango wa uthibitishaji unaotokana na muamala wa hivi karibuni uliowasilishwa na akaunti hii. Kwa akaunti za MultiKey aina za funguo ndogo huorodheshwa kwa mpangilio.",
     blockHeight: "Urefu wa kizuizi ni nambari ya kizuizi katika mnyororo.",
@@ -2079,6 +2082,15 @@ export const sw = {
     exists: "Ipo",
     notCreated: "Haijaundwa",
     scanningCreation: "Inachanganua muamala wa uundaji...",
+    inspectingLatestTransaction: "Inakagua muamala wa hivi karibuni...",
+    publicKeyUnknown: "Haujulikani (haujarekodiwa kwenye mnyororo bado)",
+    failedPublicKey: "Imeshindwa kubaini ufunguo wa umma.",
+    copyPublicKey: "Nakili ufunguo wa umma",
+    copyPublicKeyN: "Nakili ufunguo wa umma {n}",
+    verifiedAgainstAuthKey:
+      "Imethibitishwa dhidi ya ufunguo wa uthibitishaji (kutoka txn {version})",
+    verifiedAgainstAuthKeyNoVersion:
+      "Imethibitishwa dhidi ya ufunguo wa uthibitishaji",
     showZeroBalance: "Onyesha salio sifuri",
     showEmojicoins: "Onyesha emojicoin",
     coin: "Sarafu",

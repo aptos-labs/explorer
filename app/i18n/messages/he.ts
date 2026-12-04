@@ -707,6 +707,7 @@ export const he = {
     tokenProperties: "מאפייני טוקן:",
     lastTransaction: "עסקה אחרונה:",
     authenticationKey: "מפתח אימות:",
+    publicKey: "מפתח ציבורי:",
     keyTypeAuth: "סוג מפתח:",
     owner: "בעלים:",
     transferrable: "ניתן להעברה:",
@@ -1205,6 +1206,8 @@ export const he = {
   tooltips: {
     accumulatorRootHash: "גיבוב שורש צובר הוא גיבוב השורש של צובר Merkle.",
     authenticationKey: "מפתח האימות הוא גיבוב של המפתח הציבורי של חשבון",
+    publicKey:
+      "מפתח ציבורי קריפטוגרפי שנגזר מהעסקה האחרונה של החשבון ואומת מול מפתח האימות על השרשרת. מאחר ש-Aptos שומרת על השרשרת רק את הגיבוב של מפתח האימות, המפתח הציבורי אינו ידוע עד שעסקה שנחתמה בו מתועדת על השרשרת.",
     keyType:
       "סכמת אימות שמוסקת מהעסקה האחרונה שנשלחה על ידי החשבון הזה. בחשבונות MultiKey מוצגים סוגי תת-המפתחות לפי הסדר.",
     blockHeight: "גובה הבלוק הוא מספר הבלוק בבלוקצ'יין.",
@@ -2001,6 +2004,13 @@ export const he = {
     exists: "קיים",
     notCreated: "לא נוצר",
     scanningCreation: "סורק עסקת יצירה...",
+    inspectingLatestTransaction: "בודק את העסקה האחרונה...",
+    publicKeyUnknown: "לא ידוע (טרם תועד על השרשרת)",
+    failedPublicKey: "קביעת המפתח הציבורי נכשלה.",
+    copyPublicKey: "העתק מפתח ציבורי",
+    copyPublicKeyN: "העתק מפתח ציבורי {n}",
+    verifiedAgainstAuthKey: "אומת מול מפתח האימות (מעסקה {version})",
+    verifiedAgainstAuthKeyNoVersion: "אומת מול מפתח האימות",
     showZeroBalance: "הצג יתרה אפס",
     showEmojicoins: "הצג Emojicoins",
     coin: "מטבע",

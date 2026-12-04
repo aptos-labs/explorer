@@ -717,6 +717,7 @@ export const nl = {
     tokenProperties: "Tokeneigenschappen:",
     lastTransaction: "Laatste transactie:",
     authenticationKey: "Authenticatiesleutel:",
+    publicKey: "Publieke sleutel:",
     keyTypeAuth: "Sleuteltype:",
     owner: "Eigenaar:",
     transferrable: "Overdraagbaar:",
@@ -1241,6 +1242,8 @@ export const nl = {
       "Een accumulator-roothash is de roothash van een Merkle-accumulator.",
     authenticationKey:
       "De authenticatiesleutel is een hash van de publieke sleutel van een account",
+    publicKey:
+      "Cryptografische publieke sleutel afgeleid uit de laatste transactie van het account en geverifieerd tegen de on-chain authenticatiesleutel. Omdat Aptos on-chain alleen de hash van de authenticatiesleutel opslaat, blijft de publieke sleutel onbekend totdat een daarmee ondertekende transactie on-chain is vastgelegd.",
     keyType:
       "Authenticatieschema afgeleid uit de laatste transactie die door dit account is ingediend. Voor MultiKey-accounts worden de samenstellende subsleuteltypen in volgorde vermeld.",
     blockHeight: "De blokhoogte is het nummer van het blok in de blockchain.",
@@ -2082,6 +2085,14 @@ export const nl = {
     exists: "Bestaat",
     notCreated: "Niet aangemaakt",
     scanningCreation: "Aanmaaktransactie scannen...",
+    inspectingLatestTransaction: "Laatste transactie inspecteren...",
+    publicKeyUnknown: "Onbekend (nog niet on-chain vastgelegd)",
+    failedPublicKey: "Kan publieke sleutel niet bepalen.",
+    copyPublicKey: "Publieke sleutel kopiëren",
+    copyPublicKeyN: "Publieke sleutel {n} kopiëren",
+    verifiedAgainstAuthKey:
+      "Geverifieerd tegen authenticatiesleutel (uit txn {version})",
+    verifiedAgainstAuthKeyNoVersion: "Geverifieerd tegen authenticatiesleutel",
     showZeroBalance: "Nulsaldo tonen",
     showEmojicoins: "Emojicoins tonen",
     coin: "Coin",

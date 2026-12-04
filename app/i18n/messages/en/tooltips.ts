@@ -3,6 +3,8 @@ export const tooltips = {
     "An accumulator root hash is the root hash of a Merkle accumulator.",
   authenticationKey:
     "The authentication key is a hash of the public key for an account",
+  publicKey:
+    "Cryptographic public key inferred from the account's latest transaction and verified against its on-chain authentication key. Because Aptos stores only the authentication key hash on-chain, the public key is unknown until a transaction signed by it has been recorded on-chain.",
   keyType:
     "Authentication scheme inferred from the latest transaction submitted by this account. For MultiKey accounts the constituent sub-key types are listed in order.",
   blockHeight: "The block height is the number block in the blockchain.",
