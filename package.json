@@ -8,8 +8,8 @@
     "node": "^24 || ^25 || ^26.0.0"
   },
   "dependencies": {
-    "@aptos-labs/ts-sdk": "8.0.0",
-    "@aptos-labs/wallet-adapter-react": "9.0.0",
+    "@aptos-labs/ts-sdk": "^8.0.2",
+    "@aptos-labs/wallet-adapter-react": "^10.0.1",
     "@download/blockies": "1.0.3",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",

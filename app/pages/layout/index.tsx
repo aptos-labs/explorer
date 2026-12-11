@@ -16,8 +16,6 @@ import {Fallback} from "./Fallback";
 import Footer from "./Footer";
 import Header from "./Header";
 
-const AptosConnectId = "99d260d0-c69d-4c15-965f-f6f9b7b00102";
-
 function ExplorerWalletAdapterProvider({children}: LayoutProps) {
   const networkNameFromState = useNetworkName();
 
@@ -31,7 +29,6 @@ function ExplorerWalletAdapterProvider({children}: LayoutProps) {
       key={networkName}
       autoConnect={true}
       dappConfig={{
-        aptosConnectDappId: AptosConnectId,
         network: networkName as Network,
       }}
     >

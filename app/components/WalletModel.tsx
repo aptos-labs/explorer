@@ -1,6 +1,6 @@
 import {
-  AboutAptosConnect,
-  type AboutAptosConnectEducationScreen,
+  AboutPetraWeb,
+  type AboutPetraWebEducationScreen,
   type AdapterNotDetectedWallet,
   type AdapterWallet,
   AptosPrivacyPolicy,
@@ -93,7 +93,6 @@ function WalletsDialog({
   modalOpen,
   networkSupport,
   modalMaxWidth,
-  sortAptosConnectWallets,
   sortPetraWebWallets,
   sortAvailableWallets,
   sortInstallableWallets,
@@ -105,14 +104,12 @@ function WalletsDialog({
 
   const walletSortingOptions = useMemo<WalletSortingOptions>(
     () => ({
-      sortAptosConnectWallets,
       sortPetraWebWallets,
       sortAvailableWallets,
       sortInstallableWallets,
       fallbacks,
     }),
     [
-      sortAptosConnectWallets,
       sortPetraWebWallets,
       sortAvailableWallets,
       sortInstallableWallets,
@@ -133,30 +130,27 @@ function WalletsDialog({
   }, [installedWallets]);
 
   // Memoize wallet grouping and sorting
-  const {
-    aptosConnectWallets,
-    filteredAvailableWallets,
-    sortedInstallableWallets,
-  } = useMemo(() => {
-    const {aptosConnectWallets, availableWallets, installableWallets} =
-      groupAndSortWallets([...wallets], walletSortingOptions);
+  const {petraWebWallets, filteredAvailableWallets, sortedInstallableWallets} =
+    useMemo(() => {
+      const {petraWebWallets, availableWallets, installableWallets} =
+        groupAndSortWallets([...wallets], walletSortingOptions);
 
-    // Filter out "T wallet" and sort with OKX first
-    const filteredAvailable = availableWallets
-      .filter((wallet) => wallet.name !== "T wallet")
-      .sort(sortOkxFirst);
+      // Filter out "T wallet" and sort with OKX first
+      const filteredAvailable = availableWallets
+        .filter((wallet) => wallet.name !== "T wallet")
+        .sort(sortOkxFirst);
 
-    // Sort installable wallets with OKX first
-    const sortedInstallable = [...installableWallets].sort(sortOkxFirst);
+      // Sort installable wallets with OKX first
+      const sortedInstallable = [...installableWallets].sort(sortOkxFirst);
 
-    return {
-      aptosConnectWallets,
-      filteredAvailableWallets: filteredAvailable,
-      sortedInstallableWallets: sortedInstallable,
-    };
-  }, [wallets, walletSortingOptions]);
+      return {
+        petraWebWallets,
+        filteredAvailableWallets: filteredAvailable,
+        sortedInstallableWallets: sortedInstallable,
+      };
+    }, [wallets, walletSortingOptions]);
 
-  const hasAptosConnectWallets = !!aptosConnectWallets.length;
+  const hasPetraWebWallets = !!petraWebWallets.length;
 
   return (
     <Dialog
@@ -189,7 +183,7 @@ function WalletsDialog({
         >
           <CloseIcon />
         </IconButton>
-        <AboutAptosConnect
+        <AboutPetraWeb
           renderEducationScreen={(screen) => (
             <EducationScreen screen={screen} />
           )}
@@ -204,7 +198,7 @@ function WalletsDialog({
               flexDirection: "column",
             }}
           >
-            {hasAptosConnectWallets ? (
+            {hasPetraWebWallets ? (
               <>
                 <span>{t("wallet.logInOrSignUp")}</span>
                 <span>{t("wallet.withSocialConnect")}</span>
@@ -240,14 +234,14 @@ function WalletsDialog({
               </Typography>
             </Box>
           )}
-          {hasAptosConnectWallets && (
+          {hasPetraWebWallets && (
             <Stack
               sx={{
                 gap: 1,
               }}
             >
-              {aptosConnectWallets.map((wallet) => (
-                <AptosConnectWalletRow
+              {petraWebWallets.map((wallet) => (
+                <PetraWebWalletRow
                   key={wallet.name}
                   wallet={wallet}
                   onConnect={handleClose}
@@ -266,7 +260,7 @@ function WalletsDialog({
               >
                 {t("wallet.learnMoreAbout")}{" "}
                 <Box
-                  component={AboutAptosConnect.Trigger}
+                  component={AboutPetraWeb.Trigger}
                   sx={{
                     background: "none",
                     border: "none",
@@ -349,7 +343,7 @@ function WalletsDialog({
               </Stack>
             )}
           </Stack>
-        </AboutAptosConnect>
+        </AboutPetraWeb>
       </Stack>
     </Dialog>
   );
@@ -414,7 +408,7 @@ function WalletRow({wallet, onConnect}: WalletRowProps) {
   );
 }
 
-function AptosConnectWalletRow({wallet, onConnect}: WalletRowProps) {
+function PetraWebWalletRow({wallet, onConnect}: WalletRowProps) {
   return (
     <WalletItem wallet={wallet} onConnect={onConnect} asChild>
       <WalletItem.ConnectButton asChild>
@@ -431,7 +425,7 @@ function AptosConnectWalletRow({wallet, onConnect}: WalletRowProps) {
   );
 }
 
-function EducationScreen({screen}: {screen: AboutAptosConnectEducationScreen}) {
+function EducationScreen({screen}: {screen: AboutPetraWebEducationScreen}) {
   const {t} = useTranslation();
   return (
     <>

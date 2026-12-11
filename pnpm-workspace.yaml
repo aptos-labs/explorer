@@ -53,10 +53,29 @@ minimumReleaseAgeExclude: [
     # Renovate security update: undici@8.12.2
     undici@8.12.2,
 
-    # @aptos-labs/ts-sdk 8.0.0. Published 2026-12-04. First-party package
+    # @aptos-labs/ts-sdk 8.0.2. Published 2026-12-11. First-party package
     # (excluded from Safe Chain's 48h floor); inside pnpm's 5-day gate.
-    # Remove after 2026-12-09.
-    "@aptos-labs/ts-sdk@8.0.0",
+    # Remove after 2026-12-16.
+    "@aptos-labs/ts-sdk@8.0.2",
+
+    # Transitive exact-pinned crypto deps of @aptos-labs/ts-sdk@8.0.2 inside
+    # pnpm's 5-day gate (Safe Chain's 48h floor already cleared).
+    # @noble/curves@2.5.0 published 2026-12-07 (remove after 2026-12-12).
+    # @noble/post-quantum@0.8.0 published 2026-12-08 (remove after 2026-12-13).
+    "@noble/curves@2.5.0",
+    "@noble/post-quantum@0.8.0",
+
+    # Wallet-adapter v10 family. Published 2026-12-09. First-party packages
+    # (excluded from Safe Chain's 48h floor); inside pnpm's 5-day gate.
+    # Remove after 2026-12-14.
+    "@aptos-labs/wallet-adapter-react@10.0.1",
+    "@aptos-labs/wallet-adapter-core@10.1.0",
+    "@aptos-labs/wallet-standard@2.0.1",
+
+    # @petra-app/wallet-adapter-plugin 1.1.0. Published 2026-12-08. Inside
+    # pnpm's 5-day gate (Safe Chain's 48h floor already cleared).
+    # Remove after 2026-12-13.
+    "@petra-app/wallet-adapter-plugin@1.1.0",
   ]
 
 allowBuilds:
@@ -66,8 +85,6 @@ allowBuilds:
   sharp: false
 
 overrides:
-  "@aptos-labs/wallet-standard": 2.0.0
-  "@aptos-labs/ts-sdk": 8.0.0
   "@babel/core": 8.1.2
   "@babel/traverse": 8.1.2
   "@opentelemetry/core": 3.1.1

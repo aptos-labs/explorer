@@ -7,8 +7,6 @@ import {
 import {memo, useEffect} from "react";
 import {hiddenNetworks} from "../../constants";
 
-const AptosConnectId = "99d260d0-c69d-4c15-965f-f6f9b7b00102";
-
 type StateListener = (state: WalletContextState) => void;
 
 function WalletStateBridge({onStateChange}: {onStateChange: StateListener}) {
@@ -41,7 +39,6 @@ function LoadedWalletAdapter({
       key={adapterNetwork}
       autoConnect={true}
       dappConfig={{
-        aptosConnectDappId: AptosConnectId,
         network: adapterNetwork as Network,
       }}
     >
