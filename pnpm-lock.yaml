@@ -5,8 +5,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@aptos-labs/wallet-standard': 2.0.0
-  '@aptos-labs/ts-sdk': 8.0.0
   '@babel/core': 8.1.2
   '@babel/traverse': 8.1.2
   '@opentelemetry/core': 3.1.1
@@ -59,11 +57,11 @@ importers:
   .:
     dependencies:
       '@aptos-labs/ts-sdk':
-        specifier: 8.0.0
-        version: 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+        specifier: ^8.0.2
+        version: 8.0.2(@aptos-labs/aptos-cli@3.0.1)
       '@aptos-labs/wallet-adapter-react':
-        specifier: 9.0.0
-        version: 9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^10.0.1
+        version: 10.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(react@19.3.1)
       '@download/blockies':
         specifier: 1.0.3
         version: 1.0.3
@@ -248,23 +246,6 @@ packages:
   '@actions/io@3.0.2':
     resolution: {integrity: sha512-nRBchcMM+QK1pdjO7/idu86rbJI5YHUKCvKs0KxnSYbVe3F51UfGxuZX4Qy/fWlp6l7gWFwIkrOzN+oUK03kfw==}
 
-  '@aptos-connect/wallet-adapter-plugin@3.0.4':
-    resolution: {integrity: sha512-E10XgQ1CU0zpKKPD9hHh2mM4kbLc52QDgShLxL8Qe8On7LN2Wuc1dJdcRqrbIS9J5yqSgVGJ/G+T+hdpoI09Jg==}
-    peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
-
-  '@aptos-connect/wallet-api@0.6.1':
-    resolution: {integrity: sha512-ai9Xw5Nu+wcWleK6hsMBMCBNGnat3wYiXXlTMUIoKcwcnk/AdMBdDk69r7PeZD8JqwBYLTRGCAI87XrtR+8zig==}
-    peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
-
-  '@aptos-connect/web-transport@0.6.2':
-    resolution: {integrity: sha512-HWmMJ8FS3/gueTi5RBV22/gAFXJuL08Fefc8qbuTgdYxxoxSPRWnc3OGMfXQl00x8z+LvdVyyyong0V7Z8PvUg==}
-    peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
-      '@aptos-labs/wallet-standard': 2.0.0
-      '@telegram-apps/bridge': ^1.0.0
-
   '@aptos-labs/aptos-cli@3.0.1':
     resolution: {integrity: sha512-GjRI1up0OBxkk7VMakxmJcniyAeRRzCuTryNQpG1XlNLFUKdnp/IBF2ENrG2yzB7HOJXBxPhheAifKHy3yVz/A==}
     engines: {node: '>=22.12.0'}
@@ -276,8 +257,8 @@ packages:
     resolution: {integrity: sha512-QNr8OV3b6oZB+5LSh86wee9RbK+FAYCKh0wvu3epSf5JJnHezszpnAgtr3DJGBG6t00MJHaiu6VUbmujrl97iQ==}
     engines: {node: '>=22.0.0'}
 
-  '@aptos-labs/ts-sdk@8.0.0':
-    resolution: {integrity: sha512-YLAMw/naDgj76rQAKv4xr4ae2kol9bJUuLryWJKd+cBXPBkmG4c5I/4ZKv9r7EnUTXw3hlbOXhBw2eMZdShuOQ==}
+  '@aptos-labs/ts-sdk@8.0.2':
+    resolution: {integrity: sha512-4v3Sd1OZ4gtgJkW3TwYIy/HylBxkOiuu8wR0Z5btjgIAOPy5gWkuQ3SQDa86fmkLWr7vzeRvfze2JOXPZvFp2A==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aptos-labs/aptos-cli': ^3.0.0
@@ -285,21 +266,21 @@ packages:
       '@aptos-labs/aptos-cli':
         optional: true
 
-  '@aptos-labs/wallet-adapter-core@9.0.0':
-    resolution: {integrity: sha512-XWzBn3kJJwjl6uKnuj/Jj/ALjQh7hp46HOL0MC/TL1uZnDLkN3j7UK/QSmaM4sb9sXvCq+x19s9wRXi/uCLaIg==}
+  '@aptos-labs/wallet-adapter-core@10.1.0':
+    resolution: {integrity: sha512-jPZgiQmdltuFNjldDMRSGFALyrHCdo3O8MQgYQ5FUlCuYZxd6xPfE49zjTH9YHLf/Zi/4RNvc6qH0lDqGqWv/w==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
+      '@aptos-labs/ts-sdk': ^7.5.0 || ^8.0.0
 
-  '@aptos-labs/wallet-adapter-react@9.0.0':
-    resolution: {integrity: sha512-WdB6SLaT1FJW1j76CVSLUkCGb9BSehLcO+wVBuShl48oLNYH1xelX9+wpCabzDYKtrcba+sic9vVi4bsj0zryw==}
+  '@aptos-labs/wallet-adapter-react@10.0.1':
+    resolution: {integrity: sha512-UEOQYYD7LHVT9W97W5LubLAaXKBuMA/T/yelks97alumUbk7gGzmpMMsdHtmprDaiXb0pnDBFS1pezQAhfGf3w==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@aptos-labs/wallet-standard@2.0.0':
-    resolution: {integrity: sha512-A5bEyaUzb0w1rSzllkfcTycN/5V+9RlWbJmDkBnzaUcSngGFCH2p6i2UXBFQRG1GsJk5RnvE4YW5QYkYDwtAGA==}
+  '@aptos-labs/wallet-standard@2.0.1':
+    resolution: {integrity: sha512-LNSYdgFLwH73LueHfRhBzZTFYg5klS6/lqR2x8+qkMC6WSg88qLpUQz3i/bUOpbrkR1ej050omXJ1JJyfb+N7w==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
+      '@aptos-labs/ts-sdk': ^7.1.0 || ^8.0.0
       '@wallet-standard/core': ^1.0.3
 
   '@babel/code-frame@7.29.7':
@@ -571,25 +552,6 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@identity-connect/api@0.8.0':
-    resolution: {integrity: sha512-BZQxaJnm3hkpwMGUio35ik28I8JomWIzPZn/lBl3ErrvUo02+2ixaYtVwD4MvC9RMY54AZvQaHfyFjuCaaM9+g==}
-
-  '@identity-connect/crypto@0.3.1':
-    resolution: {integrity: sha512-Y4sZf6gKqJpuRIIpiFFPKfxO/Fg8Nth3Svnue5Z6IDeQDszf9RgQDvimKKz+4OsHzEniyLkjRxwjjmzx6WRN3g==}
-    peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
-
-  '@identity-connect/dapp-sdk@0.16.2':
-    resolution: {integrity: sha512-11SaXsvMqZzT/oBOfpq/fuQN1hb7IkWDbFdHxUMY9g1Rvj49madaaSeJ7gzi9nVeMOON+7NioBfIyFcfV+730w==}
-    peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
-      '@aptos-labs/wallet-standard': 2.0.0
-
-  '@identity-connect/wallet-api@0.2.0':
-    resolution: {integrity: sha512-23Toe3bxeUN/DLsbBVYbt7gmG+msxxzAh19nXYjj32ybz0mKLLsdQWTf/nzqesmMD7r2u8QCF1ZYclm8Oie2Kg==}
-    peerDependencies:
-      '@aptos-labs/ts-sdk': 8.0.0
-
   '@internationalized/number@3.6.9':
     resolution: {integrity: sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g==}
 
@@ -730,28 +692,24 @@ packages:
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
     engines: {node: '>= 20.19.0'}
 
-  '@noble/curves@2.0.1':
-    resolution: {integrity: sha512-vs1Az2OOTBiP4q0pwjW5aF0xp9n4MxVrmkFBxc6EKZc6ddYx5gaZiAsZoq0uRRXWbi3AT/sBqn05eRPtn1JCPw==}
-    engines: {node: '>= 20.19.0'}
-
   '@noble/curves@2.4.0':
     resolution: {integrity: sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==}
     engines: {node: '>= 20.19.0'}
 
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
-    engines: {node: ^14.21.3 || >=16}
-
-  '@noble/hashes@2.0.1':
-    resolution: {integrity: sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==}
+  '@noble/curves@2.5.0':
+    resolution: {integrity: sha512-5PmvPl+TYtKIANX9oGbLxmwjRI2LDwO4jtu5KdHZxm+jVKpRcs8BGlBj3kZjIPkYnVMyEzEzdSXHtsuhcMuidQ==}
     engines: {node: '>= 20.19.0'}
 
   '@noble/hashes@2.4.0':
     resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
     engines: {node: '>= 20.19.0'}
 
-  '@noble/post-quantum@0.5.4':
-    resolution: {integrity: sha512-leww0zzIirrvwaYMPI9fj6aRIlA/c6Y0/lifQQ1YOOyHEr0MNH3yYpjXeiVG+tWdPps4XxGclFWX2INPO3Yo5w==}
+  '@noble/hashes@2.5.0':
+    resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/post-quantum@0.8.0':
+    resolution: {integrity: sha512-9ce7fJde2iItyW7zUS4GH3d3xhOshmLs9+a7Lv1nKyNELuLs0ylq9+wT6ASuERGjac0wH0MqaNlMcCAJRDYAtw==}
     engines: {node: '>= 20.19.0'}
 
   '@octokit/auth-token@6.0.0':
@@ -823,6 +781,12 @@ packages:
 
   '@oxc-project/types@0.159.0':
     resolution: {integrity: sha512-QWjWhxheluOJ82kDHNyps00UvRpQCtI34B5A/SzpgQycUD/79FuvT4I0aQIfE/bdPwKmX4QPftnywFBH6FxJhQ==}
+
+  '@petra-app/wallet-adapter-plugin@1.1.0':
+    resolution: {integrity: sha512-xoSlqCUH9eJvXhUSaDtQqA5qFp8EZLsFaVpu12ZUSZD5L59k90jQ/R+/Ab1ITRwF5ik8+5BwmnrXv0/BZKAy4g==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@aptos-labs/ts-sdk': ^7.5.0 || ^8.0.0
 
   '@playwright/test@1.65.1':
     resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
@@ -1512,24 +1476,6 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@telegram-apps/bridge@1.9.2':
-    resolution: {integrity: sha512-SJLcNWLXhbbZr9MiqFH/g2ceuitSJKMxUIZysK4zUNyTUNuonrQG80Q/yrO+XiNbKUj8WdDNM86NBARhuyyinQ==}
-    deprecated: This package is not supported anymore. Use @tma.js/bridge instead
-
-  '@telegram-apps/signals@1.1.2':
-    resolution: {integrity: sha512-1P1kdCLX7MfETGPxH7f3UZKIsdE7Tz5S7QmN4Km1sbYQMakD5Bi1NecSMR7/wnHp50gWMI1JzENcMtCEmouhSg==}
-
-  '@telegram-apps/toolkit@1.1.1':
-    resolution: {integrity: sha512-+vhKx6ngfvjyTE6Xagl3z1TPVbfx5s7xAkcYzCdHYUo6T60jLIqLgyZMcI1UPoIAMuMu1pHoO+p8QNCj/+tFmw==}
-
-  '@telegram-apps/transformers@1.2.2':
-    resolution: {integrity: sha512-vvMwXckd1D7Ozc0h66PSUwF5QLrRV9HlGJFFeBuUex8QEk5mSPtsJkLiqB8aBbwuFDa91+TUSM/CxqPZO/e9YQ==}
-    deprecated: This package is not supported anymore. Use @tma.js/transfomers instead
-
-  '@telegram-apps/types@1.2.1':
-    resolution: {integrity: sha512-so4HLh7clur0YyMthi9KVIgWoGpZdXlFOuQjk3+Q5NAvJZ11nAheBSwPlGw/Ko92+zwvrSBE/lQyN2+p17RP+w==}
-    deprecated: This package is not supported anymore. Use @tma.js/types instead
-
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -1834,10 +1780,6 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  agent-base@6.0.2:
-    resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
-    engines: {node: '>= 6.0.0'}
-
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
     engines: {node: '>=8'}
@@ -1874,12 +1816,6 @@ packages:
 
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
-
-  asynckit@0.4.0:
-    resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
-
-  axios@1.21.1:
-    resolution: {integrity: sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==}
 
   babel-dead-code-elimination@1.0.12:
     resolution: {integrity: sha512-GERT7L2TiYcYDtYk1IpD+ASAYXjKbLTDPhBtYj7X1NuRMDTMtAx9kyBenub1Ev41lo91OHCKdmP+egTDmfQ7Ig==}
@@ -1926,10 +1862,6 @@ packages:
   cacheable-request@13.0.19:
     resolution: {integrity: sha512-SVXGH037+Mo1aIMO5B2UcleR43FGjFdN+M8JObSyEoQ2Mn4CODRWx28gN5jiTF0n5ItsgtIZfyargMNs8GX4kg==}
     engines: {node: '>=18'}
-
-  call-bind-apply-helpers@1.0.2:
-    resolution: {integrity: sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ==}
-    engines: {node: '>= 0.4'}
 
   callsites@3.1.0:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
@@ -1989,10 +1921,6 @@ packages:
 
   color-name@1.1.4:
     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
-
-  combined-stream@1.0.8:
-    resolution: {integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==}
-    engines: {node: '>= 0.8'}
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
@@ -2160,10 +2088,6 @@ packages:
     resolution: {integrity: sha512-N+MeXYoqr3pOgn8xfyRPREN7gHakLYjhsHhWGT3fWAiL4IkAt0iDw14QiiEm2bE30c5XX5q0FtAA3CK5f9/BUg==}
     engines: {node: '>=12'}
 
-  delayed-stream@1.0.0:
-    resolution: {integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==}
-    engines: {node: '>=0.4.0'}
-
   dequal@2.0.3:
     resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
     engines: {node: '>=6'}
@@ -2184,13 +2108,6 @@ packages:
 
   dot-case@3.0.4:
     resolution: {integrity: sha512-Kv5nKlh6yRrdrGvxeJ2e5y2eRUpkUosIW4A2AS38zwSz27zu7ufDwQPi5Jhs3XAlGNetl3bmnGhQsMtkKJnj3w==}
-
-  dunder-proto@1.0.1:
-    resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
-    engines: {node: '>= 0.4'}
-
-  ed2curve@0.3.0:
-    resolution: {integrity: sha512-8w2fmmq3hv9rCrcI7g9hms2pMunQr1JINfcjwR9tAyZqhtyaMN991lF/ZfHfr5tzZQ8c7y7aBgZbjfbd0fjFwQ==}
 
   electron-to-chromium@1.5.490:
     resolution: {integrity: sha512-I0dPyEsiaYAlbGJlr0SdRRGSWk9BpOz8AIo/4f93A6bAGuN3YafmT71rpss72SA05isaAkcAOYcW0F0H48om4Q==}
@@ -2231,24 +2148,12 @@ packages:
   error-ex@1.3.4:
     resolution: {integrity: sha512-sqQamAnR14VgCr1A618A3sGrygcpK+HEbenA/HiEAkkUwcZIIB/tgWqHFxWgOyDh4nB4JCRimh79dR5Ywc9MDQ==}
 
-  es-define-property@1.0.1:
-    resolution: {integrity: sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==}
-    engines: {node: '>= 0.4'}
-
   es-errors@1.3.0:
     resolution: {integrity: sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==}
     engines: {node: '>= 0.4'}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
-
-  es-object-atoms@1.1.2:
-    resolution: {integrity: sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw==}
-    engines: {node: '>= 0.4'}
-
-  es-set-tostringtag@2.1.0:
-    resolution: {integrity: sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==}
-    engines: {node: '>= 0.4'}
 
   es-toolkit@1.53.2:
     resolution: {integrity: sha512-iUqZ+NlwH4jUgRmXZUxFBsV/9762TQEa1O4IXLFBmDEjVHScBytKuseX23I0+v9ShZ5MYxEx6WKNzm6IPnex8g==}
@@ -2299,19 +2204,6 @@ packages:
     resolution: {integrity: sha512-kWyh8ADvHBFz6ua5xYOPnUroZTT/bwWfrCeL0Wj1dzG4/YOmOcfJ99W8dOVyyynJN35rZ9aCOtHChqQovV7yog==}
     engines: {node: '>=6'}
 
-  follow-redirects@1.16.3:
-    resolution: {integrity: sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==}
-    engines: {node: '>=4.0'}
-    peerDependencies:
-      debug: '*'
-    peerDependenciesMeta:
-      debug:
-        optional: true
-
-  form-data@4.0.6:
-    resolution: {integrity: sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==}
-    engines: {node: '>= 6'}
-
   format@0.2.2:
     resolution: {integrity: sha512-wzsgA6WOq+09wrU1tsJ09udeR/YZRaeArL9e1wPbFg3GG2yDnC2ldKpxs4xunpFF9DgqCqOIra3bc1HWrJ37Ww==}
     engines: {node: '>=0.4.x'}
@@ -2340,14 +2232,6 @@ packages:
     resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
     engines: {node: '>=18'}
 
-  get-intrinsic@1.3.0:
-    resolution: {integrity: sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==}
-    engines: {node: '>= 0.4'}
-
-  get-proto@1.0.1:
-    resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
-    engines: {node: '>= 0.4'}
-
   get-stream@9.0.1:
     resolution: {integrity: sha512-kVCxPF3vQM/N0B1PmoqVUqgHP+EeVjmZSQn+1oCRPxd2P21P2F19lIgbR3HBosbB1PUhOAoctJnfEn2GbN2eZA==}
     engines: {node: '>=18'}
@@ -2356,10 +2240,6 @@ packages:
     resolution: {integrity: sha512-U7veizMqxyKlM58+Z5j2ngJBH/r9siDmxpvNxSw0PylF6WQvrASJEZrxh1hidRBJc2jqoBVSyOban5u8m+6Rxg==}
     peerDependencies:
       csstype: ^3.0.10
-
-  gopd@1.2.0:
-    resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
-    engines: {node: '>= 0.4'}
 
   got@15.1.0:
     resolution: {integrity: sha512-DG+DAAkRtno+oDr/GBsliAkhN9+zczOPM5qXk3efDZY3qvyRnZU+NwQlb/IOY6cSnxxTR9z3aHCcShJyjb0hJA==}
@@ -2381,14 +2261,6 @@ packages:
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
     engines: {node: '>=8'}
-
-  has-symbols@1.1.0:
-    resolution: {integrity: sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==}
-    engines: {node: '>= 0.4'}
-
-  has-tostringtag@1.0.2:
-    resolution: {integrity: sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw==}
-    engines: {node: '>= 0.4'}
 
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
@@ -2427,10 +2299,6 @@ packages:
   http2-wrapper@2.2.4:
     resolution: {integrity: sha512-y5jx4isTOKEC5Hu1lswc+IxytGlqDmwF1qJtk9qIS8l1KVxuHO5g522UfmErt1H2pMcH/xq+KiFQUB8aVWIABA==}
     engines: {node: '>=10.19.0'}
-
-  https-proxy-agent@5.0.1:
-    resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
-    engines: {node: '>= 6'}
 
   httpxy@0.5.6:
     resolution: {integrity: sha512-iqc3nOxvNb5FxbhJozt8wNmHgjlmk4zzba512jMEXVwHCEBCbGAj49eGfy5PI8ts3/LFSFq8siiSNqwfY1AlfQ==}
@@ -2668,18 +2536,6 @@ packages:
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
 
-  math-intrinsics@1.1.0:
-    resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
-    engines: {node: '>= 0.4'}
-
-  mime-db@1.52.0:
-    resolution: {integrity: sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg==}
-    engines: {node: '>= 0.6'}
-
-  mime-types@2.1.35:
-    resolution: {integrity: sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==}
-    engines: {node: '>= 0.6'}
-
   mimic-response@4.0.0:
     resolution: {integrity: sha512-e5ISH9xMYU0DzrT+jl8q2ze9D6eWBto+I8CNpe+VI+K2J/F/k3PdkdTdz4wvGVH4NTpo+NRYTVIuMQEMMcsLqg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -2834,10 +2690,6 @@ packages:
 
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
-
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
 
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
@@ -3124,9 +2976,6 @@ packages:
     resolution: {integrity: sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg==}
     engines: {node: '>=0.6.11 <=0.7.0 || >=0.7.3'}
 
-  tweetnacl@1.0.3:
-    resolution: {integrity: sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw==}
-
   type-fest@5.10.0:
     resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
     engines: {node: '>=20'}
@@ -3287,10 +3136,6 @@ packages:
     resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
-  uuid@14.0.3:
-    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
-    hasBin: true
 
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
@@ -3501,37 +3346,6 @@ snapshots:
 
   '@actions/io@3.0.2': {}
 
-  '@aptos-connect/wallet-adapter-plugin@3.0.4(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
-    dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@identity-connect/crypto': 0.3.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@identity-connect/dapp-sdk': 0.16.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-    transitivePeerDependencies:
-      - '@telegram-apps/bridge'
-      - '@wallet-standard/core'
-      - debug
-      - supports-color
-
-  '@aptos-connect/wallet-api@0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
-    dependencies:
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@identity-connect/api': 0.8.0
-    transitivePeerDependencies:
-      - '@wallet-standard/core'
-
-  '@aptos-connect/web-transport@0.6.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)':
-    dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@telegram-apps/bridge': 1.9.2
-      uuid: 14.0.3
-    transitivePeerDependencies:
-      - '@wallet-standard/core'
-
   '@aptos-labs/aptos-cli@3.0.1':
     dependencies:
       commander: 15.1.0
@@ -3541,13 +3355,13 @@ snapshots:
     dependencies:
       got: 15.1.0
 
-  '@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1)':
+  '@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1)':
     dependencies:
       '@aptos-labs/aptos-client': 4.1.0
       '@noble/ciphers': 2.4.0
-      '@noble/curves': 2.4.0
-      '@noble/hashes': 2.4.0
-      '@noble/post-quantum': 0.5.4
+      '@noble/curves': 2.5.0
+      '@noble/hashes': 2.5.0
+      '@noble/post-quantum': 0.8.0
       '@scure/bip32': 2.4.0
       '@scure/bip39': 2.4.0
       eventemitter3: 5.0.4
@@ -3557,34 +3371,28 @@ snapshots:
     optionalDependencies:
       '@aptos-labs/aptos-cli': 3.0.1
 
-  '@aptos-labs/wallet-adapter-core@9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@aptos-labs/wallet-adapter-core@10.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-connect/wallet-adapter-plugin': 3.0.4(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.0.2(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@petra-app/wallet-adapter-plugin': 1.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       eventemitter3: 5.0.4
     transitivePeerDependencies:
-      - '@telegram-apps/bridge'
       - '@wallet-standard/core'
-      - debug
-      - supports-color
 
-  '@aptos-labs/wallet-adapter-react@9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)':
+  '@aptos-labs/wallet-adapter-react@10.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(react@19.3.1)':
     dependencies:
-      '@aptos-labs/wallet-adapter-core': 9.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@aptos-labs/wallet-adapter-core': 10.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       '@radix-ui/react-slot': 1.5.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@aptos-labs/ts-sdk'
-      - '@telegram-apps/bridge'
       - '@types/react'
       - '@wallet-standard/core'
-      - debug
-      - supports-color
 
-  '@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
+  '@aptos-labs/wallet-standard@2.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/ts-sdk': 8.0.2(@aptos-labs/aptos-cli@3.0.1)
       '@wallet-standard/core': 1.1.2
 
   '@babel/code-frame@7.29.7':
@@ -3885,39 +3693,6 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@identity-connect/api@0.8.0': {}
-
-  '@identity-connect/crypto@0.3.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
-    dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-      '@noble/hashes': 1.8.0
-      ed2curve: 0.3.0
-      tweetnacl: 1.0.3
-    transitivePeerDependencies:
-      - '@wallet-standard/core'
-
-  '@identity-connect/dapp-sdk@0.16.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
-    dependencies:
-      '@aptos-connect/wallet-api': 0.6.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@aptos-connect/web-transport': 0.6.2(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@aptos-labs/wallet-standard@2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2))(@telegram-apps/bridge@1.9.2)(@wallet-standard/core@1.1.2)
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@identity-connect/api': 0.8.0
-      '@identity-connect/crypto': 0.3.1(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@identity-connect/wallet-api': 0.2.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))
-      axios: 1.21.1(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-      uuid: 14.0.3
-    transitivePeerDependencies:
-      - '@telegram-apps/bridge'
-      - '@wallet-standard/core'
-      - debug
-      - supports-color
-
-  '@identity-connect/wallet-api@0.2.0(@aptos-labs/ts-sdk@8.0.0(@aptos-labs/aptos-cli@3.0.1))':
-    dependencies:
-      '@aptos-labs/ts-sdk': 8.0.0(@aptos-labs/aptos-cli@3.0.1)
-
   '@internationalized/number@3.6.9':
     dependencies:
       '@swc/helpers': 0.5.24
@@ -4068,24 +3843,22 @@ snapshots:
 
   '@noble/ciphers@2.4.0': {}
 
-  '@noble/curves@2.0.1':
-    dependencies:
-      '@noble/hashes': 2.0.1
-
   '@noble/curves@2.4.0':
     dependencies:
       '@noble/hashes': 2.4.0
 
-  '@noble/hashes@1.8.0': {}
-
-  '@noble/hashes@2.0.1': {}
+  '@noble/curves@2.5.0':
+    dependencies:
+      '@noble/hashes': 2.5.0
 
   '@noble/hashes@2.4.0': {}
 
-  '@noble/post-quantum@0.5.4':
+  '@noble/hashes@2.5.0': {}
+
+  '@noble/post-quantum@0.8.0':
     dependencies:
-      '@noble/curves': 2.0.1
-      '@noble/hashes': 2.0.1
+      '@noble/curves': 2.5.0
+      '@noble/hashes': 2.5.0
 
   '@octokit/auth-token@6.0.0': {}
 
@@ -4165,6 +3938,13 @@ snapshots:
   '@oxc-project/types@0.156.0': {}
 
   '@oxc-project/types@0.159.0': {}
+
+  '@petra-app/wallet-adapter-plugin@1.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
+    dependencies:
+      '@aptos-labs/ts-sdk': 8.0.2(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+    transitivePeerDependencies:
+      - '@wallet-standard/core'
 
   '@playwright/test@1.65.1':
     dependencies:
@@ -4790,24 +4570,6 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@telegram-apps/bridge@1.9.2':
-    dependencies:
-      '@telegram-apps/signals': 1.1.2
-      '@telegram-apps/toolkit': 1.1.1
-      '@telegram-apps/transformers': 1.2.2
-      '@telegram-apps/types': 1.2.1
-
-  '@telegram-apps/signals@1.1.2': {}
-
-  '@telegram-apps/toolkit@1.1.1': {}
-
-  '@telegram-apps/transformers@1.2.2':
-    dependencies:
-      '@telegram-apps/toolkit': 1.1.1
-      '@telegram-apps/types': 1.2.1
-
-  '@telegram-apps/types@1.2.1': {}
-
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -5051,12 +4813,6 @@ snapshots:
 
   acorn@8.19.0: {}
 
-  agent-base@6.0.2(supports-color@7.2.0):
-    dependencies:
-      debug: 4.4.3(supports-color@7.2.0)
-    transitivePeerDependencies:
-      - supports-color
-
   ansi-regex@5.0.1: {}
 
   ansi-regex@6.6.0: {}
@@ -5084,18 +4840,6 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.0
-
-  asynckit@0.4.0: {}
-
-  axios@1.21.1(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
-    dependencies:
-      follow-redirects: 1.16.3(debug@4.4.3(supports-color@7.2.0))
-      form-data: 4.0.6
-      https-proxy-agent: 5.0.1(supports-color@7.2.0)
-      proxy-from-env: 2.1.0
-    transitivePeerDependencies:
-      - debug
-      - supports-color
 
   babel-dead-code-elimination@1.0.12:
     dependencies:
@@ -5150,11 +4894,6 @@ snapshots:
       normalize-url: 8.1.1
       responselike: 4.0.2
 
-  call-bind-apply-helpers@1.0.2:
-    dependencies:
-      es-errors: 1.3.0
-      function-bind: 1.1.2
-
   callsites@3.1.0: {}
 
   camelcase@6.3.0: {}
@@ -5199,10 +4938,6 @@ snapshots:
       color-name: 1.1.4
 
   color-name@1.1.4: {}
-
-  combined-stream@1.0.8:
-    dependencies:
-      delayed-stream: 1.0.0
 
   comma-separated-tokens@2.0.3: {}
 
@@ -5328,8 +5063,6 @@ snapshots:
 
   define-lazy-prop@3.0.0: {}
 
-  delayed-stream@1.0.0: {}
-
   dequal@2.0.3: {}
 
   detect-libc@2.1.2: {}
@@ -5347,16 +5080,6 @@ snapshots:
     dependencies:
       no-case: 3.0.4
       tslib: 2.9.1
-
-  dunder-proto@1.0.1:
-    dependencies:
-      call-bind-apply-helpers: 1.0.2
-      es-errors: 1.3.0
-      gopd: 1.2.0
-
-  ed2curve@0.3.0:
-    dependencies:
-      tweetnacl: 1.0.3
 
   electron-to-chromium@1.5.490: {}
 
@@ -5379,22 +5102,9 @@ snapshots:
     dependencies:
       is-arrayish: 0.2.1
 
-  es-define-property@1.0.1: {}
-
   es-errors@1.3.0: {}
 
   es-module-lexer@2.3.2: {}
-
-  es-object-atoms@1.1.2:
-    dependencies:
-      es-errors: 1.3.0
-
-  es-set-tostringtag@2.1.0:
-    dependencies:
-      es-errors: 1.3.0
-      get-intrinsic: 1.3.0
-      has-tostringtag: 1.0.2
-      hasown: 2.0.4
 
   es-toolkit@1.53.2: {}
 
@@ -5428,18 +5138,6 @@ snapshots:
 
   flru@1.0.2: {}
 
-  follow-redirects@1.16.3(debug@4.4.3(supports-color@7.2.0)):
-    optionalDependencies:
-      debug: 4.4.3(supports-color@7.2.0)
-
-  form-data@4.0.6:
-    dependencies:
-      asynckit: 0.4.0
-      combined-stream: 1.0.8
-      es-set-tostringtag: 2.1.0
-      hasown: 2.0.4
-      mime-types: 2.1.35
-
   format@0.2.2: {}
 
   fs-extra@10.1.0:
@@ -5459,24 +5157,6 @@ snapshots:
 
   get-east-asian-width@1.7.0: {}
 
-  get-intrinsic@1.3.0:
-    dependencies:
-      call-bind-apply-helpers: 1.0.2
-      es-define-property: 1.0.1
-      es-errors: 1.3.0
-      es-object-atoms: 1.1.2
-      function-bind: 1.1.2
-      get-proto: 1.0.1
-      gopd: 1.2.0
-      has-symbols: 1.1.0
-      hasown: 2.0.4
-      math-intrinsics: 1.1.0
-
-  get-proto@1.0.1:
-    dependencies:
-      dunder-proto: 1.0.1
-      es-object-atoms: 1.1.2
-
   get-stream@9.0.1:
     dependencies:
       '@sec-ant/readable-stream': 0.4.1
@@ -5485,8 +5165,6 @@ snapshots:
   goober@2.1.19(csstype@3.2.4):
     dependencies:
       csstype: 3.2.4
-
-  gopd@1.2.0: {}
 
   got@15.1.0:
     dependencies:
@@ -5513,12 +5191,6 @@ snapshots:
       crossws: 0.4.17(srvx@0.11.22)
 
   has-flag@4.0.0: {}
-
-  has-symbols@1.1.0: {}
-
-  has-tostringtag@1.0.2:
-    dependencies:
-      has-symbols: 1.1.0
 
   hasown@2.0.4:
     dependencies:
@@ -5562,13 +5234,6 @@ snapshots:
     dependencies:
       quick-lru: 5.1.1
       resolve-alpn: 1.2.1
-
-  https-proxy-agent@5.0.1(supports-color@7.2.0):
-    dependencies:
-      agent-base: 6.0.2(supports-color@7.2.0)
-      debug: 4.4.3(supports-color@7.2.0)
-    transitivePeerDependencies:
-      - supports-color
 
   httpxy@0.5.6: {}
 
@@ -5767,14 +5432,6 @@ snapshots:
       '@babel/types': 7.29.14
       source-map-js: 1.2.3
 
-  math-intrinsics@1.1.0: {}
-
-  mime-db@1.52.0: {}
-
-  mime-types@2.1.35:
-    dependencies:
-      mime-db: 1.52.0
-
   mimic-response@4.0.0: {}
 
   ms@2.1.3: {}
@@ -5938,8 +5595,6 @@ snapshots:
       react-is: 16.13.1
 
   property-information@7.2.0: {}
-
-  proxy-from-env@2.1.0: {}
 
   punycode@2.3.1: {}
 
@@ -6218,8 +5873,6 @@ snapshots:
 
   tunnel@0.0.6: {}
 
-  tweetnacl@1.0.3: {}
-
   type-fest@5.10.0:
     dependencies:
       tagged-tag: 1.0.0
@@ -6296,8 +5949,6 @@ snapshots:
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
       react: 19.3.1
-
-  uuid@14.0.3: {}
 
   verkit@0.5.0: {}
 
