@@ -1629,6 +1629,7 @@ export const he = {
     author: "מחבר",
     rateLimited: "מגבלת הקצב של GitHub API — נסה שוב בעוד כמה דקות",
     loadFailed: "טעינת AIPs נכשלה",
+    loadingProgress: "טוען AIPs מ-GitHub",
     filter: {
       all: "הכל",
       draft: "טיוטה",

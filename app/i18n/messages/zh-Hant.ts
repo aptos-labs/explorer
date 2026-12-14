@@ -1589,6 +1589,7 @@ export const zhHant = {
     author: "作者",
     rateLimited: "GitHub API 已限流 — 請幾分鐘後重試",
     loadFailed: "載入 AIP 失敗",
+    loadingProgress: "正在從 GitHub 載入 AIP",
     filter: {
       all: "全部",
       draft: "草稿",

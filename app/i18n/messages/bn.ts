@@ -1627,6 +1627,7 @@ export const bn = {
     author: "লেখক",
     rateLimited: "GitHub API রেট লিমিটেড — কয়েক মিনিট পর আবার চেষ্টা করুন",
     loadFailed: "AIP লোড ব্যর্থ",
+    loadingProgress: "GitHub থেকে AIP লোড হচ্ছে",
     filter: {
       all: "সব",
       draft: "খসড়া",

@@ -1588,6 +1588,7 @@ export const zh = {
     author: "作者",
     rateLimited: "GitHub API 已限流 — 请几分钟后重试",
     loadFailed: "加载 AIP 失败",
+    loadingProgress: "正在从 GitHub 加载 AIP",
     filter: {
       all: "全部",
       draft: "草稿",

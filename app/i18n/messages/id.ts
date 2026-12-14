@@ -1672,6 +1672,7 @@ export const id = {
     author: "Penulis",
     rateLimited: "API GitHub dibatasi laju — coba lagi dalam beberapa menit",
     loadFailed: "Gagal memuat AIP",
+    loadingProgress: "Memuat AIP dari GitHub",
     filter: {
       all: "Semua",
       draft: "Draft",

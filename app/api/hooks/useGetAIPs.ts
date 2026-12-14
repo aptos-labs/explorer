@@ -1,4 +1,4 @@
-import {useQuery} from "@tanstack/react-query";
+import {useQuery, useQueryClient} from "@tanstack/react-query";
 
 export type AIP = {
   number: number;
@@ -108,7 +108,13 @@ function parseFrontmatter(content: string): Record<string, string> {
   return result;
 }
 
-export async function fetchAIPs(): Promise<AIP[]> {
+export type FetchAIPsOptions = {
+  /** Called after each batch with the sorted partial list (for progressive UI). */
+  onBatch?: (aips: AIP[]) => void;
+  signal?: AbortSignal;
+};
+
+export async function fetchAIPs(options?: FetchAIPsOptions): Promise<AIP[]> {
   // GitHub authentication is only honored on the GitHub API host
   // (`api.github.com`). `raw.githubusercontent.com` doesn't accept it, and
   // sending a custom `Authorization` header from the browser triggers a CORS
@@ -122,7 +128,7 @@ export async function fetchAIPs(): Promise<AIP[]> {
 
   const treeRes = await fetch(
     "https://api.github.com/repos/aptos-foundation/AIPs/git/trees/main?recursive=1",
-    {headers: apiHeaders},
+    {headers: apiHeaders, signal: options?.signal},
   );
   if (!treeRes.ok) {
     if (treeRes.status === 403) throw new Error("RATE_LIMITED");
@@ -152,6 +158,7 @@ export async function fetchAIPs(): Promise<AIP[]> {
       // GitHub-API auth and the preflight would fail on cross-origin.
       const rawRes = await fetch(
         `https://raw.githubusercontent.com/aptos-foundation/AIPs/main/${file.path}`,
+        {signal: options?.signal},
       );
       if (!rawRes.ok) return null;
       const content = await rawRes.text();
@@ -174,25 +181,38 @@ export async function fetchAIPs(): Promise<AIP[]> {
     }
   };
 
+  const toSortedAIPs = (partial: (AIP | null)[]) =>
+    partial
+      .filter((a): a is AIP => a !== null)
+      .sort((a, b) => a.number - b.number);
+
   // Batch requests to avoid bursting the GitHub rate limit
   const BATCH_SIZE = 20;
   const allResults: (AIP | null)[] = [];
   for (let i = 0; i < aipFiles.length; i += BATCH_SIZE) {
+    if (options?.signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
     const batch = aipFiles.slice(i, i + BATCH_SIZE);
     const batchResults = await Promise.all(batch.map(fetchFile));
     allResults.push(...batchResults);
+    options?.onBatch?.(toSortedAIPs(allResults));
   }
-  const results = allResults;
 
-  return results
-    .filter((a): a is AIP => a !== null)
-    .sort((a, b) => a.number - b.number);
+  return toSortedAIPs(allResults);
 }
 
 export function useGetAIPs() {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ["aips"],
-    queryFn: fetchAIPs,
+    queryFn: ({signal}) =>
+      fetchAIPs({
+        signal,
+        onBatch: (partial) => {
+          queryClient.setQueryData<AIP[]>(["aips"], partial);
+        },
+      }),
     staleTime: 5 * 60_000,
     retry: 1,
   });

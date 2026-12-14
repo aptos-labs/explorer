@@ -381,6 +381,7 @@ export const aips = {
   author: "Author",
   rateLimited: "GitHub API rate limited — try again in a few minutes",
   loadFailed: "Failed to load AIPs",
+  loadingProgress: "Loading AIPs from GitHub",
   filter: {
     all: "All",
     draft: "Draft",

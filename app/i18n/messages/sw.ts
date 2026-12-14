@@ -1697,6 +1697,7 @@ export const sw = {
     rateLimited:
       "API ya GitHub imefikia kikomo cha kasi — jaribu tena baada ya dakika chache",
     loadFailed: "Imeshindwa kupakia AIP",
+    loadingProgress: "Inapakia AIP kutoka GitHub",
     filter: {
       all: "Zote",
       draft: "Rasimu",

@@ -127,6 +127,49 @@ describe("fetchAIPs", () => {
     expect(result[1].author).toBe("Bob");
   });
 
+  it("calls onBatch with sorted partial results after each batch", async () => {
+    const manyFiles = Array.from({length: 25}, (_, i) => ({
+      path: `aips/aip-${String(i + 1).padStart(3, "0")}-slug.md`,
+    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("git/trees")) {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({tree: manyFiles}),
+          });
+        }
+        const m = url.match(/aip-(\d+)-slug\.md/);
+        const n = m ? parseInt(m[1], 10) : 0;
+        return Promise.resolve({
+          ok: true,
+          text: () =>
+            Promise.resolve(`---
+aip: ${n}
+title: AIP ${n}
+author: Author
+Status: Draft
+---
+`),
+        });
+      }),
+    );
+
+    const batches: number[][] = [];
+    await fetchAIPs({
+      onBatch: (partial) => {
+        batches.push(partial.map((a) => a.number));
+      },
+    });
+
+    expect(batches.length).toBe(2);
+    expect(batches[0]).toHaveLength(20);
+    expect(batches[1]).toHaveLength(25);
+    expect(batches[1][0]).toBe(1);
+    expect(batches[1][24]).toBe(25);
+  });
+
   it("throws RATE_LIMITED when GitHub returns 403", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ok: false, status: 403}));
 

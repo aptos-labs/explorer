@@ -1673,6 +1673,7 @@ export const pl = {
     author: "Autor",
     rateLimited: "Limit API GitHub — spróbuj ponownie za kilka minut",
     loadFailed: "Nie udało się załadować AIP",
+    loadingProgress: "Ładowanie AIP z GitHub",
     filter: {
       all: "Wszystkie",
       draft: "Szkic",

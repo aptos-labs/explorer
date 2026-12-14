@@ -1670,6 +1670,7 @@ export const ja = {
     author: "著者",
     rateLimited: "GitHub API がレート制限中です — 数分後に再試行してください",
     loadFailed: "AIP の読み込みに失敗しました",
+    loadingProgress: "GitHub から AIP を読み込み中",
     filter: {
       all: "すべて",
       draft: "Draft",

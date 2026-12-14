@@ -1698,6 +1698,7 @@ export const nl = {
     rateLimited:
       "GitHub API-ratelimiet bereikt — probeer het over een paar minuten opnieuw",
     loadFailed: "AIP's laden mislukt",
+    loadingProgress: "AIP's laden vanuit GitHub",
     filter: {
       all: "Alle",
       draft: "Concept",

@@ -1706,6 +1706,7 @@ export const fr = {
     rateLimited:
       "Limite de débit de l'API GitHub atteinte — réessayez dans quelques minutes",
     loadFailed: "Échec du chargement des AIPs",
+    loadingProgress: "Chargement des AIPs depuis GitHub",
     filter: {
       all: "Tous",
       draft: "Brouillon",

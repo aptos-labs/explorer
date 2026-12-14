@@ -1661,6 +1661,7 @@ export const ta = {
     author: "ஆசிரியர்",
     rateLimited: "GitHub API விகித வரம்பு — சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும்",
     loadFailed: "AIPகளை ஏற்ற முடியவில்லை",
+    loadingProgress: "GitHub இலிருந்து AIPகள் ஏற்றப்படுகின்றன",
     filter: {
       all: "அனைத்தும்",
       draft: "வரைவு",

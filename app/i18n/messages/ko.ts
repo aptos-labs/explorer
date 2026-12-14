@@ -1651,6 +1651,7 @@ export const ko = {
     author: "작성자",
     rateLimited: "GitHub API 요청 한도 초과 — 몇 분 후 다시 시도하세요",
     loadFailed: "AIP를 불러오지 못했습니다",
+    loadingProgress: "GitHub에서 AIP 불러오는 중",
     filter: {
       all: "전체",
       draft: "초안",

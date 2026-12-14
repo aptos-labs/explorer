@@ -5,9 +5,10 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   IconButton,
+  LinearProgress,
   Paper,
+  Skeleton,
   Stack,
   Table,
   TableBody,
@@ -64,7 +65,7 @@ export default function AIpsTab() {
   // the title readable; the full author list is still in the source on
   // GitHub which the leftmost link surfaces.
   const showAuthor = useMediaQuery(theme.breakpoints.up("sm"));
-  const {data, isLoading, isError, error} = useGetAIPs();
+  const {data, isLoading, isFetching, isError, error} = useGetAIPs();
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortField, setSortField] = useState<SortField>("number");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -81,7 +82,10 @@ export default function AIpsTab() {
   const isRateLimited =
     isError && error instanceof Error && error.message === "RATE_LIMITED";
 
-  const filtered = (data ?? [])
+  const loadedAips = data ?? [];
+  const showSkeletonRows = isLoading && loadedAips.length === 0;
+
+  const filtered = loadedAips
     .filter(
       (aip) =>
         statusFilter === "all" || aip.status.toLowerCase() === statusFilter,
@@ -141,8 +145,10 @@ export default function AIpsTab() {
           />
         ))}
       </Stack>
-      {isLoading && <CircularProgress />}
-      {!isLoading && !isError && (
+      {isFetching && (
+        <LinearProgress sx={{mb: 2}} aria-label={t("aips.loadingProgress")} />
+      )}
+      {!isError && (
         <TableContainer component={Paper} variant="outlined">
           <Table size="small" sx={{tableLayout: "fixed"}}>
             <TableHead>
@@ -158,7 +164,7 @@ export default function AIpsTab() {
                       field === "number"
                         ? {width: 72}
                         : field === "status"
-                          ? {width: 116}
+                          ? {width: 140, whiteSpace: "nowrap"}
                           : undefined
                     }
                   >
@@ -185,7 +191,29 @@ export default function AIpsTab() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {filtered.length === 0 ? (
+              {showSkeletonRows ? (
+                Array.from({length: 8}, (_, i) => (
+                  <TableRow key={`skeleton-${i}`}>
+                    <TableCell sx={{pr: 0}}>
+                      <Skeleton variant="circular" width={28} height={28} />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton width={32} />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton width={72} height={24} variant="rounded" />
+                    </TableCell>
+                    {showAuthor && (
+                      <TableCell>
+                        <Skeleton width="80%" />
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))
+              ) : filtered.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={totalCols} align="center" sx={{py: 4}}>
                     <Typography
@@ -232,7 +260,6 @@ export default function AIpsTab() {
                         color={
                           STATUS_COLORS[aip.status.toLowerCase()] ?? "default"
                         }
-                        sx={{maxWidth: "100%"}}
                       />
                     </TableCell>
                     {showAuthor && (

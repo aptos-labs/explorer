@@ -1650,6 +1650,7 @@ export const ur = {
     author: "مصنف",
     rateLimited: "GitHub API ریٹ لمٹ — چند منٹ میں دوبارہ کوشش کریں",
     loadFailed: "AIPs لوڈ نہیں ہو سکے",
+    loadingProgress: "GitHub سے AIPs لوڈ ہو رہے ہیں",
     filter: {
       all: "سب",
       draft: "مسودہ",

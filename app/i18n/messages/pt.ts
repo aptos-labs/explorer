@@ -1688,6 +1688,7 @@ export const pt = {
     rateLimited:
       "API do GitHub com limite de taxa — tente novamente em alguns minutos",
     loadFailed: "Falha ao carregar AIPs",
+    loadingProgress: "Carregando AIPs do GitHub",
     filter: {
       all: "Todas",
       draft: "Rascunho",
