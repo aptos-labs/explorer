@@ -213,7 +213,7 @@ export default function AIpsTab() {
                     )}
                   </TableRow>
                 ))
-              ) : filtered.length === 0 ? (
+              ) : filtered.length === 0 && !isFetching ? (
                 <TableRow>
                   <TableCell colSpan={totalCols} align="center" sx={{py: 4}}>
                     <Typography

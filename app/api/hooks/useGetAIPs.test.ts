@@ -248,6 +248,76 @@ Status: Draft
     expect(batches[1][24]).toBe(25);
   });
 
+  it("throws AbortError before the next batch when aborted after the first onBatch", async () => {
+    const ac = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("git/trees")) {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(TREE_25),
+          });
+        }
+        const m = url.match(/aip-(\d+)-slug\.md/);
+        const n = m ? parseInt(m[1], 10) : 0;
+        return Promise.resolve({
+          ok: true,
+          text: () => Promise.resolve(aipContent(n)),
+        });
+      }),
+    );
+
+    const promise = fetchAIPs({
+      signal: ac.signal,
+      onBatch: (partial) => {
+        if (partial.length === 20) ac.abort();
+      },
+    });
+
+    await expect(promise).rejects.toMatchObject({name: "AbortError"});
+  });
+
+  it("throws AbortError after a batch when the signal aborts during file fetches", async () => {
+    const ac = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("git/trees")) {
+          return Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(TREE_25),
+          });
+        }
+        const m = url.match(/aip-(\d+)-slug\.md/);
+        const n = m ? parseInt(m[1], 10) : 0;
+        if (n > 20) {
+          return new Promise((_resolve, reject) => {
+            ac.signal.addEventListener("abort", () => {
+              reject(new DOMException("Aborted", "AbortError"));
+            });
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          text: () => Promise.resolve(aipContent(n)),
+        });
+      }),
+    );
+
+    const batches: number[] = [];
+    const promise = fetchAIPs({
+      signal: ac.signal,
+      onBatch: (partial) => {
+        batches.push(partial.length);
+      },
+    });
+
+    await waitFor(() => expect(batches).toContain(20));
+    ac.abort();
+    await expect(promise).rejects.toMatchObject({name: "AbortError"});
+  });
+
   it("throws RATE_LIMITED when GitHub returns 403", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ok: false, status: 403}));
 
