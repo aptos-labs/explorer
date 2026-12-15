@@ -1,5 +1,83 @@
+// @vitest-environment jsdom
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {act, renderHook, waitFor} from "@testing-library/react";
+import {createElement, type ReactNode} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {cleanAuthors, fetchAIPs} from "./useGetAIPs";
+import {type AIP, cleanAuthors, fetchAIPs, useGetAIPs} from "./useGetAIPs";
+
+function aipContent(n: number): string {
+  return `---
+aip: ${n}
+title: AIP ${n}
+author: Author
+Status: Draft
+---
+`;
+}
+
+const TREE_25 = {
+  tree: Array.from({length: 25}, (_, i) => ({
+    path: `aips/aip-${String(i + 1).padStart(3, "0")}-slug.md`,
+  })),
+};
+
+function committedAips(count: number): AIP[] {
+  return Array.from({length: count}, (_, i) => ({
+    number: i + 1,
+    title: `AIP ${i + 1}`,
+    status: "Draft",
+    author: "Author",
+    githubUrl: `https://github.com/aptos-foundation/AIPs/blob/main/aips/aip-${String(i + 1).padStart(3, "0")}-slug.md`,
+  }));
+}
+
+/** Stalls raw fetches for AIP numbers > `stallAfterNumber` until `release()`. */
+function createGatedFetchMock(stallAfterNumber: number) {
+  let releaseSecondBatch!: () => void;
+  const secondBatchGate = new Promise<void>((resolve) => {
+    releaseSecondBatch = resolve;
+  });
+  let rawFetchCount = 0;
+
+  const fetchMock = vi.fn().mockImplementation((url: string) => {
+    if (url.includes("git/trees")) {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(TREE_25),
+      });
+    }
+    const m = url.match(/aip-(\d+)-slug\.md/);
+    const n = m ? parseInt(m[1], 10) : 0;
+    if (n > stallAfterNumber) {
+      rawFetchCount += 1;
+      return secondBatchGate.then(() => ({
+        ok: true,
+        text: () => Promise.resolve(aipContent(n)),
+      }));
+    }
+    if (n > 0) rawFetchCount += 1;
+    return Promise.resolve({
+      ok: true,
+      text: () => Promise.resolve(aipContent(n)),
+    });
+  });
+
+  return {
+    fetchMock,
+    releaseSecondBatch: () => releaseSecondBatch(),
+    rawFetchCount: () => rawFetchCount,
+  };
+}
+
+let hooksTestQueryClient = new QueryClient();
+
+function hooksTestWrapper({children}: {children: ReactNode}) {
+  return createElement(
+    QueryClientProvider,
+    {client: hooksTestQueryClient},
+    children,
+  );
+}
 
 const MOCK_TREE = {
   tree: [
@@ -294,5 +372,68 @@ Body.
     const result = await fetchAIPs();
     expect(result).toHaveLength(1);
     expect(result[0].number).toBe(1);
+  });
+});
+
+describe("useGetAIPs progressive cache", () => {
+  it("shows the first batch while loading, refetches after cancel, and commits only on success", async () => {
+    const {fetchMock, releaseSecondBatch} = createGatedFetchMock(20);
+    vi.stubGlobal("fetch", fetchMock);
+
+    hooksTestQueryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false, staleTime: 0}},
+    });
+
+    const first = renderHook(() => useGetAIPs(), {wrapper: hooksTestWrapper});
+    await waitFor(() => expect(first.result.current.aips).toHaveLength(20));
+    expect(hooksTestQueryClient.getQueryData(["aips"])).toBeUndefined();
+
+    const treeFetchesBeforeRemount = fetchMock.mock.calls.filter(([url]) =>
+      (url as string).includes("git/trees"),
+    ).length;
+
+    first.unmount();
+
+    const second = renderHook(() => useGetAIPs(), {wrapper: hooksTestWrapper});
+    await waitFor(() => expect(second.result.current.aips).toHaveLength(20));
+    const treeFetchesAfterRemount = fetchMock.mock.calls.filter(([url]) =>
+      (url as string).includes("git/trees"),
+    ).length;
+    expect(treeFetchesAfterRemount).toBeGreaterThan(treeFetchesBeforeRemount);
+
+    releaseSecondBatch();
+    await waitFor(() => expect(second.result.current.aips).toHaveLength(25));
+    expect(hooksTestQueryClient.getQueryData<AIP[]>(["aips"])).toHaveLength(25);
+
+    second.unmount();
+  });
+
+  it("keeps the committed full list during a stalled background refresh and after cancel", async () => {
+    const {fetchMock, releaseSecondBatch, rawFetchCount} =
+      createGatedFetchMock(20);
+    vi.stubGlobal("fetch", fetchMock);
+
+    hooksTestQueryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false, staleTime: 0}},
+    });
+    hooksTestQueryClient.setQueryData(["aips"], committedAips(25));
+
+    const {result, unmount} = renderHook(() => useGetAIPs(), {
+      wrapper: hooksTestWrapper,
+    });
+
+    act(() => {
+      void result.current.refetch();
+    });
+    await waitFor(() => expect(rawFetchCount()).toBeGreaterThanOrEqual(20));
+
+    expect(result.current.aips).toHaveLength(25);
+    expect(hooksTestQueryClient.getQueryData<AIP[]>(["aips"])).toHaveLength(25);
+
+    unmount();
+
+    expect(hooksTestQueryClient.getQueryData<AIP[]>(["aips"])).toHaveLength(25);
+
+    releaseSecondBatch();
   });
 });

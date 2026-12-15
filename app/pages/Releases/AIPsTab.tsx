@@ -65,7 +65,7 @@ export default function AIpsTab() {
   // the title readable; the full author list is still in the source on
   // GitHub which the leftmost link surfaces.
   const showAuthor = useMediaQuery(theme.breakpoints.up("sm"));
-  const {data, isLoading, isFetching, isError, error} = useGetAIPs();
+  const {aips, isLoading, isFetching, isError, error} = useGetAIPs();
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortField, setSortField] = useState<SortField>("number");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -82,7 +82,7 @@ export default function AIpsTab() {
   const isRateLimited =
     isError && error instanceof Error && error.message === "RATE_LIMITED";
 
-  const loadedAips = data ?? [];
+  const loadedAips = aips;
   const showSkeletonRows = isLoading && loadedAips.length === 0;
 
   const filtered = loadedAips

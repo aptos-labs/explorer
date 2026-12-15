@@ -1,4 +1,9 @@
-import {useQuery, useQueryClient} from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {useEffect, useState} from "react";
 
 export type AIP = {
   number: number;
@@ -195,6 +200,9 @@ export async function fetchAIPs(options?: FetchAIPsOptions): Promise<AIP[]> {
     }
     const batch = aipFiles.slice(i, i + BATCH_SIZE);
     const batchResults = await Promise.all(batch.map(fetchFile));
+    if (options?.signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
     allResults.push(...batchResults);
     options?.onBatch?.(toSortedAIPs(allResults));
   }
@@ -202,18 +210,44 @@ export async function fetchAIPs(options?: FetchAIPsOptions): Promise<AIP[]> {
   return toSortedAIPs(allResults);
 }
 
+const AIPS_QUERY_KEY = ["aips"] as const;
+
 export function useGetAIPs() {
   const queryClient = useQueryClient();
-  return useQuery({
-    queryKey: ["aips"],
-    queryFn: ({signal}) =>
-      fetchAIPs({
+  const [streamingPartial, setStreamingPartial] = useState<AIP[] | undefined>();
+
+  const query = useQuery({
+    queryKey: AIPS_QUERY_KEY,
+    queryFn: ({signal}) => {
+      const hasCommittedCache =
+        queryClient.getQueryData<AIP[]>(AIPS_QUERY_KEY) !== undefined;
+      if (!hasCommittedCache) {
+        setStreamingPartial(undefined);
+      }
+      return fetchAIPs({
         signal,
         onBatch: (partial) => {
-          queryClient.setQueryData<AIP[]>(["aips"], partial);
+          // Progressive rows only while there is no committed cache yet.
+          // Background refetches keep showing the previous full list via
+          // `placeholderData` until the new request finishes successfully.
+          if (queryClient.getQueryData<AIP[]>(AIPS_QUERY_KEY) === undefined) {
+            setStreamingPartial(partial);
+          }
         },
-      }),
+      });
+    },
     staleTime: 5 * 60_000,
     retry: 1,
+    placeholderData: keepPreviousData,
   });
+
+  useEffect(() => {
+    if (query.data !== undefined) {
+      setStreamingPartial(undefined);
+    }
+  }, [query.data]);
+
+  const aips = query.data ?? streamingPartial ?? [];
+
+  return {...query, aips};
 }
