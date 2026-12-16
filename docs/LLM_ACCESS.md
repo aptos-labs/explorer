@@ -40,7 +40,7 @@ Searched the app route tree for per-route `head:` callbacks (TanStack Router fil
 | `public/auth.md` | Auth.md-style document: no agent registration / no OAuth AS |
 | `vercel.json` | `framework: tanstack-start` + `buildCommand: pnpm build`, no `outputDirectory` (Nitro SSR, not Vite SPA); `Link` response headers (RFC 8288) on `/` and `/(.*)` pointing to the discovery files (static assets only) |
 | `vite.config.ts` | `nitro({renderer: false})` and no root `index.html`, so TanStack Start SSR — not Nitro's `renderer-template` — answers `/**` |
-| `app/ssr.tsx` + `app/utils/markdownHomeNegotiation.ts` | Outer SSR `fetch` serves markdown for `Accept: text/markdown` **before** TanStack Start's HTML-only Accept gate, and attaches discovery `Link` / `Vary: Accept` on HTML SSR responses |
+| `app/ssr.tsx` + `app/utils/agentSearch.ts` + `app/utils/agentSearchMeta.ts` + `app/utils/markdownHomeNegotiation.ts` | Outer SSR `fetch` serves Search for Agents (`/.well-known/search?q={query}`) and markdown for `Accept: text/markdown` (with `agent:` YAML front-matter) **before** TanStack Start's HTML-only Accept gate, and attaches discovery `Link` / `Vary: Accept` on HTML SSR responses |
 | `app/components/WebMCPProvider.tsx` + `app/components/webMcpTools.ts` | `navigator.modelContext` tools for browser-resident agents |
 
 Root [`app/routes/__root.tsx`](../app/routes/__root.tsx) exposes `<link rel="help">` / `alternate` hints to the LLM text files and mounts `<WebMCPProvider />`.

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import {describe, expect, it} from "vitest";
+import {formatAgentSearchFrontMatter} from "./agentSearchMeta";
 import {negotiateMarkdownRequest} from "./markdownHomeNegotiation";
 
 describe("negotiateMarkdownRequest", () => {
   const sampleLlms = "# Aptos Explorer\n\nShort reference.\n";
+  const expectedHomeBody = `${formatAgentSearchFrontMatter("https://explorer.example")}${sampleLlms}`;
 
   it("returns null for non-GET/HEAD", () => {
     const req = new Request("https://explorer.example/", {
@@ -33,13 +35,18 @@ describe("negotiateMarkdownRequest", () => {
     expect(res?.headers.get("Vary")).toBe("Accept");
     expect(res?.headers.get("X-Markdown-Source")).toBe("/llms.txt");
     expect(res?.headers.get("X-Markdown-Tokens")).toBe(
-      String(Math.ceil(sampleLlms.length / 4)),
+      String(Math.ceil(expectedHomeBody.length / 4)),
     );
     expect(res?.headers.get("Link")).toContain(
       '</.well-known/api-catalog>; rel="api-catalog"',
     );
     assert(res);
-    expect(await res.text()).toBe(sampleLlms);
+    const body = await res.text();
+    expect(body).toBe(expectedHomeBody);
+    expect(body.startsWith("---\nagent:\n")).toBe(true);
+    expect(body).toContain(
+      'endpoint: "https://explorer.example/.well-known/search?q={query}"',
+    );
   });
 
   it("returns an empty body for HEAD / with Accept: text/markdown", async () => {
@@ -75,9 +82,13 @@ describe("negotiateMarkdownRequest", () => {
     assert(res);
     expect(res.headers.get("X-Markdown-Source")).toBe("/txn/123");
     const text = await res.text();
+    expect(text.startsWith("---\nagent:\n")).toBe(true);
+    expect(text).toContain(
+      'endpoint: "https://explorer.example/.well-known/search?q={query}"',
+    );
     expect(text).toContain("# Aptos Explorer — /txn/123");
     expect(text).toContain("Transaction detail");
-    expect(text).not.toBe(sampleLlms);
+    expect(text).not.toBe(expectedHomeBody);
   });
 
   it("does not negotiate well-known JSON or hashed assets", () => {
@@ -108,6 +119,8 @@ describe("negotiateMarkdownRequest", () => {
     const res = negotiateMarkdownRequest(req, sampleLlms);
     expect(res).not.toBeNull();
     assert(res);
-    expect(await res.text()).toBe(sampleLlms);
+    expect(await res.text()).toBe(
+      `${formatAgentSearchFrontMatter("https://explorer.aptoslabs.com")}${sampleLlms}`,
+    );
   });
 });
