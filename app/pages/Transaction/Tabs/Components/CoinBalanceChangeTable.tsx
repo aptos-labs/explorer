@@ -1,3 +1,4 @@
+import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopy from "@mui/icons-material/ContentCopy";
 import {
@@ -16,8 +17,8 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import * as React from "react";
-import {useCallback, useState} from "react";
+import type * as React from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import type {Types} from "~/types/aptos";
 import {useGetFaMetadata} from "../../../../api/hooks/useGetFaMetadata";
 import HashButton, {HashType} from "../../../../components/HashButton";
@@ -121,20 +122,32 @@ function AmountCell({balanceChange}: BalanceChangeCellProps) {
   const isNegative = balanceChange.amount < 0;
   const amount =
     balanceChange.amount < 0 ? -balanceChange.amount : balanceChange.amount;
-  const [showCopied, setShowCopied] = React.useState(false);
+  const [showCopied, setShowCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const formattedValue = getFormattedBalanceStr(
+    amount.toString(),
+    balanceChange.asset.decimals,
+    undefined,
+    locale,
+  );
+  const copyText = `${isNegative ? "-" : ""}${formattedValue}`;
 
   const handleCopy = async () => {
-    const formattedValue = getFormattedBalanceStr(
-      amount.toString(),
-      balanceChange.asset.decimals,
-      undefined,
-      locale,
-    );
-    await navigator.clipboard.writeText(
-      `${isNegative ? "-" : ""}${formattedValue}`,
-    );
-    setShowCopied(true);
-    setTimeout(() => setShowCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(copyText);
+      setShowCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setShowCopied(false), 1500);
+    } catch {
+      // Clipboard API may be unavailable in non-secure contexts
+    }
   };
 
   return (
@@ -145,21 +158,43 @@ function AmountCell({balanceChange}: BalanceChangeCellProps) {
           ? semanticColors.status.error
           : theme.palette.primary.main,
       }}
-      onClick={handleCopy}
     >
-      {isNegative ? "-" : "+"}
-      <CurrencyValue
-        amount={amount.toString()}
-        currencyCode={balanceChange.asset.symbol}
-        decimals={balanceChange.asset.decimals}
-      />{" "}
-      <StyledTooltip
-        open={showCopied}
-        title={t("common.copiedExclaim")}
-        placement="top"
+      <Stack
+        direction="row"
+        spacing={0.5}
+        sx={{alignItems: "center", justifyContent: "flex-end"}}
       >
-        <ContentCopy style={{height: "1rem", width: "1.25rem"}} />
-      </StyledTooltip>
+        <span>
+          {isNegative ? "-" : "+"}
+          <CurrencyValue
+            amount={amount.toString()}
+            currencyCode={balanceChange.asset.symbol}
+            decimals={balanceChange.asset.decimals}
+          />
+        </span>
+        <StyledTooltip
+          open={showCopied || undefined}
+          title={
+            showCopied
+              ? t("common.copiedExclaim")
+              : t("common.copyValueAria", {value: copyText})
+          }
+          placement="top"
+        >
+          <IconButton
+            size="small"
+            aria-label={t("common.copyValueAria", {value: copyText})}
+            onClick={handleCopy}
+            sx={{p: 0.25, color: "inherit"}}
+          >
+            {showCopied ? (
+              <CheckIcon sx={{fontSize: "0.95rem"}} />
+            ) : (
+              <ContentCopy sx={{fontSize: "0.95rem", opacity: 0.75}} />
+            )}
+          </IconButton>
+        </StyledTooltip>
+      </Stack>
     </GeneralTableCell>
   );
 }
@@ -205,6 +240,7 @@ function BalanceChangeDetailsModal({
   balanceChange,
 }: BalanceChangeDetailsModalProps) {
   const theme = useTheme();
+  const {t} = useTranslation();
   const semanticColors = getSemanticColors(theme.palette.mode);
 
   if (!balanceChange) return null;
@@ -240,9 +276,10 @@ function BalanceChangeDetailsModal({
             fontWeight: 600,
           }}
         >
-          Balance Change Details
+          {t("tabs.transaction.balanceChange")}
         </Typography>
         <IconButton
+          aria-label={t("common.close")}
           onClick={onClose}
           size="small"
           sx={{color: theme.palette.text.secondary}}
@@ -263,7 +300,7 @@ function BalanceChangeDetailsModal({
                 display: "block",
               }}
             >
-              Account
+              {t("table.account")}
             </Typography>
             {balanceChange.address && (
               <HashButton
@@ -284,7 +321,7 @@ function BalanceChangeDetailsModal({
                 display: "block",
               }}
             >
-              Event Type
+              {t("table.eventType")}
             </Typography>
             <Typography variant="body2">{balanceChange.type}</Typography>
           </Box>
@@ -299,7 +336,7 @@ function BalanceChangeDetailsModal({
                 display: "block",
               }}
             >
-              Asset
+              {t("table.asset")}
             </Typography>
             <HashButton
               hash={balanceChange.asset.id}
@@ -323,7 +360,7 @@ function BalanceChangeDetailsModal({
                 display: "block",
               }}
             >
-              Verification Status
+              {t("table.verified")}
             </Typography>
             <VerifiedAsset
               data={{
@@ -347,7 +384,7 @@ function BalanceChangeDetailsModal({
                 display: "block",
               }}
             >
-              Change Amount
+              {t("table.amount")}
             </Typography>
             <Typography
               variant="body1"

@@ -24,7 +24,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import useSubmitTransaction from "../../api/hooks/useSubmitTransaction";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
 import StyledTooltip from "../../components/StyledTooltip";
@@ -33,6 +33,7 @@ import {useWallet} from "../../context/wallet-adapter";
 import {useNetworkName, useSdkV2Client} from "../../global-config/GlobalConfig";
 import {InlineMarkup, useTranslation} from "../../i18n";
 import {Link} from "../../routing";
+import {fontFamilyMono} from "../../themes/typography";
 import {sortPetraFirst} from "../../utils";
 import PageHeader from "../layout/PageHeader";
 import {
@@ -83,6 +84,13 @@ function SimulationResultDisplay({result}: {result: unknown[]}) {
   const theme = useTheme();
   const [expanded, setExpanded] = useState(true);
   const [tooltipOpen, setTooltipOpen] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const txn = (Array.isArray(result) ? result[0] : result) as Record<
     string,
@@ -102,7 +110,11 @@ function SimulationResultDisplay({result}: {result: unknown[]}) {
     try {
       await navigator.clipboard.writeText(fullJson);
       setTooltipOpen(true);
-      setTimeout(() => setTooltipOpen(false), TOOLTIP_TIME);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(
+        () => setTooltipOpen(false),
+        TOOLTIP_TIME,
+      );
     } catch {
       // Clipboard API not available
     }
@@ -364,7 +376,7 @@ function ScriptForm() {
             minRows={4}
             maxRows={12}
             slotProps={{
-              input: {sx: {fontFamily: "monospace", fontSize: 13}},
+              input: {sx: {fontFamily: fontFamilyMono, fontSize: 13}},
             }}
           />
         </Box>

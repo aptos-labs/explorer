@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // Covers FEAT-SETTINGS-004
-import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+
 import {createTheme, ThemeProvider} from "@mui/material/styles";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -89,5 +90,26 @@ describe("FEAT-SETTINGS-004 — timestamp switch", () => {
         "true",
       );
     });
+  });
+
+  it("reveals API key visibility independently per network field", () => {
+    renderSettingsPage();
+
+    const mainnetInput = screen.getByLabelText(
+      "Mainnet API key",
+    ) as HTMLInputElement;
+    const testnetInput = screen.getByLabelText(
+      "Testnet API key",
+    ) as HTMLInputElement;
+    expect(mainnetInput.type).toBe("password");
+    expect(testnetInput.type).toBe("password");
+
+    const revealButtons = screen.getAllByRole("button", {
+      name: /Show API keys/i,
+    });
+    fireEvent.click(revealButtons[0]);
+
+    expect(mainnetInput.type).toBe("text");
+    expect(testnetInput.type).toBe("password");
   });
 });

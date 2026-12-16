@@ -1,5 +1,6 @@
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import {
   Box,
   Button,
@@ -189,6 +190,7 @@ export default function ValidatorsMap() {
               variant="text"
               onClick={() => setShowMobileMap((prev) => !prev)}
               aria-expanded={showMobileMap}
+              startIcon={<PublicOutlinedIcon fontSize="small" />}
               endIcon={showMobileMap ? <ExpandLessIcon /> : <ExpandMoreIcon />}
               sx={{textTransform: "none"}}
             >
