@@ -4,6 +4,10 @@ import {
   getRequestOrigin,
   getRequestPathname,
 } from "./agentDiscoveryHeaders";
+import {
+  formatAgentSearchFrontMatter,
+  getAgentSearchEndpoint,
+} from "./agentSearchMeta";
 
 const MARKDOWN_HOME_PATHS = new Set(["/", "/index.html"]);
 
@@ -86,6 +90,7 @@ ${describeExplorerPath(pathname)}
 - Homepage markdown: ${origin}/ (send \`Accept: text/markdown\`)
 - Short LLM reference: ${origin}/llms.txt
 - Full LLM reference: ${origin}/llms-full.txt
+- Search for Agents API: ${getAgentSearchEndpoint(origin)}
 - Search unknown identifiers: ${origin}/?search={query}
 - Agent skills: ${origin}/.well-known/agent-skills/index.json
 - MCP server card: ${origin}/.well-known/mcp/server-card.json
@@ -131,10 +136,12 @@ export function negotiateMarkdownRequest(
   const pathname = getRequestPathname(request);
   if (!shouldNegotiateMarkdown(pathname)) return null;
 
+  const origin = getRequestOrigin(request);
   const isHome = MARKDOWN_HOME_PATHS.has(pathname);
-  const body = isHome
-    ? llmsText
-    : markdownForPath(pathname, getRequestOrigin(request));
+  const rawBody = isHome ? llmsText : markdownForPath(pathname, origin);
+  const body = rawBody.startsWith("---\n")
+    ? rawBody
+    : `${formatAgentSearchFrontMatter(origin)}${rawBody}`;
   const source = isHome ? "/llms.txt" : pathname;
   const headers = markdownHeaders(body, source);
   const responseBody = request.method === "HEAD" ? null : body;

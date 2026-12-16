@@ -1,6 +1,6 @@
 # Aptos Explorer — Full LLM Reference
 
-> Last updated: 2026-10-15 (rev 38)
+> Last updated: 2026-12-16 (rev 39)
 
 > Comprehensive reference for AI systems interacting with or answering questions about the Aptos Explorer at [explorer.aptoslabs.com](https://explorer.aptoslabs.com).
 
@@ -397,6 +397,16 @@ canonical user experience.
 
 ### Well-known URIs
 
+- **`/.well-known/search?q={query}`** — Search for Agents endpoint (`GET`,
+  `HEAD`, and `QUERY` with `text/plain` or `{"q": "..."}` JSON body).
+  Returns relevant Explorer routes, documentation sections, known mainnet
+  addresses, hardcoded coins/fungible assets, and direct on-chain identifier
+  routes as `text/markdown; charset=utf-8` with `Accept-Query: text/plain,
+  application/json` and a `# Search results for: "<query>"` heading.
+  Advertised in HTML `<head>` via `<meta name="agent:endpoint">`,
+  `<meta name="agent:instructions">`, `<meta name="agent:method">`, and
+  `<meta name="agent:documentation">`, and in Markdown (`Accept:
+  text/markdown`) responses via an `agent:` YAML front-matter block.
 - **`/.well-known/api-catalog`** — RFC 9727 API catalog, served as
   `application/linkset+json` (RFC 9264). Advertises the upstream Aptos
   fullnode REST APIs (mainnet, testnet, devnet), archive REST APIs

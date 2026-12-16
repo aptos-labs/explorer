@@ -6,7 +6,9 @@ import {
 } from "@tanstack/react-start/server";
 import {createServerEntry} from "@tanstack/react-start/server-entry";
 import llmsReference from "../public/llms.txt?raw";
+import llmsFullReference from "../public/llms-full.txt?raw";
 import {attachAgentDiscoveryHeaders} from "./utils/agentDiscoveryHeaders";
+import {handleAgentSearchRequest} from "./utils/agentSearch";
 import {attachFrameAncestorsHeader} from "./utils/frameAncestors";
 import {negotiateMarkdownRequest} from "./utils/markdownHomeNegotiation";
 
@@ -89,6 +91,12 @@ const startFetch = createStartHandler(cacheAwareRenderHandler);
 // which is the shape the framework's own server entry uses.
 export default createServerEntry({
   async fetch(request, opts) {
+    const searchResponse = await handleAgentSearchRequest(
+      request,
+      llmsFullReference,
+    );
+    if (searchResponse) return attachFrameAncestorsHeader(searchResponse);
+
     const markdown = negotiateMarkdownRequest(request, llmsReference);
     if (markdown) return attachFrameAncestorsHeader(markdown);
 

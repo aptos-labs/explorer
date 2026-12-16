@@ -56,6 +56,7 @@ import {I18nProvider, useTranslation} from "../i18n";
 import {BASE_URL} from "../lib/constants";
 import {ExplorerSettingsProvider} from "../settings";
 import {googleFontsStylesheetHref} from "../themes/typography";
+import {getAgentSearchMetaTags} from "../utils/agentSearchMeta";
 
 // Router context type
 interface RouterContext {
@@ -103,6 +104,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         content:
           "blockchain, cryptocurrency, Aptos, transactions, smart contracts, Move language",
       },
+      // Search for Agents discovery meta tags
+      ...getAgentSearchMetaTags(BASE_URL),
     ],
     links: [
       // Fonts

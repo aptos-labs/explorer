@@ -37,6 +37,21 @@ Prefer a direct path when you already know the entity type:
 - Fungible asset by metadata address → `/fungible_asset/{address}`
 - Move object → `/object/{address}`
 
+## Search for Agents API (Markdown)
+
+For autonomous agents querying site content, known mainnet addresses, coins, or
+direct route templates without rendering the SPA, use the Search for Agents
+endpoint:
+
+```
+GET https://explorer.aptoslabs.com/.well-known/search?q={query}
+```
+
+It returns `Content-Type: text/markdown; charset=utf-8` with an `Accept-Query:
+text/plain, application/json` header and a `# Search results for: "<query>"`
+heading (HTTP `QUERY` is also supported with a `text/plain` or `{"q": "..."}`
+JSON body).
+
 ## Network selection
 
 Append `?network=testnet|devnet|local` alongside `search` to search a non-mainnet network:

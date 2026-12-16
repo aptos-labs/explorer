@@ -13,7 +13,7 @@
       "type": "skill-md",
       "description": "Use the Aptos Explorer home-page search URL at explorer.aptoslabs.com/?search={query} to look up any Aptos-chain identifier whose type you do not know (address, transaction hash/version, ANS .apt name, coin or fungible asset type, block height). Use when a user pastes an opaque on-chain string, asks \"what is this?\", or you want the explorer to auto-detect and route to the correct entity page.",
       "url": "/.well-known/agent-skills/aptos-explorer-search/SKILL.md",
-      "digest": "sha256:d7415ab0ca0bce785c85b30c2964c5511ee9018dbf5af594f7680e9799c21db4"
+      "digest": "sha256:2b2ca4de34ac3a786ea1e0f0328b6d3746cbcecf244e25e60070f55a7c33f4ce"
     }
   ]
 }
