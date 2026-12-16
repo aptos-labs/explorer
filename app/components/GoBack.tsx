@@ -1,8 +1,9 @@
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import Button from "@mui/material/Button";
-import {useTranslation} from "../i18n";
+import {LOCALE_META, useTranslation} from "../i18n";
 
-function BackButton(handleClick: () => void, label: string) {
+function BackButton(handleClick: () => void, label: string, isRtl: boolean) {
   return (
     <Button
       color="primary"
@@ -11,11 +12,16 @@ function BackButton(handleClick: () => void, label: string) {
       sx={{
         mb: 2,
         p: 0,
+        "& .MuiButton-startIcon": {
+          marginInlineEnd: 0.75,
+          marginLeft: 0,
+          marginRight: 0,
+        },
         "&:hover": {
           background: "transparent",
         },
       }}
-      startIcon={<ArrowBackRoundedIcon />}
+      startIcon={isRtl ? <ArrowForwardRoundedIcon /> : <ArrowBackRoundedIcon />}
     >
       {label}
     </Button>
@@ -23,16 +29,21 @@ function BackButton(handleClick: () => void, label: string) {
 }
 
 export default function GoBack() {
-  const {t} = useTranslation();
+  const {t, locale} = useTranslation();
+  const isRtl = LOCALE_META[locale].dir === "rtl";
   if (
     typeof window !== "undefined" &&
     window.history.state &&
     typeof window.history.state.idx === "number" &&
     window.history.state.idx > 0
   ) {
-    return BackButton(() => {
-      window.history.back();
-    }, t("common.back"));
+    return BackButton(
+      () => {
+        window.history.back();
+      },
+      t("common.back"),
+      isRtl,
+    );
   } else {
     return null;
   }

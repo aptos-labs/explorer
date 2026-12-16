@@ -171,6 +171,47 @@ test.describe("UX & Aptos brand guideline checks", () => {
     await expect(showMapButton).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("RTL Arabic sets dir=rtl and renders without horizontal overflow on desktop and mobile", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("aptos-explorer-locale", "ar");
+    });
+
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      for (const route of ["/", "/settings"] as const) {
+        await page.goto(route, {waitUntil: "domcontentloaded"});
+        await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+        await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("settings API key reveal toggle only reveals the selected network field", async ({
+    page,
+  }) => {
+    await page.goto("/settings", {waitUntil: "domcontentloaded"});
+    const mainnetInput = page.getByLabel("Mainnet API key");
+    const testnetInput = page.getByLabel("Testnet API key");
+    await expect(mainnetInput).toHaveAttribute("type", "password");
+    await expect(testnetInput).toHaveAttribute("type", "password");
+
+    await page
+      .getByRole("button", {name: /Show API keys/i})
+      .first()
+      .click();
+    await expect(mainnetInput).toHaveAttribute("type", "text");
+    await expect(testnetInput).toHaveAttribute("type", "password");
+  });
+
   for (const viewport of VIEWPORTS) {
     for (const route of CORE_ROUTES) {
       test(`no horizontal overflow on ${route} (${viewport.name})`, async ({

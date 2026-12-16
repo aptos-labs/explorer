@@ -50,7 +50,8 @@ export default function StyledTab({
         borderColor: backgroundColor,
         flexGrow: 0,
         "& .MuiTab-iconWrapper": {
-          marginRight: {xs: 0.75, md: 1},
+          marginInlineEnd: {xs: 0.75, md: 1},
+          marginRight: 0,
         },
       }}
       iconPosition="start"

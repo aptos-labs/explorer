@@ -5,12 +5,14 @@ import {
   ContentRowsSkeleton,
   TabStripSkeleton,
 } from "../../components/PageLoadSkeletons";
+import {useTranslation} from "../../i18n";
 import PageHeader from "../layout/PageHeader";
 import BlockError from "./Error";
 import BlockTabs from "./Tabs";
 import BlockTitle from "./Title";
 
 export default function BlockPage() {
+  const {t} = useTranslation();
   const params = useParams({strict: false}) as {
     height?: string;
     tab?: string;
@@ -39,9 +41,9 @@ export default function BlockPage() {
           <BlockError error={error} height={height ?? ""} />
         ) : !data ? (
           <Alert severity="error" sx={{mt: 2}}>
-            Got an empty response fetching block with height {height}
+            {t("notFound.blockLoadBody", {height: height ?? ""})}
             <br />
-            Try again later
+            {t("common.tryAgainLater")}
           </Alert>
         ) : (
           <Stack

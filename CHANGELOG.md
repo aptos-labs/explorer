@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **i18n, RTL, and visual polish pass**:
+  - Localized remaining hardcoded English copy in `CoinBalanceChangeTable` (mobile details dialog labels and close button `aria-label`), `Transaction` empty-response alert, and `Block` empty-response alert using existing translated catalog keys across all 31 shipped locales.
+  - Improved RTL layout polish: flipped `GoBack` arrow direction and spacing for RTL locales, used logical `marginInlineEnd` on `StyledTab` icons, and anchored the Settings API-key info popover to `right` in RTL locales.
+  - Scoped Settings API-key visibility toggles per network field instead of revealing all network keys simultaneously; moved `CoinBalanceChangeTable` desktop amount copy onto a focusable `IconButton` with clipboard error handling and check confirmation; applied `IBM Plex Mono` and timer cleanup in `RunScript`; and added a globe icon to the mobile `ValidatorsMap` toggle button.
 - **Homepage, Validators, Contract Write, and Transactions UX upgrades**:
   - Added recent search history chips (per network, persisted in `localStorage`) on the landing search bar and replaced the single total-transactions line with a compact 4-tile live network stats strip (`Transactions`, `TPS`, `Block Height`, `Active Validators`) linking directly to their explorer sections.
   - Added mobile sort controls, translated mobile card labels, and a proper empty state on `ValidatorsTable`; collapsed the mainnet `ValidatorsMap` behind a Show/Hide toggle on mobile so validator metrics and the validator list remain above the fold.

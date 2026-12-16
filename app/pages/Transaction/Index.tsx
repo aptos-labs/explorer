@@ -73,6 +73,7 @@ function TransactionPageSkeleton({
 }
 
 export default function TransactionPage() {
+  const {t} = useTranslation();
   const params = useParams({strict: false}) as {
     txnHashOrVersion?: string;
     tab?: string;
@@ -100,10 +101,9 @@ export default function TransactionPage() {
           />
         ) : !data ? (
           <Alert severity="error">
-            Got an empty response fetching transaction with version or hash{" "}
-            {txnHashOrVersion}
+            {t("notFound.transactionLoadBody", {id: txnHashOrVersion})}
             <br />
-            Try again later
+            {t("common.tryAgainLater")}
           </Alert>
         ) : (
           <Stack

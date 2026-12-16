@@ -31,6 +31,7 @@ import {clearCachedV2Clients} from "../../global-config";
 import {
   formatTimestamp,
   InlineMarkup,
+  LOCALE_META,
   translateNetworkName,
   useTranslation,
 } from "../../i18n";
@@ -74,10 +75,14 @@ export default function SettingsPage() {
   const [draftSettings, setDraftSettings] =
     useState<ExplorerClientSettings>(settings);
   const [isSaving, setIsSaving] = useState(false);
-  const [showApiKeys, setShowApiKeys] = useState(false);
+  const [revealedNetworks, setRevealedNetworks] = useState<
+    Partial<Record<NetworkName, boolean>>
+  >({});
   const [apiKeyInfoAnchor, setApiKeyInfoAnchor] = useState<HTMLElement | null>(
     null,
   );
+  const isRtl = LOCALE_META[locale].dir === "rtl";
+  const popoverHorizontal = isRtl ? "right" : "left";
   const [browserTimeZone, setBrowserTimeZone] = useState<string | null>(null);
 
   useEffect(() => {
@@ -395,8 +400,14 @@ export default function SettingsPage() {
                   open={Boolean(apiKeyInfoAnchor)}
                   anchorEl={apiKeyInfoAnchor}
                   onClose={() => setApiKeyInfoAnchor(null)}
-                  anchorOrigin={{vertical: "bottom", horizontal: "left"}}
-                  transformOrigin={{vertical: "top", horizontal: "left"}}
+                  anchorOrigin={{
+                    vertical: "bottom",
+                    horizontal: popoverHorizontal,
+                  }}
+                  transformOrigin={{
+                    vertical: "top",
+                    horizontal: popoverHorizontal,
+                  }}
                   slotProps={{
                     paper: {
                       sx: {maxWidth: 360, p: 2},
@@ -426,53 +437,61 @@ export default function SettingsPage() {
                 </Typography>
               </Box>
 
-              {SETTINGS_NETWORKS.map((network) => (
-                <TextField
-                  key={network}
-                  autoComplete="off"
-                  fullWidth
-                  label={t("settings.apiKeys.fieldLabel", {
-                    network: translateNetworkName(network, t),
-                  })}
-                  onChange={(event) =>
-                    updateOverride(network, event.target.value)
-                  }
-                  placeholder={t("settings.apiKeys.fieldPlaceholder", {
-                    network: translateNetworkName(network, t),
-                  })}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            aria-label={
-                              showApiKeys
-                                ? t("settings.apiKeys.hideKeys")
-                                : t("settings.apiKeys.showKeys")
-                            }
-                            edge="end"
-                            onClick={() => setShowApiKeys((v) => !v)}
-                          >
-                            {showApiKeys ? (
-                              <VisibilityOffIcon />
-                            ) : (
-                              <VisibilityIcon />
-                            )}
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                    htmlInput: {
-                      spellCheck: false,
-                    },
-                  }}
-                  type={showApiKeys ? "text" : "password"}
-                  value={
-                    draftSettings.geomiDevApiKeyOverridesByNetwork[network] ??
-                    ""
-                  }
-                />
-              ))}
+              {SETTINGS_NETWORKS.map((network) => {
+                const isRevealed = Boolean(revealedNetworks[network]);
+                return (
+                  <TextField
+                    key={network}
+                    autoComplete="off"
+                    fullWidth
+                    label={t("settings.apiKeys.fieldLabel", {
+                      network: translateNetworkName(network, t),
+                    })}
+                    onChange={(event) =>
+                      updateOverride(network, event.target.value)
+                    }
+                    placeholder={t("settings.apiKeys.fieldPlaceholder", {
+                      network: translateNetworkName(network, t),
+                    })}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label={
+                                isRevealed
+                                  ? t("settings.apiKeys.hideKeys")
+                                  : t("settings.apiKeys.showKeys")
+                              }
+                              edge="end"
+                              onClick={() =>
+                                setRevealedNetworks((prev) => ({
+                                  ...prev,
+                                  [network]: !prev[network],
+                                }))
+                              }
+                            >
+                              {isRevealed ? (
+                                <VisibilityOffIcon />
+                              ) : (
+                                <VisibilityIcon />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                      htmlInput: {
+                        spellCheck: false,
+                      },
+                    }}
+                    type={isRevealed ? "text" : "password"}
+                    value={
+                      draftSettings.geomiDevApiKeyOverridesByNetwork[network] ??
+                      ""
+                    }
+                  />
+                );
+              })}
 
               <Typography
                 variant="body2"
