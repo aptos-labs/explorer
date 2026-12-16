@@ -1627,6 +1627,7 @@ export const hi = {
     author: "लेखक",
     rateLimited: "GitHub API रेट लिमिट — कुछ मिनट बाद कोशिश करें",
     loadFailed: "AIP लोड नहीं हो सके",
+    loadingProgress: "GitHub से AIP लोड हो रहे हैं",
     filter: {
       all: "सभी",
       draft: "ड्राफ्ट",

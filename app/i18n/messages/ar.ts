@@ -1632,6 +1632,7 @@ export const ar = {
     author: "المؤلف",
     rateLimited: "حُد معدل GitHub API — حاول مرة أخرى خلال دقائق",
     loadFailed: "فشل تحميل AIPs",
+    loadingProgress: "جاري تحميل AIPs من GitHub",
     filter: {
       all: "الكل",
       draft: "مسودة",

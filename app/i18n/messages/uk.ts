@@ -1676,6 +1676,7 @@ export const uk = {
     author: "Автор",
     rateLimited: "Ліміт API GitHub — спробуйте знову за кілька хвилин",
     loadFailed: "Не вдалося завантажити AIP",
+    loadingProgress: "Завантаження AIP з GitHub",
     filter: {
       all: "Усі",
       draft: "Чернетка",

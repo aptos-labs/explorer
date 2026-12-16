@@ -1677,6 +1677,7 @@ export const tr = {
     author: "Yazar",
     rateLimited: "GitHub API hız sınırı — birkaç dakika sonra tekrar deneyin",
     loadFailed: "AIP'ler yüklenemedi",
+    loadingProgress: "GitHub'dan AIP'ler yükleniyor",
     filter: {
       all: "Tümü",
       draft: "Taslak",

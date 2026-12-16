@@ -1708,6 +1708,7 @@ export const de = {
     rateLimited:
       "GitHub-API Rate-Limit erreicht — in ein paar Minuten erneut versuchen",
     loadFailed: "AIPs konnten nicht geladen werden",
+    loadingProgress: "AIPs werden von GitHub geladen",
     filter: {
       all: "Alle",
       draft: "Entwurf",

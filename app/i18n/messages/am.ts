@@ -1604,6 +1604,7 @@ export const am = {
     author: "ደራሲ",
     rateLimited: "የGitHub API ጥያቄ ገደብ — ከጥቂት ደቂቃዎች በኋላ እንደገና ይሞክሩ",
     loadFailed: "AIPዎችን መጫን አልተሳካም",
+    loadingProgress: "AIPዎችን ከGitHub በመጫን ላይ",
     filter: {
       all: "ሁሉም",
       draft: "ረቂቅ",

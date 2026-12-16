@@ -1681,6 +1681,7 @@ export const ms = {
     author: "Pengarang",
     rateLimited: "API GitHub had kadar — cuba lagi dalam beberapa minit",
     loadFailed: "Gagal memuat AIP",
+    loadingProgress: "Memuatkan AIP daripada GitHub",
     filter: {
       all: "Semua",
       draft: "Draf",

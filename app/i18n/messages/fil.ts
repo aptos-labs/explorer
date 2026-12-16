@@ -1699,6 +1699,7 @@ export const fil = {
     author: "May-akda",
     rateLimited: "Na-rate limit ang GitHub API — subukan ulit sa ilang minuto",
     loadFailed: "Hindi na-load ang mga AIP",
+    loadingProgress: "Nilo-load ang mga AIP mula sa GitHub",
     filter: {
       all: "Lahat",
       draft: "Draft",

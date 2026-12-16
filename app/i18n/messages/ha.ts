@@ -1692,6 +1692,7 @@ export const ha = {
     rateLimited:
       "An ƙayyade saurin API na GitHub — sake gwadawa nan da 'yan mintuna",
     loadFailed: "An kasa lodin AIP",
+    loadingProgress: "Ana loda AIP daga GitHub",
     filter: {
       all: "Duka",
       draft: "Daftari",

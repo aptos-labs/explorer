@@ -1610,6 +1610,7 @@ export const th = {
     author: "ผู้เขียน",
     rateLimited: "GitHub API ถูกจำกัดอัตรา — ลองอีกครั้งในอีกไม่กี่นาที",
     loadFailed: "โหลด AIP ไม่สำเร็จ",
+    loadingProgress: "กำลังโหลด AIP จาก GitHub",
     filter: {
       all: "ทั้งหมด",
       draft: "ฉบับร่าง",

@@ -1691,6 +1691,7 @@ export const zu = {
     author: "Umbhali",
     rateLimited: "I-API ye-GitHub ikhawulelwe — zama futhi emizuzwini embalwa",
     loadFailed: "Yehlulekile ukulayisha ama-AIP",
+    loadingProgress: "Ilayisha ama-AIP kusuka ku-GitHub",
     filter: {
       all: "Konke",
       draft: "Okusalungiswa",

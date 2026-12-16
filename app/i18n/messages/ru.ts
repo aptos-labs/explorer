@@ -1673,6 +1673,7 @@ export const ru = {
     author: "Автор",
     rateLimited: "Лимит GitHub API — повторите через несколько минут",
     loadFailed: "Не удалось загрузить AIP",
+    loadingProgress: "Загрузка AIP с GitHub",
     filter: {
       all: "Все",
       draft: "Черновик",

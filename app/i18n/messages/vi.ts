@@ -1661,6 +1661,7 @@ export const vi = {
     author: "Tác giả",
     rateLimited: "API GitHub bị giới hạn tần suất — thử lại sau vài phút",
     loadFailed: "Không tải được AIPs",
+    loadingProgress: "Đang tải AIPs từ GitHub",
     filter: {
       all: "Tất cả",
       draft: "Nháp",

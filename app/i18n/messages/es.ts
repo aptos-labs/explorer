@@ -1704,6 +1704,7 @@ export const es = {
     rateLimited:
       "Límite de frecuencia de la API de GitHub — inténtalo de nuevo en unos minutos",
     loadFailed: "No se pudieron cargar los AIP",
+    loadingProgress: "Cargando AIPs desde GitHub",
     filter: {
       all: "Todos",
       draft: "Borrador",
