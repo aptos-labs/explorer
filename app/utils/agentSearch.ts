@@ -759,14 +759,15 @@ export function searchExplorerContent(
   return results;
 }
 
-function sanitizeHeadingQuery(query: string): string {
+function formatQuotedHeadingQuery(query: string): string {
   // Remove ASCII control characters (including CR/LF) and collapse whitespace
-  // so the H1 heading is always a single clean line.
+  // so the H1 heading is always a single clean line with both backslashes and
+  // double quotes properly escaped.
   const withoutControls = Array.from(query, (ch) => {
     const code = ch.charCodeAt(0);
     return code <= 0x1f || code === 0x7f ? " " : ch;
   }).join("");
-  return withoutControls.replace(/\s+/g, " ").trim().replace(/"/g, '\\"');
+  return JSON.stringify(withoutControls.replace(/\s+/g, " ").trim());
 }
 
 function formatSearchResultsMarkdown(
@@ -774,13 +775,13 @@ function formatSearchResultsMarkdown(
   origin: string,
   hits: AgentSearchHit[],
 ): string {
-  const safeQuery = sanitizeHeadingQuery(query);
+  const quotedQuery = formatQuotedHeadingQuery(query);
   const encodedQuery = encodeURIComponent(query.trim());
-  const lines: string[] = [`# Search results for: "${safeQuery}"`, ""];
+  const lines: string[] = [`# Search results for: ${quotedQuery}`, ""];
 
   if (hits.length === 0) {
     lines.push(
-      `No exact documentation or known-entity matches were found for "${safeQuery}".`,
+      `No exact documentation or known-entity matches were found for ${quotedQuery}.`,
       "",
       `- **Interactive on-chain search:** ${origin}/?search=${encodedQuery}`,
       `- **Short LLM reference:** ${origin}/llms.txt`,

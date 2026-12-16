@@ -246,14 +246,16 @@ describe("FEAT-SEO-004 — Search for Agents (/.well-known/search)", () => {
 
   it("returns a helpful 200 markdown fallback for unmatched queries and sanitizes heading characters", async () => {
     const req = new Request(
-      "https://explorer.aptoslabs.com/.well-known/search?q=zzzxxyyy%0A%23%20injected",
+      "https://explorer.aptoslabs.com/.well-known/search?q=zzzxxyyy%0A%23%20injected%5C%22test%22",
     );
     const res = await handleAgentSearchRequest(req, llmsFullText);
     assert(res);
     expect(res.status).toBe(200);
     const body = await res.text();
     const firstLine = body.split("\n")[0];
-    expect(firstLine).toBe('# Search results for: "zzzxxyyy # injected"');
+    expect(firstLine).toBe(
+      '# Search results for: "zzzxxyyy # injected\\\\\\"test\\""',
+    );
     expect(body).toContain("https://explorer.aptoslabs.com/?search=");
     expect(body).toContain("https://explorer.aptoslabs.com/llms-full.txt");
   });
