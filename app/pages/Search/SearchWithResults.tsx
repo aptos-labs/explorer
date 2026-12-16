@@ -10,11 +10,13 @@
  * surfaces stay visually consistent.
  */
 
+import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
   CircularProgress,
   Divider,
+  IconButton,
   InputAdornment,
   Paper,
   TextField,
@@ -62,6 +64,7 @@ import {
   normalizeSearchInput,
   type SearchResult,
 } from "../layout/Search/searchUtils";
+import {useSearchShortcut} from "../layout/Search/useSearchShortcut";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -94,10 +97,15 @@ export default function SearchWithResults({
   const [query, setQuery] = useState(initialQuery ?? "");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const inFlightRef = useRef<Set<string>>(new Set());
   const initialQueryRef = useRef(initialQuery);
+  const navigateOnResolveRef = useRef(false);
+
+  useSearchShortcut(inputRef);
 
   const hasResults =
     results.length > 0 &&
@@ -240,10 +248,18 @@ export default function SearchWithResults({
         );
 
         setResults(augmented);
+        setActiveIndex(-1);
         setStatus("done");
+        if (navigateOnResolveRef.current) {
+          navigateOnResolveRef.current = false;
+          const first = augmented.find((r) => r.to && !r.isGroupHeader);
+          if (first?.to) navigate({to: first.to});
+        }
       } catch (_err) {
         if (signal.aborted) return;
+        navigateOnResolveRef.current = false;
         setResults([NotFoundResult]);
+        setActiveIndex(-1);
         setStatus("done");
       } finally {
         inFlightRef.current.delete(normalizedInput);
@@ -256,6 +272,7 @@ export default function SearchWithResults({
       queryClient,
       coinList?.data?.data,
       augmentToWithGlobalSearchParams,
+      navigate,
     ],
   );
 
@@ -264,15 +281,22 @@ export default function SearchWithResults({
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    navigateOnResolveRef.current = false;
+    setActiveIndex(-1);
 
-    if (!query.trim()) {
+    const trimmed = query.trim();
+    if (!trimmed) {
       setResults([]);
       setStatus("idle");
       return;
     }
 
+    // Clear stale results immediately so Enter never navigates to a prior query
+    setResults([]);
+    setStatus("loading");
+
     const timer = setTimeout(() => {
-      runSearch(query.trim(), controller.signal);
+      runSearch(trimmed, controller.signal);
     }, SEARCH_DEBOUNCE_MS);
 
     return () => {
@@ -281,20 +305,91 @@ export default function SearchWithResults({
     };
   }, [query, runSearch]);
 
-  // Enter key: navigate to first result immediately
+  const selectableIndices = results.reduce<number[]>((acc, r, idx) => {
+    if (r.to && !r.isGroupHeader) acc.push(idx);
+    return acc;
+  }, []);
+
+  const handleClear = useCallback(() => {
+    setQuery("");
+    setResults([]);
+    setActiveIndex(-1);
+    setStatus("idle");
+    inputRef.current?.focus();
+  }, []);
+
+  // Keyboard navigation: ArrowUp/ArrowDown, Escape, and Enter
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (query) {
+          e.preventDefault();
+          handleClear();
+        }
+        return;
+      }
+
+      if (e.key === "ArrowDown" && selectableIndices.length > 0) {
+        e.preventDefault();
+        const currentPos = selectableIndices.indexOf(activeIndex);
+        const nextPos =
+          currentPos < 0 || currentPos >= selectableIndices.length - 1
+            ? 0
+            : currentPos + 1;
+        setActiveIndex(selectableIndices[nextPos]);
+        return;
+      }
+
+      if (e.key === "ArrowUp" && selectableIndices.length > 0) {
+        e.preventDefault();
+        const currentPos = selectableIndices.indexOf(activeIndex);
+        const prevPos =
+          currentPos <= 0 ? selectableIndices.length - 1 : currentPos - 1;
+        setActiveIndex(selectableIndices[prevPos]);
+        return;
+      }
+
       if (e.key !== "Enter") return;
-      const first = results.find((r) => r.to && !r.isGroupHeader);
-      if (first?.to) navigate({to: first.to});
+
+      const highlighted = activeIndex >= 0 ? results[activeIndex] : undefined;
+      const target =
+        highlighted?.to && !highlighted.isGroupHeader
+          ? highlighted
+          : results.find((r) => r.to && !r.isGroupHeader);
+      if (target?.to) {
+        e.preventDefault();
+        navigate({to: target.to});
+        return;
+      }
+
+      // If user hit Enter during debounce or while loading, resolve immediately
+      const trimmed = query.trim();
+      if (trimmed && status === "loading") {
+        e.preventDefault();
+        navigateOnResolveRef.current = true;
+        if (abortRef.current) abortRef.current.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+        runSearch(trimmed, controller.signal);
+      }
     },
-    [results, navigate],
+    [
+      activeIndex,
+      handleClear,
+      navigate,
+      query,
+      results,
+      runSearch,
+      selectableIndices,
+      status,
+    ],
   );
 
   return (
     <Box>
       {/* Search input */}
       <TextField
+        inputRef={inputRef}
         autoFocus={!!initialQuery}
         fullWidth
         value={query}
@@ -311,12 +406,24 @@ export default function SearchWithResults({
                 <SearchIcon color={SEARCH_ICON_COLOR} />
               </InputAdornment>
             ),
-            endAdornment:
-              status === "loading" ? (
-                <InputAdornment position="end">
-                  <CircularProgress size={20} />
-                </InputAdornment>
-              ) : undefined,
+            endAdornment: (
+              <InputAdornment position="end">
+                {status === "loading" && <CircularProgress size={20} />}
+                {query.length > 0 && (
+                  <IconButton
+                    size="small"
+                    onClick={handleClear}
+                    aria-label={t("filter.clear", {
+                      name: t("search.ariaLabel"),
+                    })}
+                    edge="end"
+                    sx={{ml: status === "loading" ? 0.5 : 0}}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </IconButton>
+                )}
+              </InputAdornment>
+            ),
             sx: {fontSize: SEARCH_INPUT_FONT_SIZE},
           },
         }}
@@ -351,7 +458,12 @@ export default function SearchWithResults({
             </Box>
           ) : (
             results.map((result, idx) => (
-              <Box key={result.to ?? `header-${result.label}`}>
+              <Box
+                key={result.to ?? `header-${result.label}`}
+                sx={{
+                  bgcolor: idx === activeIndex ? "action.hover" : "transparent",
+                }}
+              >
                 {result.isGroupHeader ? (
                   <SearchResultGroupHeader
                     label={result.label}

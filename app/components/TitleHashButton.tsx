@@ -1,4 +1,5 @@
 import {DangerousOutlined} from "@mui/icons-material";
+import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import VerifiedOutlined from "@mui/icons-material/VerifiedOutlined";
 import {
@@ -12,13 +13,14 @@ import {
 } from "@mui/material";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import type React from "react";
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {useGetNameFromAddress} from "../api/hooks/useGetANS";
 import {useScamAddresses} from "../constants";
+import {useTranslation} from "../i18n";
 import {truncateAddress, truncateAddressMiddle} from "../pages/utils";
 import {getSemanticColors} from "../themes/colors/aptosBrandColors";
+import {fontFamilyMono} from "../themes/typography";
 import {tryStandardizeAddress} from "../utils";
-import {useTranslation} from "../i18n";
 
 export const BUTTON_HEIGHT = 34;
 export const TOOLTIP_TIME = 2000; // 2s
@@ -67,19 +69,30 @@ function HashButton({hash}: {hash: string}) {
   const address = tryStandardizeAddress(hash) ?? hash;
 
   const [tooltipOpen, setTooltipOpen] = useState<boolean>(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const copyAddress = async () => {
-    await navigator.clipboard.writeText(address);
-
-    setTooltipOpen(true);
-
-    setTimeout(() => {
-      setTooltipOpen(false);
-    }, TOOLTIP_TIME);
+    try {
+      await navigator.clipboard.writeText(address);
+      setTooltipOpen(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setTooltipOpen(false);
+      }, TOOLTIP_TIME);
+    } catch {
+      // Clipboard API may be unavailable in non-secure contexts
+    }
   };
 
   const buttonComponent = (
     <Button
+      aria-label={t("common.copyValueAria", {value: address})}
       sx={{
         height: BUTTON_HEIGHT,
         textTransform: "none",
@@ -102,13 +115,17 @@ function HashButton({hash}: {hash: string}) {
       onClick={copyAddress}
       variant="contained"
       endIcon={
-        <ContentCopyIcon
-          fontSize="small"
-          sx={{opacity: "0.75", my: 0.7, mr: 1}}
-        />
+        tooltipOpen ? (
+          <CheckIcon fontSize="small" color="success" sx={{my: 0.7, mr: 1}} />
+        ) : (
+          <ContentCopyIcon
+            fontSize="small"
+            sx={{opacity: "0.75", my: 0.7, mr: 1}}
+          />
+        )
       }
     >
-      <Typography variant="body2">
+      <Typography variant="body2" sx={{fontFamily: fontFamilyMono}}>
         {isOnMobile
           ? truncateAddress(address)
           : isOnSmallerScreen

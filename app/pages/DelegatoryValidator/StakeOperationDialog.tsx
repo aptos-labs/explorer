@@ -8,6 +8,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
+import {useQueryClient} from "@tanstack/react-query";
 import {useContext, useEffect, useState} from "react";
 import type {Types} from "~/types/aptos";
 import {getAddStakeFee} from "../../api";
@@ -97,6 +98,7 @@ function StakeOperationDialogContent({
 }) {
   const {t, formatNumber} = useTranslation();
   const theme = useTheme();
+  const queryClient = useQueryClient();
   const semanticColors = getSemanticColors(theme.palette.mode);
   const {balance, lockedUntilSecs, rewardsRateYearly} = useGetDelegationState(
     accountResource,
@@ -191,7 +193,8 @@ function StakeOperationDialogContent({
     if (currentTxHash) {
       setDismissedTxHash(currentTxHash);
     }
-    window.location.reload();
+    setAmount("");
+    void queryClient.invalidateQueries();
   };
 
   // Close the main dialog when transaction succeeds
@@ -451,7 +454,7 @@ function StakeOperationDialogContent({
           onClick={onSubmitClick}
           variant="primary"
           fullWidth
-          disabled={amount === ""}
+          disabled={!isAmountValid}
         >
           {stakeOperation === StakeOperation.UNLOCK
             ? t("staking.op.unstake")
@@ -501,7 +504,7 @@ function StakeOperationDialogContent({
           onClick={onSubmitClick}
           variant="primary"
           fullWidth
-          disabled={amount === ""}
+          disabled={!isAmountValid}
         >
           {t("staking.op.withdraw")}
         </Button>

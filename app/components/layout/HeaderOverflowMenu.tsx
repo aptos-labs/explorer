@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import {useLocation} from "@tanstack/react-router";
 import type React from "react";
 import {useState} from "react";
 import {useGetInMainnet} from "../../api/hooks/useGetInMainnet";
@@ -39,6 +40,7 @@ export default function HeaderOverflowMenu({visible}: {visible?: boolean}) {
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const theme = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const networkName = useNetworkName();
   const inMainnet = useGetInMainnet();
   const {account} = useWallet();
@@ -46,6 +48,9 @@ export default function HeaderOverflowMenu({visible}: {visible?: boolean}) {
   const {t} = useTranslation();
   const menuOpen = Boolean(menuAnchorEl);
   const isDark = theme.palette.mode === "dark";
+
+  const isRouteActive = (to: string) =>
+    location.pathname === to || location.pathname.startsWith(`${to}/`);
 
   const handleIconClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -134,32 +139,31 @@ export default function HeaderOverflowMenu({visible}: {visible?: boolean}) {
           },
         }}
       >
-        <MenuItem onClick={() => handleCloseAndNavigate("/transactions")}>
-          {t("chrome.nav.transactions")}
-        </MenuItem>
-        {inMainnet ? (
-          <MenuItem onClick={() => handleCloseAndNavigate("/analytics")}>
-            {t("chrome.nav.analytics")}
-          </MenuItem>
-        ) : null}
-        <MenuItem onClick={() => handleCloseAndNavigate("/validators")}>
-          {t("chrome.nav.validators")}
-        </MenuItem>
-        <MenuItem onClick={() => handleCloseAndNavigate("/blocks")}>
-          {t("chrome.nav.blocks")}
-        </MenuItem>
-        <MenuItem onClick={() => handleCloseAndNavigate("/coins")}>
-          {t("chrome.nav.coins")}
-        </MenuItem>
-        <MenuItem onClick={() => handleCloseAndNavigate("/releases")}>
-          {t("chrome.nav.releases")}
-        </MenuItem>
-        <MenuItem onClick={() => handleCloseAndNavigate("/guide")}>
-          {t("chrome.nav.guide")}
-        </MenuItem>
-        <MenuItem onClick={() => handleCloseAndNavigate("/settings")}>
-          {t("chrome.nav.settings")}
-        </MenuItem>
+        {[
+          {to: "/transactions", label: t("chrome.nav.transactions")},
+          ...(inMainnet
+            ? [{to: "/analytics", label: t("chrome.nav.analytics")}]
+            : []),
+          {to: "/validators", label: t("chrome.nav.validators")},
+          {to: "/blocks", label: t("chrome.nav.blocks")},
+          {to: "/coins", label: t("chrome.nav.coins")},
+          {to: "/releases", label: t("chrome.nav.releases")},
+          {to: "/guide", label: t("chrome.nav.guide")},
+          {to: "/settings", label: t("chrome.nav.settings")},
+        ].map((item) => {
+          const active = isRouteActive(item.to);
+          return (
+            <MenuItem
+              key={item.to}
+              selected={active}
+              aria-current={active ? "page" : undefined}
+              onClick={() => handleCloseAndNavigate(item.to)}
+              sx={{fontWeight: active ? 600 : undefined}}
+            >
+              {item.label}
+            </MenuItem>
+          );
+        })}
         <LanguageOverflowMenuItem onPicked={handleMenuClose} />
         <MenuItem
           onClick={handleToggleColorMode}
@@ -181,13 +185,17 @@ export default function HeaderOverflowMenu({visible}: {visible?: boolean}) {
           </ListItemText>
         </MenuItem>
         <Divider />
-        <WalletConnector
-          networkSupport={networkName}
-          handleNavigate={() => navigate({to: `/account/${account?.address}`})}
-          sortAvailableWallets={sortPetraFirst}
-          sortInstallableWallets={sortPetraFirst}
-          modalMaxWidth="sm"
-        />
+        <Box component="li" role="none" sx={{px: 2, py: 1, listStyle: "none"}}>
+          <WalletConnector
+            networkSupport={networkName}
+            handleNavigate={() =>
+              navigate({to: `/account/${account?.address}`})
+            }
+            sortAvailableWallets={sortPetraFirst}
+            sortInstallableWallets={sortPetraFirst}
+            modalMaxWidth="sm"
+          />
+        </Box>
       </Menu>
     </Box>
   );

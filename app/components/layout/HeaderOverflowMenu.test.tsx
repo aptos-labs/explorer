@@ -23,6 +23,10 @@ vi.mock("../../routing", () => ({
   useNavigate: () => vi.fn(),
 }));
 
+vi.mock("@tanstack/react-router", () => ({
+  useLocation: () => ({pathname: "/transactions"}),
+}));
+
 vi.mock("../../context/color-mode", () => ({
   useColorMode: () => ({toggleColorMode: vi.fn()}),
 }));
@@ -60,6 +64,11 @@ describe("FEAT-CHROME-001 — compact overflow menu on mobile", () => {
     fireEvent.click(screen.getByRole("button", {name: "Navigation menu"}));
 
     expect(screen.getByRole("menuitem", {name: "Transactions"})).toBeTruthy();
+    expect(
+      screen
+        .getByRole("menuitem", {name: "Transactions"})
+        .getAttribute("aria-current"),
+    ).toBe("page");
     expect(screen.getByRole("menuitem", {name: /Language/})).toBeTruthy();
     expect(screen.getByText("English")).toBeTruthy();
     // iOS Safari treats MUI's overflow:hidden scroll-lock as a broken overlay:

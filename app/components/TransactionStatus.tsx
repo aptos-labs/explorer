@@ -29,11 +29,13 @@ export const TransactionStatus = memo(function TransactionStatus({
       spacing={1}
       sx={{
         paddingY: 0.7,
+        paddingX: 1.5,
         alignItems: "center",
         justifyContent: "center",
         borderRadius: 1,
         backgroundColor: successBackgroundColor,
-        width: 114,
+        width: "fit-content",
+        minWidth: 96,
       }}
     >
       <CheckCircleIcon
@@ -51,11 +53,13 @@ export const TransactionStatus = memo(function TransactionStatus({
       spacing={1}
       sx={{
         paddingY: 0.7,
+        paddingX: 1.5,
         alignItems: "center",
         justifyContent: "center",
         borderRadius: 1,
         backgroundColor: errorBackgroundColor,
-        width: 90,
+        width: "fit-content",
+        minWidth: 80,
       }}
     >
       <ErrorOutlinedIcon

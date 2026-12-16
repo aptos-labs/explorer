@@ -1,6 +1,10 @@
-import {Alert, Grid, Stack} from "@mui/material";
+import {Alert, Grid, Skeleton, Stack} from "@mui/material";
 import {useParams} from "@tanstack/react-router";
 import {useGetBlockByHeight} from "../../api/hooks/useGetBlock";
+import {
+  ContentRowsSkeleton,
+  TabStripSkeleton,
+} from "../../components/PageLoadSkeletons";
 import PageHeader from "../layout/PageHeader";
 import BlockError from "./Error";
 import BlockTabs from "./Tabs";
@@ -18,38 +22,39 @@ export default function BlockPage() {
     height: actualHeight,
   });
 
-  if (isLoading) {
-    return null;
-  }
-
-  if (error) {
-    return <BlockError error={error} height={height ?? ""} />;
-  }
-
-  if (!data) {
-    return (
-      <Alert severity="error">
-        Got an empty response fetching block with height {height}
-        <br />
-        Try again later
-      </Alert>
-    );
-  }
-
   return (
     <Grid container spacing={1}>
       <PageHeader />
       <Grid size={{xs: 12}}>
-        <Stack
-          direction="column"
-          spacing={4}
-          sx={{
-            marginTop: 2,
-          }}
-        >
-          <BlockTitle height={actualHeight} pathTab={params.tab} />
-          <BlockTabs data={data} />
-        </Stack>
+        {isLoading ? (
+          <Stack direction="column" spacing={4} sx={{marginTop: 2}}>
+            <Stack direction="column" spacing={2} sx={{marginX: 1}}>
+              <Skeleton variant="text" width={180} height={44} />
+              <Skeleton variant="rounded" width={140} height={34} />
+            </Stack>
+            <TabStripSkeleton count={2} />
+            <ContentRowsSkeleton rows={8} />
+          </Stack>
+        ) : error ? (
+          <BlockError error={error} height={height ?? ""} />
+        ) : !data ? (
+          <Alert severity="error" sx={{mt: 2}}>
+            Got an empty response fetching block with height {height}
+            <br />
+            Try again later
+          </Alert>
+        ) : (
+          <Stack
+            direction="column"
+            spacing={4}
+            sx={{
+              marginTop: 2,
+            }}
+          >
+            <BlockTitle height={actualHeight} pathTab={params.tab} />
+            <BlockTabs data={data} />
+          </Stack>
+        )}
       </Grid>
     </Grid>
   );

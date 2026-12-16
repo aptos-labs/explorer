@@ -1,4 +1,4 @@
-import {Grid} from "@mui/material";
+import {Grid, Stack} from "@mui/material";
 import {useParams} from "@tanstack/react-router";
 import {type ResponseError, ResponseErrorType} from "../../api/client";
 import {
@@ -12,7 +12,10 @@ import {
 import {useGetFaPairedCoin} from "../../api/hooks/useGetFaPairedCoin";
 import {useGetFASupply} from "../../api/hooks/useGetFaSupply";
 import {useGetIsGraphqlClientSupported} from "../../api/hooks/useGraphqlClient";
-import LoadingModal from "../../components/LoadingModal";
+import {
+  ContentRowsSkeleton,
+  TabStripSkeleton,
+} from "../../components/PageLoadSkeletons";
 import VerificationBanner from "../../components/VerificationBanner";
 import {getAssetSymbol} from "../../utils";
 import PageHeader from "../layout/PageHeader";
@@ -75,7 +78,6 @@ export default function FAPage() {
 
   return (
     <Grid container spacing={1}>
-      <LoadingModal open={isLoading} />
       <Grid size={{xs: 12, md: 12, lg: 12}}>
         <PageHeader />
       </Grid>
@@ -115,7 +117,12 @@ export default function FAPage() {
           marginTop: 4,
         }}
       >
-        {error ? (
+        {isLoading && !metadata && !error ? (
+          <Stack spacing={3}>
+            <TabStripSkeleton count={tabValues.length} />
+            <ContentRowsSkeleton rows={6} />
+          </Stack>
+        ) : error ? (
           <>
             <FATabs address={address} data={data} tabValues={tabValues} />
             <FungibleAssetError address={address} error={error} />

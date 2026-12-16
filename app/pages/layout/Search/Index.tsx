@@ -39,6 +39,7 @@ import {
   normalizeSearchInput,
   type SearchResult,
 } from "./searchUtils";
+import {useSearchShortcut} from "./useSearchShortcut";
 
 // Re-export for backward compatibility
 export type {SearchResult};
@@ -76,11 +77,14 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
   const augmentToWithGlobalSearchParams = useAugmentToWithGlobalSearchParams();
 
   const coinList = useGetCoinList();
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const inFlightRequestsRef = useRef<Set<string>>(new Set());
   // Capture the initial search value in a ref so the mount-only effect below
   // can read it without creating a stale-closure lint warning.
   const initialSearchRef = useRef(initialSearch);
+
+  useSearchShortcut(inputRef);
 
   // Seed the search box from the URL ?search= parameter on first render.
   // Setting inputValue here triggers the existing debounce effect below.
@@ -439,7 +443,7 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
       handleHomeEndKeys
       forcePopupIcon={false}
       selectOnFocus={true}
-      clearOnBlur
+      clearOnBlur={false}
       autoSelect={false}
       getOptionLabel={() => ""}
       filterOptions={(x) => x.filter((x) => !!x)}
@@ -448,9 +452,9 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
       inputValue={inputValue}
       onInputChange={(event, newInputValue, reason) => {
         setOpen(false);
-        if (event && event.type === "blur") {
-          setInputValue("");
-        } else if (reason !== "reset") {
+        setSelectedOption(null);
+        if (reason !== "reset" && event?.type !== "blur") {
+          setOptions([]);
           setMode(newInputValue.trim().length === 0 ? "idle" : "typing");
           setInputValue(newInputValue);
         }
@@ -463,6 +467,7 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
           );
           const selected = selectedOption?.to ?? selectableOption?.to;
           if (selected) {
+            setOpen(false);
             navigate({to: selected});
           }
           event.preventDefault();
@@ -473,6 +478,16 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
         return (
           <SearchInput
             {...params}
+            inputRef={inputRef}
+            hasValue={inputValue.length > 0}
+            onClear={() => {
+              setInputValue("");
+              setOptions([]);
+              setSelectedOption(null);
+              setMode("idle");
+              setOpen(false);
+              inputRef.current?.focus();
+            }}
             loading={mode === "loading" || mode === "typing"}
           />
         );
@@ -505,9 +520,10 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
         );
       }}
       onHighlightChange={(_event, option) => {
-        if (option !== null) {
-          const optionCopy = Object.assign({}, option);
-          setSelectedOption(optionCopy);
+        if (option !== null && !option.isGroupHeader) {
+          setSelectedOption({...option});
+        } else {
+          setSelectedOption(null);
         }
       }}
     />

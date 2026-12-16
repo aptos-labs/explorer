@@ -26,6 +26,8 @@ import {useEffect, useMemo, useState} from "react";
 import {clearCachedSearchClients} from "../../api/createClient";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
 import LanguageSelect from "../../components/layout/LanguageSelect";
+import {emitApiKeySaved} from "../../context/rate-limit";
+import {clearCachedV2Clients} from "../../global-config";
 import {
   formatTimestamp,
   InlineMarkup,
@@ -33,8 +35,6 @@ import {
   useTranslation,
 } from "../../i18n";
 import {readBrowserTimeZone} from "../../i18n/timestampTimeZone";
-import {emitApiKeySaved} from "../../context/rate-limit";
-import {clearCachedV2Clients} from "../../global-config";
 import {type NetworkName, networks} from "../../lib/constants";
 import {
   defaultExplorerClientSettings,
@@ -154,6 +154,7 @@ export default function SettingsPage() {
       <Container maxWidth="md" sx={{py: 4}}>
         <Typography
           variant="h4"
+          component="h1"
           gutterBottom
           sx={{
             fontWeight: 700,
@@ -513,9 +514,11 @@ export default function SettingsPage() {
 
           {/* Save / Reset actions */}
           <Stack
-            direction="row"
+            direction={{xs: "column-reverse", sm: "row"}}
             spacing={2}
+            useFlexGap
             sx={{
+              flexWrap: "wrap",
               justifyContent: "flex-end",
             }}
           >

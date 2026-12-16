@@ -18,11 +18,12 @@ import type {ModulePublishTransaction} from "../../../../api/hooks/useGetModuleP
 import {
   englishT,
   InlineMarkup,
-  useTranslation,
   type TFunction,
+  useTranslation,
 } from "../../../../i18n";
 import {Link} from "../../../../routing";
 import {useDecompilationEnabled} from "../../../../settings";
+import {fontFamilyMono} from "../../../../themes/typography";
 import {transformCode} from "../../../../utils";
 import {
   type DecompilationView,
@@ -166,7 +167,7 @@ function DiffRenderer({diffLines}: {diffLines: DiffLine[]}) {
       component="pre"
       sx={{
         margin: 0,
-        fontFamily: '"Fira Code", "Roboto Mono", monospace',
+        fontFamily: fontFamilyMono,
         fontSize: "0.8125rem",
         lineHeight: 1.6,
         overflow: "auto",
@@ -181,7 +182,7 @@ function DiffRenderer({diffLines}: {diffLines: DiffLine[]}) {
             sx={{
               display: "flex",
               backgroundColor: colors[line.type].bg,
-              "&:hover": {backgroundColor: isDark ? "#2d333b" : "#f0f0f0"},
+              "&:hover": {backgroundColor: theme.palette.action.hover},
             }}
           >
             <Box

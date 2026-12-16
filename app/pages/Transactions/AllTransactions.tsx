@@ -4,6 +4,8 @@ import {
   Pagination,
   Stack,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import Box from "@mui/material/Box";
 import {
@@ -41,10 +43,15 @@ function RenderPagination({
   limit: number;
   maxVersion: number;
 }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [searchParams, setSearchParams] = useSearchParams();
-  const numPages = Math.ceil(maxVersion / limit);
-  const progress = 1 - (start + limit - 1) / maxVersion;
-  const currentPage = 1 + Math.floor(progress * numPages);
+  const numPages = Math.max(1, Math.ceil(maxVersion / limit));
+  const progress = maxVersion > 0 ? 1 - (start + limit - 1) / maxVersion : 0;
+  const currentPage = Math.max(
+    1,
+    Math.min(numPages, 1 + Math.floor(progress * numPages)),
+  );
 
   const handleChange = (
     _event: React.ChangeEvent<unknown>,
@@ -62,14 +69,18 @@ function RenderPagination({
 
   return (
     <Pagination
-      sx={{mt: 3}}
+      sx={{
+        mt: 3,
+        "& .MuiPagination-ul": {flexWrap: "wrap", justifyContent: "center"},
+      }}
       count={numPages}
       variant="outlined"
-      showFirstButton
-      showLastButton
+      size={isMobile ? "small" : "medium"}
+      showFirstButton={!isMobile}
+      showLastButton={!isMobile}
       page={currentPage}
-      siblingCount={4}
-      boundaryCount={0}
+      siblingCount={isMobile ? 0 : 2}
+      boundaryCount={isMobile ? 0 : 1}
       shape="rounded"
       onChange={handleChange}
     />
@@ -137,10 +148,14 @@ function TransactionsPageInner({
     ? parseInt(data.ledger_version, 10)
     : 0;
   const limit = LIMIT;
-  let start = maxStart(maxVersion, limit);
+  const upperStart = Math.max(0, maxStart(maxVersion, limit));
+  let start = upperStart;
   const startParam = searchParams.get("start");
   if (startParam !== null) {
-    start = parseInt(startParam, 10);
+    const parsedStart = Number.parseInt(startParam, 10);
+    if (Number.isFinite(parsedStart)) {
+      start = Math.max(0, Math.min(upperStart, parsedStart));
+    }
   }
 
   const result = useQuery<Array<Types.Transaction>, ResponseError>({

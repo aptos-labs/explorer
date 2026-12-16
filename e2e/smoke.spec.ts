@@ -17,7 +17,7 @@ test.describe("smoke", () => {
     await page.goto("/");
     await page
       .getByRole("navigation", {name: "Main navigation"})
-      .getByRole("button", {name: "Blocks"})
+      .getByRole("link", {name: "Blocks"})
       .click();
     await expect(page).toHaveURL(/\/blocks/);
   });
@@ -26,7 +26,7 @@ test.describe("smoke", () => {
     await page.goto("/");
     await expect(page.getByRole("button", {name: "Language"})).toBeVisible();
     await expect(page.getByRole("button", {name: "Language"})).toContainText(
-      "EN",
+      "AUTO",
     );
   });
 

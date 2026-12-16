@@ -1,4 +1,4 @@
-import {Grid} from "@mui/material";
+import {Grid, Stack} from "@mui/material";
 import {useParams} from "@tanstack/react-router";
 import {type ResponseError, ResponseErrorType} from "../../api/client";
 import {useGetAccountResource} from "../../api/hooks/useGetAccountResource";
@@ -6,7 +6,10 @@ import {useGetCoinList} from "../../api/hooks/useGetCoinList";
 import {useGetCoinPairedFa} from "../../api/hooks/useGetCoinPairedFa";
 import {useGetCoinSupplyLimit} from "../../api/hooks/useGetCoinSupplyLimit";
 import {useGetIsGraphqlClientSupported} from "../../api/hooks/useGraphqlClient";
-import LoadingModal from "../../components/LoadingModal";
+import {
+  ContentRowsSkeleton,
+  TabStripSkeleton,
+} from "../../components/PageLoadSkeletons";
 import VerificationBanner from "../../components/VerificationBanner";
 import {getAssetSymbol} from "../../utils";
 import PageHeader from "../layout/PageHeader";
@@ -64,7 +67,6 @@ export default function CoinPage() {
 
   return (
     <Grid container spacing={1}>
-      <LoadingModal open={isLoading} />
       <Grid size={{xs: 12, md: 12, lg: 12}}>
         <PageHeader />
       </Grid>
@@ -99,7 +101,12 @@ export default function CoinPage() {
           marginTop: 4,
         }}
       >
-        {error ? (
+        {isLoading && !data && !error ? (
+          <Stack spacing={3}>
+            <TabStripSkeleton count={tabValues.length} />
+            <ContentRowsSkeleton rows={6} />
+          </Stack>
+        ) : error ? (
           <>
             <CoinTabs
               struct={struct}

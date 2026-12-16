@@ -239,12 +239,25 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
 
     components: {
       MuiCssBaseline: {
-        styleOverrides: {
+        styleOverrides: (theme) => ({
           body: {
             WebkitFontSmoothing: "antialiased",
             MozOsxFontSmoothing: "grayscale",
           },
-        },
+          "a:focus-visible, button:focus-visible, [role='button']:focus-visible, [role='tab']:focus-visible, summary:focus-visible":
+            {
+              outline: `2px solid ${theme.palette.primary.main}`,
+              outlineOffset: "2px",
+            },
+          "@media (prefers-reduced-motion: reduce)": {
+            "*, *::before, *::after": {
+              animationDuration: "0.01ms !important",
+              animationIterationCount: "1 !important",
+              transitionDuration: "0.01ms !important",
+              scrollBehavior: "auto !important",
+            },
+          },
+        }),
       },
       // Typography overrides
       MuiTypography: {
@@ -465,6 +478,14 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
         defaultProps: {
           disableRipple: true,
         },
+        styleOverrides: {
+          root: ({theme}) => ({
+            "&.Mui-focusVisible, &:focus-visible": {
+              outline: `2px solid ${theme.palette.primary.main}`,
+              outlineOffset: "2px",
+            },
+          }),
+        },
       },
       MuiButton: {
         defaultProps: {
@@ -474,7 +495,8 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
         },
         styleOverrides: {
           root: ({theme}) => ({
-            transition: "none !important",
+            transition:
+              "background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease",
             fontWeight: "400",
             "&:hover": {
               filter: "brightness(0.98)",

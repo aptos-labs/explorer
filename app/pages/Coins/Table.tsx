@@ -38,8 +38,8 @@ import {
   verifiedLevel,
 } from "../../components/Table/VerifiedCell";
 import VirtualizedTableBody from "../../components/Table/VirtualizedTableBody";
-import {useTranslation} from "../../i18n";
 import {useNetworkName} from "../../global-config/GlobalConfig";
+import {useTranslation} from "../../i18n";
 import {useAugmentToWithGlobalSearchParams, useNavigate} from "../../routing";
 import {getAssetSymbol} from "../../utils";
 import {getLearnMoreTooltip} from "../Transaction/helpers";
@@ -655,18 +655,23 @@ export default function CoinsListTable({
       spacing={1}
       sx={{
         justifyContent: "flex-end",
+        alignItems: "center",
         marginY: 0.5,
-        height: 16,
+        flexWrap: "wrap",
       }}
     >
       <Button
         variant="text"
+        aria-pressed={
+          CoinVerificationFilterType.VERIFIED === verificationFilter
+        }
         onClick={() =>
           setVerificationFilter(CoinVerificationFilterType.VERIFIED)
         }
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             CoinVerificationFilterType.VERIFIED === verificationFilter
               ? selectedTextColor
@@ -691,12 +696,16 @@ export default function CoinsListTable({
       </Typography>
       <Button
         variant="text"
+        aria-pressed={
+          CoinVerificationFilterType.RECOGNIZED === verificationFilter
+        }
         onClick={() =>
           setVerificationFilter(CoinVerificationFilterType.RECOGNIZED)
         }
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             CoinVerificationFilterType.RECOGNIZED === verificationFilter
               ? selectedTextColor
@@ -721,10 +730,12 @@ export default function CoinsListTable({
       </Typography>
       <Button
         variant="text"
+        aria-pressed={CoinVerificationFilterType.ALL === verificationFilter}
         onClick={() => setVerificationFilter(CoinVerificationFilterType.ALL)}
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             CoinVerificationFilterType.ALL === verificationFilter
               ? selectedTextColor
@@ -817,9 +828,13 @@ export default function CoinsListTable({
           <CoinSearchField value={searchQuery} onChange={setSearchQuery} />
           <Stack
             direction="row"
+            useFlexGap
             sx={{
               justifyContent: "space-between",
               alignItems: "center",
+              flexWrap: "wrap",
+              columnGap: 1,
+              rowGap: 0.5,
             }}
           >
             {emojicoinToggle}

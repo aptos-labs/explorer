@@ -14,6 +14,7 @@ export default function LoadingModal({open}: LoadingModalProps) {
           position: "absolute",
           top: "50%",
           left: "50%",
+          transform: "translate(-50%, -50%)",
           outline: "0",
         }}
       >

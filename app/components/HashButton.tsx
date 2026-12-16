@@ -1,3 +1,4 @@
+import CheckIcon from "@mui/icons-material/Check";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -132,11 +133,16 @@ const AccountHashButtonInner = memo(function AccountHashButtonInner({
   const copyAddress = useCallback(
     async (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault();
-      await navigator.clipboard.writeText(address);
-      setCopyTooltipOpen(true);
-      setTimeout(() => {
-        setCopyTooltipOpen(false);
-      }, 2000);
+      e.stopPropagation();
+      try {
+        await navigator.clipboard.writeText(address);
+        setCopyTooltipOpen(true);
+        setTimeout(() => {
+          setCopyTooltipOpen(false);
+        }, 2000);
+      } catch {
+        // Clipboard API may be unavailable in non-secure contexts
+      }
     },
     [address],
   );
@@ -155,46 +161,65 @@ const AccountHashButtonInner = memo(function AccountHashButtonInner({
         iconSrc={knownAddressBranding?.icon}
         iconBadge={knownAddressBranding?.iconBadge}
       />
-      <Link
-        to={getHashLinkStr(address, type)}
+      <Box
         sx={{
+          display: "inline-flex",
+          alignItems: "center",
           backgroundColor: semanticColors.codeBlock.background,
           "&:hover": {
             backgroundColor: semanticColors.codeBlock.backgroundHover,
           },
           color: theme.palette.primary.main,
-          padding: "0.15rem 0.35rem 0.15rem 1rem",
-          overflow: "hidden",
-          whiteSpace: "nowrap",
-          textOverflow: "ellipsis",
+          padding: "0.15rem 0.25rem 0.15rem 0.85rem",
           borderRadius: 50,
-          textDecoration: "none",
+          maxWidth: "100%",
+          minWidth: 0,
         }}
       >
-        <Tooltip title={name ?? address} enterDelay={500} enterNextDelay={500}>
-          <span>{name ? truncate(name, 9, 11, "…") : truncateHash}</span>
-        </Tooltip>
-        <Tooltip title={t("common.copied")} open={copyTooltipOpen}>
-          <Button
+        <Link
+          to={getHashLinkStr(address, type)}
+          sx={{
+            color: "inherit",
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+            textDecoration: "none",
+          }}
+        >
+          <Tooltip
+            title={name ?? address}
+            enterDelay={500}
+            enterNextDelay={500}
+          >
+            <span>{name ? truncate(name, 9, 11, "...") : truncateHash}</span>
+          </Tooltip>
+        </Link>
+        <Tooltip
+          title={copyTooltipOpen ? t("common.copied") : t("common.copyAddress")}
+          open={copyTooltipOpen || undefined}
+        >
+          <IconButton
+            aria-label={t("common.copyAddress")}
             sx={{
               color: "inherit",
               "&:hover": {
-                backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                backgroundColor: alpha(theme.palette.primary.main, 0.12),
                 color: theme.palette.primary.main,
               },
-              padding: "0.25rem 0.5rem 0.25rem 0.5rem",
-              margin: "0 0 0 0.2rem",
-              minWidth: "unset", // remove minimum width
-              borderRadius: 50,
+              p: 0.5,
+              ml: 0.25,
             }}
             onClick={copyAddress}
-            endIcon={
-              <ContentCopyIcon sx={{opacity: "0.75", mr: 1}} fontSize="small" />
-            }
             size="small"
-          />
+          >
+            {copyTooltipOpen ? (
+              <CheckIcon sx={{fontSize: "0.95rem"}} />
+            ) : (
+              <ContentCopyIcon sx={{opacity: 0.75, fontSize: "0.95rem"}} />
+            )}
+          </IconButton>
         </Tooltip>
-      </Link>
+      </Box>
     </Stack>
   );
 });

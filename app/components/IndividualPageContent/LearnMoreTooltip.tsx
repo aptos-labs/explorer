@@ -1,5 +1,12 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import {Box, Link, Stack, Typography, useTheme} from "@mui/material";
+import {
+  Box,
+  IconButton,
+  Link,
+  Stack,
+  Typography,
+  useTheme,
+} from "@mui/material";
 import type React from "react";
 import {useTranslation} from "../../i18n";
 import StyledTooltip from "../StyledTooltip";
@@ -66,7 +73,13 @@ export function LearnMoreTooltip({
         }
         arrow
       >
-        <InfoOutlinedIcon fontSize="inherit" htmlColor={color} />
+        <IconButton
+          size="small"
+          aria-label={t("common.learnMore")}
+          sx={{p: 0.25, color}}
+        >
+          <InfoOutlinedIcon fontSize="inherit" />
+        </IconButton>
       </StyledTooltip>
     </TooltipBox>
   );

@@ -90,8 +90,13 @@ export default function AccountError({
         );
       } else {
         return renderErrorContent(
-          t("errors.tooManyRequests"),
-          <>{t("errors.tooManyRequests5min")}</>,
+          t("errors.somethingWentWrong"),
+          <>
+            {error.message || t("errors.unexpected")}
+            <br />
+            <br />
+            {t("common.tryAgainLater")}
+          </>,
         );
       }
     case ResponseErrorType.TOO_MANY_REQUESTS:

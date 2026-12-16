@@ -21,9 +21,13 @@ import JsonViewCard from "../../../components/IndividualPageContent/JsonViewCard
 import StyledTooltip, {
   StyledLearnMoreTooltip,
 } from "../../../components/StyledTooltip";
+import {useTranslation} from "../../../i18n";
 import {Link, useNavigate} from "../../../routing";
 import {useDecompilationEnabled} from "../../../settings";
-import {getSemanticColors} from "../../../themes/colors/aptosBrandColors";
+import {
+  brandColors,
+  getSemanticColors,
+} from "../../../themes/colors/aptosBrandColors";
 import {
   downloadTextFile,
   getPublicFunctionLineNumber,
@@ -40,7 +44,6 @@ import {
   getDecompiledCodeView,
 } from "../../../utils/moveDecompiler";
 import {syntaxHighlighterCreateElement} from "../../../utils/syntaxHighlighterCreateElement";
-import {useTranslation} from "../../../i18n";
 import {useLogEventWithBasic} from "../hooks/useLogEventWithBasic";
 import {useModulesPathParams} from "../Tabs/ModulesTab/Tabs";
 
@@ -250,7 +253,7 @@ function ExpandCode({
         slotProps={{
           backdrop: {
             sx: {
-              backgroundColor: alpha("#000000", 0.88),
+              backgroundColor: alpha(brandColors.black, 0.88),
               backdropFilter: "blur(4px)",
             },
           },
@@ -262,8 +265,8 @@ function ExpandCode({
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            maxHeight: "80%",
-            width: "80%",
+            maxHeight: {xs: "90%", md: "80%"},
+            width: {xs: "95%", md: "80%"},
             overflowY: "auto",
             borderRadius: 1,
             backgroundColor: semanticColors.codeBlock.background,

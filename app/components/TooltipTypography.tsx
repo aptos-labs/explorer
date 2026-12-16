@@ -1,4 +1,4 @@
-import {Typography, type TypographyProps} from "@mui/material";
+import {Typography, type TypographyProps, useTheme} from "@mui/material";
 import type * as React from "react";
 
 interface TooltipTypography extends TypographyProps {
@@ -9,8 +9,9 @@ export default function TooltipTypography({
   children,
   ...props
 }: TooltipTypography) {
+  const theme = useTheme();
   return (
-    <Typography sx={{fontFamily: "sans-serif"}} {...props}>
+    <Typography sx={{fontFamily: theme.typography.fontFamily}} {...props}>
       {children}
     </Typography>
   );

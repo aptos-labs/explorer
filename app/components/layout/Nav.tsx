@@ -19,22 +19,24 @@ function NavButton({
     location.pathname === to || location.pathname.startsWith(`${to}/`);
 
   return (
-    <Link to={to} style={{textDecoration: "none", color: "inherit"}}>
-      <Button
-        variant="nav"
-        title={title}
-        sx={{
-          color: "inherit",
-          fontSize: {lg: "0.9375rem", xl: "1rem"},
-          fontWeight: isActive ? 700 : undefined,
-          minWidth: 0,
-          px: {lg: 0.75, xl: 1.25},
-          whiteSpace: "nowrap",
-        }}
-      >
-        {label}
-      </Button>
-    </Link>
+    <Button
+      component={Link}
+      to={to}
+      variant="nav"
+      title={title}
+      aria-current={isActive ? "page" : undefined}
+      sx={{
+        color: isActive ? "text.primary" : "inherit",
+        fontSize: {lg: "0.9375rem", xl: "1rem"},
+        fontWeight: isActive ? 700 : undefined,
+        minWidth: 0,
+        px: {lg: 0.75, xl: 1.25},
+        whiteSpace: "nowrap",
+        textDecoration: "none",
+      }}
+    >
+      {label}
+    </Button>
   );
 }
 

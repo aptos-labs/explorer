@@ -232,6 +232,7 @@ function RootComponent() {
                               <Container
                                 id="main-content"
                                 component="main"
+                                tabIndex={-1}
                                 maxWidth="xl"
                                 sx={{
                                   display: "flex",
@@ -240,6 +241,9 @@ function RootComponent() {
                                   paddingTop: "2rem",
                                   minWidth: 0,
                                   maxWidth: "100%",
+                                  "&:focus": {
+                                    outline: "none",
+                                  },
                                 }}
                               >
                                 <Suspense fallback={<Fallback />}>

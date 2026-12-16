@@ -153,7 +153,11 @@ function SimulationResultDisplay({result}: {result: unknown[]}) {
             disableHoverListener={tooltipOpen}
             disableTouchListener={tooltipOpen}
           >
-            <IconButton onClick={copyJson} size="small">
+            <IconButton
+              aria-label={t("common.copyFullResponse")}
+              onClick={copyJson}
+              size="small"
+            >
               <ContentCopy fontSize="small" />
             </IconButton>
           </StyledTooltip>
@@ -654,18 +658,15 @@ function ScriptForm() {
                             {transactionResponse.transactionHash.slice(0, 20)}
                             ...
                           </Typography>
-                          <Link
+                          <Button
+                            component={Link}
                             to={`/txn/${transactionResponse.transactionHash}/overview`}
-                            color="primary"
+                            size="small"
+                            variant="outlined"
+                            endIcon={<OpenInNew fontSize="small" />}
                           >
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              endIcon={<OpenInNew fontSize="small" />}
-                            >
-                              {t("common.view")}
-                            </Button>
-                          </Link>
+                            {t("common.view")}
+                          </Button>
                         </Stack>
                       )}
                   </Box>

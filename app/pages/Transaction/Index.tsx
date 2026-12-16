@@ -4,12 +4,12 @@ import {toResponseError} from "../../api/client";
 import {useGetTransaction} from "../../api/hooks/useGetTransaction";
 import {isIndexerSourced} from "../../api/indexerTransaction";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
-import {useTranslation} from "../../i18n";
 import {
   ContentRowsSkeleton,
   TabStripSkeleton,
 } from "../../components/PageLoadSkeletons";
 import TitleHashButton, {HashType} from "../../components/TitleHashButton";
+import {useTranslation} from "../../i18n";
 import {truncateAddress} from "../../utils";
 import {rewriteTxnTab} from "../../utils/routeRedirects";
 import PageHeader from "../layout/PageHeader";
@@ -79,7 +79,7 @@ export default function TransactionPage() {
   };
   const txnHashOrVersion = params?.txnHashOrVersion ?? "";
 
-  const {isPending, data, error} = useGetTransaction(txnHashOrVersion);
+  const {isPending, data, error, refetch} = useGetTransaction(txnHashOrVersion);
 
   return (
     <Grid container>
@@ -89,6 +89,9 @@ export default function TransactionPage() {
           <TransactionError
             error={toResponseError(error)}
             txnHashOrVersion={txnHashOrVersion}
+            onRetry={() => {
+              void refetch();
+            }}
           />
         ) : isPending ? (
           <TransactionPageSkeleton
