@@ -11,14 +11,17 @@
  */
 
 import ClearIcon from "@mui/icons-material/Clear";
+import HistoryIcon from "@mui/icons-material/History";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
+  Chip,
   CircularProgress,
   Divider,
   IconButton,
   InputAdornment,
   Paper,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -65,6 +68,12 @@ import {
   type SearchResult,
 } from "../layout/Search/searchUtils";
 import {useSearchShortcut} from "../layout/Search/useSearchShortcut";
+import {
+  addRecentSearch,
+  getRecentSearches,
+  type RecentSearchItem,
+  removeRecentSearch,
+} from "./recentSearches";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -98,6 +107,7 @@ export default function SearchWithResults({
   const [results, setResults] = useState<SearchResult[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
   const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -106,6 +116,22 @@ export default function SearchWithResults({
   const navigateOnResolveRef = useRef(false);
 
   useSearchShortcut(inputRef);
+
+  useEffect(() => {
+    setRecentSearches(getRecentSearches(networkName));
+  }, [networkName]);
+
+  const recordSelection = useCallback(
+    (result: SearchResult) => {
+      if (!result.to) return;
+      const cleanPath = result.to.split("?")[0];
+      const displayLabel = result.labelKey
+        ? t(result.labelKey, result.labelVars)
+        : result.label;
+      setRecentSearches(addRecentSearch(networkName, displayLabel, cleanPath));
+    },
+    [networkName, t],
+  );
 
   const hasResults =
     results.length > 0 &&
@@ -253,7 +279,10 @@ export default function SearchWithResults({
         if (navigateOnResolveRef.current) {
           navigateOnResolveRef.current = false;
           const first = augmented.find((r) => r.to && !r.isGroupHeader);
-          if (first?.to) navigate({to: first.to});
+          if (first?.to) {
+            recordSelection(first);
+            navigate({to: first.to});
+          }
         }
       } catch (_err) {
         if (signal.aborted) return;
@@ -273,6 +302,7 @@ export default function SearchWithResults({
       coinList?.data?.data,
       augmentToWithGlobalSearchParams,
       navigate,
+      recordSelection,
     ],
   );
 
@@ -358,6 +388,7 @@ export default function SearchWithResults({
           : results.find((r) => r.to && !r.isGroupHeader);
       if (target?.to) {
         e.preventDefault();
+        recordSelection(target);
         navigate({to: target.to});
         return;
       }
@@ -378,6 +409,7 @@ export default function SearchWithResults({
       handleClear,
       navigate,
       query,
+      recordSelection,
       results,
       runSearch,
       selectableIndices,
@@ -429,6 +461,42 @@ export default function SearchWithResults({
         }}
         sx={{"& .MuiOutlinedInput-root": {borderRadius: 2}}}
       />
+      {/* Recent searches (shown when idle with saved history for this network) */}
+      {!query.trim() && recentSearches.length > 0 && (
+        <Stack
+          direction="row"
+          useFlexGap
+          sx={{
+            mt: 1.5,
+            flexWrap: "wrap",
+            gap: 1,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {recentSearches.map((item) => (
+            <Chip
+              key={item.to}
+              icon={<HistoryIcon fontSize="small" />}
+              label={item.label}
+              size="small"
+              variant="outlined"
+              clickable
+              onClick={() => navigate({to: item.to})}
+              onDelete={() =>
+                setRecentSearches(removeRecentSearch(networkName, item.to))
+              }
+              sx={{
+                maxWidth: 260,
+                "& .MuiChip-label": {
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                },
+              }}
+            />
+          ))}
+        </Stack>
+      )}
       {/* Inline results */}
       {(hasResults || isEmpty) && (
         <Paper
@@ -470,7 +538,11 @@ export default function SearchWithResults({
                     labelKey={result.labelKey}
                   />
                 ) : (
-                  <SearchResultRow result={result} showChevron />
+                  <SearchResultRow
+                    result={result}
+                    showChevron
+                    onSelect={recordSelection}
+                  />
                 )}
                 {idx < results.length - 1 && !result.isGroupHeader && (
                   <Divider />

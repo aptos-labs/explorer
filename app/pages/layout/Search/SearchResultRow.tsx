@@ -48,6 +48,8 @@ type SearchResultRowProps = {
   result: SearchResult;
   /** Show the trailing chevron (used by the spacious home-page list). */
   showChevron?: boolean;
+  /** Optional callback fired when a navigable result is clicked. */
+  onSelect?: (result: SearchResult) => void;
 };
 
 /**
@@ -59,6 +61,7 @@ type SearchResultRowProps = {
 export const SearchResultRow = memo(function SearchResultRow({
   result,
   showChevron = false,
+  onSelect,
 }: SearchResultRowProps): React.JSX.Element {
   const theme = useTheme();
   const {t} = useTranslation();
@@ -78,6 +81,7 @@ export const SearchResultRow = memo(function SearchResultRow({
   return (
     <Link
       to={result.to}
+      onClick={() => onSelect?.(result)}
       color="inherit"
       underline="none"
       sx={{

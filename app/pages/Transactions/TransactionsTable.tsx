@@ -2,6 +2,7 @@ import ArrowForwardOutlined from "@mui/icons-material/ArrowForwardOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopy from "@mui/icons-material/ContentCopy";
 import OpenInNew from "@mui/icons-material/OpenInNew";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import TextSnippetOutlined from "@mui/icons-material/TextSnippetOutlined";
 import {Box, Link, Paper, Stack, useMediaQuery, useTheme} from "@mui/material";
 import Button from "@mui/material/Button";
@@ -39,7 +40,11 @@ import {
   TransactionTypeName,
 } from "../../components/TransactionType";
 import {useTranslation} from "../../i18n";
-import {useAugmentToWithGlobalSearchParams, useNavigate} from "../../routing";
+import {
+  Link as RouterLink,
+  useAugmentToWithGlobalSearchParams,
+  useNavigate,
+} from "../../routing";
 import {assertNever, standardizeAddress} from "../../utils";
 import TransactionFunction from "../Transaction/Tabs/Components/TransactionFunction";
 import {getTransactionCounterparty} from "../Transaction/utils";
@@ -828,14 +833,49 @@ const UserTransactionRow = React.memo(function UserTransactionRow({
   columns,
   address,
 }: UserTransactionRowProps) {
+  const {t} = useTranslation();
   const {
     data: transaction,
     isError,
     isPending,
+    refetch,
   } = useGetTransaction(version.toString());
 
   if (isError) {
-    return null;
+    return (
+      <GeneralTableRow>
+        <GeneralTableCell colSpan={columns.length}>
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{alignItems: "center", justifyContent: "space-between"}}
+          >
+            <Stack direction="row" spacing={1.5} sx={{alignItems: "center"}}>
+              <RouterLink
+                to={`/txn/${version}`}
+                underline="hover"
+                sx={{fontWeight: 600}}
+              >
+                {version}
+              </RouterLink>
+              <Typography variant="body2" color="text.secondary">
+                {t("notFound.transactionLoad")}
+              </Typography>
+            </Stack>
+            <Button
+              size="small"
+              variant="text"
+              startIcon={<RefreshIcon fontSize="small" />}
+              onClick={() => {
+                void refetch();
+              }}
+            >
+              {t("common.tryAgain")}
+            </Button>
+          </Stack>
+        </GeneralTableCell>
+      </GeneralTableRow>
+    );
   }
 
   if (isPending || !transaction) {
@@ -968,14 +1008,60 @@ const UserTransactionCard = React.memo(function UserTransactionCard({
   version,
   address,
 }: UserTransactionCardProps) {
+  const {t} = useTranslation();
+  const theme = useTheme();
   const {
     data: transaction,
     isError,
     isPending,
+    refetch,
   } = useGetTransaction(version.toString());
 
   if (isError) {
-    return null;
+    return (
+      <Paper
+        sx={{
+          px: 2,
+          py: 1.5,
+          mb: 1,
+          backgroundColor: theme.palette.background.paper,
+          borderRadius: 2,
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{alignItems: "center", justifyContent: "space-between"}}
+        >
+          <Box>
+            <RouterLink
+              to={`/txn/${version}`}
+              underline="hover"
+              sx={{fontWeight: 600, fontSize: "0.875rem"}}
+            >
+              {version}
+            </RouterLink>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{display: "block"}}
+            >
+              {t("notFound.transactionLoad")}
+            </Typography>
+          </Box>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<RefreshIcon fontSize="small" />}
+            onClick={() => {
+              void refetch();
+            }}
+          >
+            {t("common.tryAgain")}
+          </Button>
+        </Stack>
+      </Paper>
+    );
   }
 
   if (isPending || !transaction) {
