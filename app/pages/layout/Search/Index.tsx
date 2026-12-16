@@ -8,7 +8,8 @@ import {
   useNetworkName,
   useNetworkValue,
   useSdkV2Client,
-} from "../../../global-config/GlobalConfig";
+} from "../../../global-config";
+import {useTranslation} from "../../../i18n";
 import {
   useAugmentToWithGlobalSearchParams,
   useNavigate,
@@ -17,6 +18,7 @@ import {
   getLocalStorageWithExpiry,
   setLocalStorageWithExpiry,
 } from "../../../utils/cacheManager";
+import {addRecentSearch} from "../../Search/recentSearches";
 import SearchInput from "./SearchInput";
 import {SearchResultGroupHeader, SearchResultRow} from "./SearchResultRow";
 import {SEARCH_DEBOUNCE_MS} from "./searchConstants";
@@ -59,6 +61,7 @@ interface HeaderSearchProps {
 
 export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
   const theme = useTheme();
+  const {t} = useTranslation();
   const navigate = useNavigate();
   const networkName = useNetworkName();
   const networkValue = useNetworkValue();
@@ -465,10 +468,14 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
           const selectableOption = options.find(
             (opt) => opt.to && !opt.isGroupHeader,
           );
-          const selected = selectedOption?.to ?? selectableOption?.to;
-          if (selected) {
+          const chosen = selectedOption?.to ? selectedOption : selectableOption;
+          if (chosen?.to) {
             setOpen(false);
-            navigate({to: selected});
+            const displayLabel = chosen.labelKey
+              ? t(chosen.labelKey, chosen.labelVars)
+              : chosen.label;
+            addRecentSearch(networkName, displayLabel, chosen.to.split("?")[0]);
+            navigate({to: chosen.to});
           }
           event.preventDefault();
         }
@@ -515,7 +522,20 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
         }
         return (
           <li {...props} key={props.id} style={{padding: 0}}>
-            <SearchResultRow result={option} />
+            <SearchResultRow
+              result={option}
+              onSelect={(selected) => {
+                if (!selected.to) return;
+                const displayLabel = selected.labelKey
+                  ? t(selected.labelKey, selected.labelVars)
+                  : selected.label;
+                addRecentSearch(
+                  networkName,
+                  displayLabel,
+                  selected.to.split("?")[0],
+                );
+              }}
+            />
           </li>
         );
       }}

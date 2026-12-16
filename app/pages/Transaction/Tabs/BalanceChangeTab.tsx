@@ -1,5 +1,6 @@
 import {Network} from "@aptos-labs/ts-sdk";
 import {
+  Alert,
   Button,
   Stack,
   Typography,
@@ -309,16 +310,19 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
       spacing={1}
       sx={{
         justifyContent: "flex-end",
+        alignItems: "center",
         marginY: 0.5,
-        height: 16,
+        flexWrap: "wrap",
       }}
     >
       <Button
         variant="text"
+        aria-pressed={VerificationFilterType.VERIFIED === verificationFilter}
         onClick={() => setVerificationFilter(VerificationFilterType.VERIFIED)}
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             VerificationFilterType.VERIFIED === verificationFilter
               ? selectedTextColor
@@ -329,7 +333,7 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
           },
         }}
       >
-        Verified
+        {t("verified.level.labs")}
       </Button>
       <Typography
         variant="subtitle1"
@@ -343,10 +347,12 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
       </Typography>
       <Button
         variant="text"
+        aria-pressed={VerificationFilterType.RECOGNIZED === verificationFilter}
         onClick={() => setVerificationFilter(VerificationFilterType.RECOGNIZED)}
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             VerificationFilterType.RECOGNIZED === verificationFilter
               ? selectedTextColor
@@ -357,7 +363,7 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
           },
         }}
       >
-        Recognized
+        {t("verified.level.recognized")}
       </Button>
       <Typography
         variant="subtitle1"
@@ -371,10 +377,12 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
       </Typography>
       <Button
         variant="text"
+        aria-pressed={VerificationFilterType.ALL === verificationFilter}
         onClick={() => setVerificationFilter(VerificationFilterType.ALL)}
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             VerificationFilterType.ALL === verificationFilter
               ? selectedTextColor
@@ -385,7 +393,7 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
           },
         }}
       >
-        All
+        {t("common.all")}
       </Button>
     </Stack>
   );
@@ -396,16 +404,19 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
       spacing={1}
       sx={{
         justifyContent: "flex-end",
+        alignItems: "center",
         marginY: 0.5,
-        height: 16,
+        flexWrap: "wrap",
       }}
     >
       <Button
         variant="text"
+        aria-pressed={BalanceViewType.NON_AGGREGATED === viewType}
         onClick={() => setViewType(BalanceViewType.NON_AGGREGATED)}
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             BalanceViewType.NON_AGGREGATED === viewType
               ? selectedTextColor
@@ -430,10 +441,12 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
       </Typography>
       <Button
         variant="text"
+        aria-pressed={BalanceViewType.AGGREGATED === viewType}
         onClick={() => setViewType(BalanceViewType.AGGREGATED)}
         sx={{
           fontSize: 12,
           fontWeight: 600,
+          minWidth: "auto",
           color:
             BalanceViewType.AGGREGATED === viewType
               ? selectedTextColor
@@ -470,7 +483,27 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
         {viewSelector}
       </Stack>
       {displayedBalanceChanges.length === 0 ? (
-        <EmptyTabContent />
+        isMobile && verificationFilter !== VerificationFilterType.ALL ? (
+          <Alert
+            severity="info"
+            sx={{mt: 1}}
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={() =>
+                  setVerificationFilter(VerificationFilterType.ALL)
+                }
+              >
+                {t("common.all")}
+              </Button>
+            }
+          >
+            {t("common.none")}
+          </Alert>
+        ) : (
+          <EmptyTabContent />
+        )
       ) : viewType === BalanceViewType.NON_AGGREGATED ? (
         <CoinBalanceChangeTable
           balanceChanges={displayedBalanceChanges}

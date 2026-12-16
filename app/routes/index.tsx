@@ -6,7 +6,7 @@ import {createFileRoute} from "@tanstack/react-router";
 import {useState} from "react";
 import {PageMetadata} from "../components/hooks/usePageMetadata";
 import {useTranslation} from "../i18n";
-import TotalTransactions from "../pages/Analytics/NetworkInfo/TotalTransactions";
+import HomeNetworkStrip from "../pages/Analytics/NetworkInfo/HomeNetworkStrip";
 import SearchWithResults from "../pages/Search/SearchWithResults";
 import {Link} from "../routing";
 
@@ -77,9 +77,7 @@ function LandingPage() {
         </Box>
         {!searching && (
           <>
-            <Box sx={{display: "flex", justifyContent: "center", mb: 4}}>
-              <TotalTransactions />
-            </Box>
+            <HomeNetworkStrip />
             <Stack
               direction={{xs: "column", sm: "row"}}
               spacing={2}

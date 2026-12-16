@@ -133,6 +133,44 @@ test.describe("UX & Aptos brand guideline checks", () => {
     expect(headerBorder).not.toContain("object");
   });
 
+  test("home page renders live network stats strip and recent search chips", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "aptos-explorer-recent-searches",
+        JSON.stringify([
+          {label: "Account 0x1", to: "/account/0x1", network: "mainnet"},
+        ]),
+      );
+    });
+    await page.goto("/");
+
+    const main = page.locator("#main-content");
+    await expect(
+      main.getByRole("link", {name: /Transactions/i}).first(),
+    ).toBeVisible();
+    await expect(main.getByRole("link", {name: /TPS/i})).toBeVisible();
+    await expect(main.getByRole("link", {name: /Block Height/i})).toBeVisible();
+    await expect(
+      main.getByRole("link", {name: /Active Validators/i}),
+    ).toBeVisible();
+
+    const chip = main.getByRole("button", {name: "Account 0x1"});
+    await expect(chip).toBeVisible();
+  });
+
+  test("validators page collapses mobile map by default to keep list reachable", async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 375, height: 812});
+    await page.goto("/validators");
+
+    const showMapButton = page.getByRole("button", {name: "Show"});
+    await expect(showMapButton).toBeVisible();
+    await expect(showMapButton).toHaveAttribute("aria-expanded", "false");
+  });
+
   for (const viewport of VIEWPORTS) {
     for (const route of CORE_ROUTES) {
       test(`no horizontal overflow on ${route} (${viewport.name})`, async ({

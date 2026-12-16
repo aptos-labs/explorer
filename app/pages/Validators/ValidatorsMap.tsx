@@ -1,5 +1,8 @@
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Box,
+  Button,
   CircularProgress,
   Stack,
   ToggleButton,
@@ -14,8 +17,8 @@ import {useGetEpochTime} from "../../api/hooks/useGetEpochTime";
 import {useGetValidatorSet} from "../../api/hooks/useGetValidatorSet";
 import type {ValidatorGeoGroup} from "../../api/hooks/useGetValidatorsGeoData";
 import {useGetValidatorSetGeoData} from "../../api/hooks/useGetValidatorsGeoData";
-import MapMetrics from "./Components/MapMetrics";
 import {useTranslation} from "../../i18n";
+import MapMetrics from "./Components/MapMetrics";
 import type {MapGroupBy} from "./types";
 
 // Loading placeholder for the map
@@ -116,6 +119,7 @@ export default function ValidatorsMap() {
   const {totalVotingPower, numberOfActiveValidators} = useGetValidatorSet();
 
   const [groupBy, setGroupBy] = useState<MapGroupBy>("city");
+  const [showMobileMap, setShowMobileMap] = useState(false);
 
   const handleGroupByChange = (
     _event: React.MouseEvent<HTMLElement>,
@@ -168,18 +172,38 @@ export default function ValidatorsMap() {
           direction="column"
           sx={{
             justifyContent: "space-between",
-            marginY: 4,
+            marginY: 2,
             overflow: "hidden",
             backgroundColor: backgroundColor,
+            borderRadius: 2,
           }}
         >
-          {toggle}
-          <ClientOnlyMap validatorGeoGroups={activeGroups} groupBy={groupBy} />
           <MapMetrics
             validatorGeoMetric={validatorGeoMetric}
             isOnMobile={isOnMobile}
             isSkeletonLoading={isSkeletonLoading}
           />
+          <Box sx={{display: "flex", justifyContent: "center", pb: 1.5}}>
+            <Button
+              size="small"
+              variant="text"
+              onClick={() => setShowMobileMap((prev) => !prev)}
+              aria-expanded={showMobileMap}
+              endIcon={showMobileMap ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+              sx={{textTransform: "none"}}
+            >
+              {showMobileMap ? t("common.hide") : t("common.show")}
+            </Button>
+          </Box>
+          {showMobileMap && (
+            <>
+              {toggle}
+              <ClientOnlyMap
+                validatorGeoGroups={activeGroups}
+                groupBy={groupBy}
+              />
+            </>
+          )}
         </Stack>
       ) : (
         <Stack

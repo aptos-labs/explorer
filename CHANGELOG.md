@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Homepage, Validators, Contract Write, and Transactions UX upgrades**:
+  - Added recent search history chips (per network, persisted in `localStorage`) on the landing search bar and replaced the single total-transactions line with a compact 4-tile live network stats strip (`Transactions`, `TPS`, `Block Height`, `Active Validators`) linking directly to their explorer sections.
+  - Added mobile sort controls, translated mobile card labels, and a proper empty state on `ValidatorsTable`; collapsed the mainnet `ValidatorsMap` behind a Show/Hide toggle on mobile so validator metrics and the validator list remain above the fold.
+  - Improved `Contract` Write button hierarchy (`Simulate` before `Execute`, with success check feedback on passed simulation and warning color on `Execute` when simulation fails), added `aria-pressed` and a one-click reset alert when mobile verification filters hide all balance changes on `BalanceChangeTab`, and replaced silent `null` row drops on `UserTransactionsTable` errors with a version link and Retry button.
 - **Full UX, accessibility, and Aptos brand style pass**:
   - Added visible `:focus-visible` keyboard focus rings (`theme.palette.primary.main`), `prefers-reduced-motion` support, and focusable `<main id="main-content" tabIndex={-1}>` for the skip-to-content link.
   - Fixed search keyboard reliability on both `/` and subpage `PageHeader` search: clears stale results during debounce, adds `/` and `Cmd/Ctrl+K` global focus shortcuts, adds a Clear (`×`) button, adds `ArrowUp`/`ArrowDown`/`Escape` navigation on landing search, prevents accidental native form submission, and preserves subpage search text on blur.

@@ -1,5 +1,5 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import {Stack, Typography, useTheme} from "@mui/material";
+import {IconButton, Stack, Typography, useTheme} from "@mui/material";
 import type React from "react";
 import {CardWithStyle} from "../../../components/Card";
 import StyledTooltip from "../../../components/StyledTooltip";
@@ -59,9 +59,13 @@ function MetricCardComponent({
             {label}
           </Typography>
           <StyledTooltip title={tooltip} placement="top">
-            <InfoOutlinedIcon
-              sx={{fontSize: 15, color: theme.palette.text.secondary}}
-            />
+            <IconButton
+              size="small"
+              aria-label={label}
+              sx={{p: 0.25, color: theme.palette.text.secondary}}
+            >
+              <InfoOutlinedIcon sx={{fontSize: 15}} />
+            </IconButton>
           </StyledTooltip>
         </Stack>
         {children}

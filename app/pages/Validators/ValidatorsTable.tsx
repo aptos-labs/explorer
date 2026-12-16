@@ -1,6 +1,11 @@
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import {
   Box,
+  IconButton,
+  MenuItem,
   Paper,
+  Select,
   Stack,
   Table,
   TableHead,
@@ -11,7 +16,6 @@ import {
 } from "@mui/material";
 import type React from "react";
 import {useState} from "react";
-import {useTranslation} from "../../i18n";
 import {
   useGetValidators,
   type ValidatorData,
@@ -22,6 +26,7 @@ import GeneralTableBody from "../../components/Table/GeneralTableBody";
 import GeneralTableCell from "../../components/Table/GeneralTableCell";
 import GeneralTableHeaderCell from "../../components/Table/GeneralTableHeaderCell";
 import GeneralTableRow from "../../components/Table/GeneralTableRow";
+import {useTranslation} from "../../i18n";
 import {assertNever} from "../../utils";
 import LastEpochPerformanceTooltip from "./Components/LastEpochPerformanceTooltip";
 import RewardsPerformanceTooltip from "./Components/RewardsPerformanceTooltip";
@@ -283,7 +288,7 @@ const ValidatorCells = Object.freeze({
 // Mobile card component for validators
 function ValidatorCard({validator}: {validator: ValidatorData}) {
   const theme = useTheme();
-  const {locale, formatNumber} = useTranslation();
+  const {t, locale, formatNumber} = useTranslation();
 
   const location =
     validator.location_stats?.city && validator.location_stats?.country
@@ -306,7 +311,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
           variant="caption"
           sx={{color: "text.secondary", fontWeight: 500, display: "block"}}
         >
-          Pool Address
+          {t("table.stakingPoolAddress")}
         </Typography>
         <HashButton hash={validator.owner_address} type={HashType.ACCOUNT} />
       </Box>
@@ -316,7 +321,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
           variant="caption"
           sx={{color: "text.secondary", fontWeight: 500, display: "block"}}
         >
-          Operator
+          {t("table.operatorAddress")}
         </Typography>
         <HashButton
           hash={validator.operator_address}
@@ -336,7 +341,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
       >
         <Box>
           <Typography variant="caption" sx={{color: "text.secondary"}}>
-            Voting Power
+            {t("table.votingPower")}
           </Typography>
           <Typography sx={{fontSize: "0.85rem", fontWeight: 600}}>
             {getFormattedBalanceStr(
@@ -349,7 +354,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
         </Box>
         <Box sx={{textAlign: "center"}}>
           <Typography variant="caption" sx={{color: "text.secondary"}}>
-            Rewards Perf
+            {t("table.rewardsPerf")}
           </Typography>
           <Typography sx={{fontSize: "0.85rem", fontWeight: 600}}>
             {validator.rewards_growth !== undefined
@@ -362,7 +367,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
         </Box>
         <Box sx={{textAlign: "center"}}>
           <Typography variant="caption" sx={{color: "text.secondary"}}>
-            Last Epoch
+            {t("table.lastEpochPerf")}
           </Typography>
           <Typography sx={{fontSize: "0.85rem", fontWeight: 600}}>
             {validator.last_epoch_performance ?? "-"}
@@ -371,7 +376,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
         {location && (
           <Box sx={{textAlign: "right"}}>
             <Typography variant="caption" sx={{color: "text.secondary"}}>
-              Location
+              {t("table.location")}
             </Typography>
             <Typography sx={{fontSize: "0.85rem"}}>{location}</Typography>
           </Box>
@@ -428,10 +433,66 @@ export function ValidatorsTable() {
 
   const columns = DEFAULT_COLUMNS;
 
+  if (sortedValidators.length === 0) {
+    return (
+      <Paper
+        variant="outlined"
+        sx={{px: 3, py: 4, textAlign: "center", borderRadius: 2}}
+      >
+        <Typography color="text.secondary">
+          {t("common.noValidatorsFound")}
+        </Typography>
+      </Paper>
+    );
+  }
+
   // Mobile card view
   if (isMobile) {
+    const mobileSortOptions: Array<{value: Column; label: string}> = [
+      {value: "votingPower", label: t("table.votingPower")},
+      {value: "rewardsPerf", label: t("table.rewardsPerf")},
+      {value: "lastEpochPerf", label: t("table.lastEpochPerf")},
+      {value: "location", label: t("table.location")},
+    ];
     return (
       <Box>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{mb: 1.5, alignItems: "center", justifyContent: "flex-end"}}
+        >
+          <Select
+            size="small"
+            value={sortColumn}
+            onChange={(e) => setSortColumn(e.target.value as Column)}
+            inputProps={{"aria-label": t("common.validatorsAria")}}
+            sx={{minWidth: 160, fontSize: "0.85rem"}}
+          >
+            {mobileSortOptions.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
+          </Select>
+          <IconButton
+            size="small"
+            onClick={() =>
+              setSortDirection((prev) => (prev === "desc" ? "asc" : "desc"))
+            }
+            aria-label={sortDirection === "desc" ? "Descending" : "Ascending"}
+            sx={{
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 1,
+            }}
+          >
+            {sortDirection === "desc" ? (
+              <ArrowDownwardIcon fontSize="small" />
+            ) : (
+              <ArrowUpwardIcon fontSize="small" />
+            )}
+          </IconButton>
+        </Stack>
         {sortedValidators.map((validator: ValidatorData) => (
           <ValidatorCard key={validator.owner_address} validator={validator} />
         ))}

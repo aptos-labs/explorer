@@ -868,6 +868,13 @@ function RunContractForm({
   const isFunctionSuccess = !!(
     transactionResponse?.transactionSubmitted && transactionResponse?.success
   );
+  const simulationSucceeded =
+    simulationResult !== null &&
+    (simulationResult as {success?: boolean}).success === true;
+  const simulationFailed =
+    Boolean(simulationError) ||
+    (simulationResult !== null &&
+      (simulationResult as {success?: boolean}).success === false);
 
   return (
     <ContractForm
@@ -880,33 +887,20 @@ function RunContractForm({
       result={(formHandleSubmit) =>
         connected ? (
           <Box>
-            <Stack direction="row" spacing={2}>
-              <Button
-                type="submit"
-                disabled={
-                  transactionInProcess || simulationInProcess || !formValid
-                }
-                variant="contained"
-                size="large"
-                sx={{
-                  minWidth: 140,
-                  height: 48,
-                  fontWeight: 600,
-                }}
-              >
-                {transactionInProcess ? (
-                  <CircularProgress size={24} color="inherit" />
-                ) : (
-                  t("contract.execute")
-                )}
-              </Button>
+            <Stack direction={{xs: "column", sm: "row"}} spacing={2}>
               <Button
                 type="button"
                 disabled={
                   transactionInProcess || simulationInProcess || !formValid
                 }
                 variant="outlined"
+                color={simulationSucceeded ? "success" : "primary"}
                 size="large"
+                startIcon={
+                  simulationSucceeded && !simulationInProcess ? (
+                    <CheckCircle fontSize="small" />
+                  ) : undefined
+                }
                 onClick={formHandleSubmit(handleSimulate)}
                 sx={{
                   minWidth: 140,
@@ -918,6 +912,26 @@ function RunContractForm({
                   <CircularProgress size={24} color="inherit" />
                 ) : (
                   t("contract.simulate")
+                )}
+              </Button>
+              <Button
+                type="submit"
+                disabled={
+                  transactionInProcess || simulationInProcess || !formValid
+                }
+                variant="contained"
+                color={simulationFailed ? "warning" : "primary"}
+                size="large"
+                sx={{
+                  minWidth: 140,
+                  height: 48,
+                  fontWeight: 600,
+                }}
+              >
+                {transactionInProcess ? (
+                  <CircularProgress size={24} color="inherit" />
+                ) : (
+                  t("contract.execute")
                 )}
               </Button>
             </Stack>
