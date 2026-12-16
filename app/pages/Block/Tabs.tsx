@@ -6,8 +6,8 @@ import {useParams} from "@tanstack/react-router";
 import type * as React from "react";
 import StyledTab from "../../components/StyledTab";
 import StyledTabs from "../../components/StyledTabs";
-import {useNavigate} from "../../routing";
 import {useTranslation} from "../../i18n";
+import {useNavigate} from "../../routing";
 import {assertNever} from "../../utils";
 import OverviewTab from "./Tabs/OverviewTab";
 import TransactionsTab from "./Tabs/TransactionsTab";
@@ -67,7 +67,10 @@ export default function BlockTabs({
   const tab = params?.tab;
   const navigate = useNavigate();
   const {t} = useTranslation();
-  const value = tab === undefined ? TAB_VALUES[0] : (tab as TabValue);
+  const value: TabValue =
+    tab && tabValues.includes(tab as TabValue)
+      ? (tab as TabValue)
+      : tabValues[0];
 
   const handleChange = (_event: React.SyntheticEvent, newValue: TabValue) => {
     navigate({

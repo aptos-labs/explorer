@@ -1,5 +1,5 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import {Stack, Typography, useTheme} from "@mui/material";
+import {IconButton, Stack, Typography, useTheme} from "@mui/material";
 import type * as React from "react";
 import StyledTooltip from "../../../components/StyledTooltip";
 import {useTranslation} from "../../../i18n";
@@ -42,9 +42,13 @@ export default function ChartTitle({
       </Typography>
       {displayTooltip != null ? (
         <StyledTooltip title={displayTooltip} placement="top">
-          <InfoOutlinedIcon
-            sx={{fontSize: 15, color: theme.palette.text.secondary}}
-          />
+          <IconButton
+            size="small"
+            aria-label={displayLabel || t("common.learnMore")}
+            sx={{p: 0.25, color: theme.palette.text.secondary}}
+          >
+            <InfoOutlinedIcon sx={{fontSize: 15}} />
+          </IconButton>
         </StyledTooltip>
       ) : null}
     </Stack>

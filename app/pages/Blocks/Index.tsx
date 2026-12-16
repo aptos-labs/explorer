@@ -1,7 +1,7 @@
 import {Box, Typography} from "@mui/material";
 import {useGetMostRecentBlocks} from "../../api/hooks/useGetMostRecentBlocks";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
-import LoadingModal from "../../components/LoadingModal";
+import {ContentRowsSkeleton} from "../../components/PageLoadSkeletons";
 import {useTranslation} from "../../i18n";
 import {useNavigate, useSearchParams} from "../../routing";
 import PageHeader from "../layout/PageHeader";
@@ -77,7 +77,6 @@ export default function BlocksPage() {
         ]}
         canonicalPath="/blocks"
       />
-      <LoadingModal open={isLoading} />
       <Box>
         <PageHeader />
         <Typography
@@ -90,7 +89,11 @@ export default function BlocksPage() {
           {t("pages.blocks.title")}
         </Typography>
         {renderControls()}
-        <BlocksTable blocks={recentBlocks} />
+        {isLoading && recentBlocks.length === 0 ? (
+          <ContentRowsSkeleton rows={10} />
+        ) : (
+          <BlocksTable blocks={recentBlocks} />
+        )}
         {renderControls()}
       </Box>
     </>

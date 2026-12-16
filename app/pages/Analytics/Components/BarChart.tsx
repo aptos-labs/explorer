@@ -92,7 +92,7 @@ export default function BarChart({labels, dataset}: BarChartProps) {
   };
 
   return (
-    <Box>
+    <Box sx={{position: "relative", height: {xs: 180, sm: 200}, width: "100%"}}>
       <Bar options={options} data={data} />
     </Box>
   );

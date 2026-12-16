@@ -1,10 +1,4 @@
-import {
-  Tab,
-  type TabProps,
-  Tooltip,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import {Tab, type TabProps, useTheme} from "@mui/material";
 
 interface StyledTabProps extends TabProps {
   isFirst: boolean;
@@ -20,7 +14,6 @@ export default function StyledTab({
   ...props
 }: StyledTabProps) {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   let backgroundColor: string;
   if (!secondary) {
@@ -32,53 +25,38 @@ export default function StyledTab({
         : theme.palette.neutralShade.darker;
   }
 
-  // On mobile: show only icon if available, otherwise show compact label
-  const hasIcon = props.icon !== undefined;
-  const showLabelOnMobile = !hasIcon;
-  const mobileLabel = showLabelOnMobile ? label : undefined;
-
-  const tabElement = (
+  return (
     <Tab
       sx={{
-        minHeight: {xs: 48, md: 60},
+        minHeight: {xs: 44, md: 52},
         textTransform: "none",
-        fontSize: {xs: "small", md: "medium"},
-        paddingX: {xs: showLabelOnMobile ? 2 : 1.5, md: 3},
+        fontSize: {xs: "0.875rem", md: "0.9375rem"},
+        fontWeight: 500,
+        paddingX: {xs: 1.5, md: 2.5},
+        paddingY: {xs: 1, md: 1.25},
         color: theme.palette.text.secondary,
-        minWidth: {xs: showLabelOnMobile ? "auto" : 48, md: "200px"},
+        minWidth: {xs: "auto", md: 120},
+        whiteSpace: "nowrap",
         "&.Mui-selected": {
-          color: "inherit",
+          color: theme.palette.text.primary,
+          fontWeight: 600,
           backgroundColor: backgroundColor,
         },
-        borderTopLeftRadius: isFirst ? "15px 15px" : "",
-        borderBottomLeftRadius: isFirst ? "15px 15px" : "",
-        borderTopRightRadius: isLast ? "15px 15px" : "",
-        borderBottomRightRadius: isLast ? "15px 15px" : "",
+        borderTopLeftRadius: isFirst ? "12px" : 0,
+        borderBottomLeftRadius: isFirst ? "12px" : 0,
+        borderTopRightRadius: isLast ? "12px" : 0,
+        borderBottomRightRadius: isLast ? "12px" : 0,
         border: 1,
         borderColor: backgroundColor,
-        flexGrow: {xs: 1, md: 0},
-        // On mobile, center the icon when no label is shown
+        flexGrow: 0,
         "& .MuiTab-iconWrapper": {
-          marginRight: {xs: 0, md: 1},
+          marginRight: {xs: 0.75, md: 1},
         },
       }}
       iconPosition="start"
       disableRipple
-      // Hide label on mobile when icon is available, show only icons for compact view
-      label={isMobile ? mobileLabel : label}
+      label={label}
       {...props}
     />
   );
-
-  // On mobile with icon, wrap in tooltip to show label on hover/tap
-  // Note: label should be a string or simple content for proper tooltip rendering
-  if (isMobile && hasIcon && label) {
-    return (
-      <Tooltip title={label} arrow enterTouchDelay={0} leaveTouchDelay={1500}>
-        {tabElement}
-      </Tooltip>
-    );
-  }
-
-  return tabElement;
 }

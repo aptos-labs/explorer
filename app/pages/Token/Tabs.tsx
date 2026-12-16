@@ -6,8 +6,8 @@ import type * as React from "react";
 import type {Current_Token_Datas_V2} from "~/types/aptos";
 import StyledTab from "../../components/StyledTab";
 import StyledTabs from "../../components/StyledTabs";
-import {useNavigate, useSearch} from "../../routing";
 import {useTranslation} from "../../i18n";
+import {useNavigate, useSearch} from "../../routing";
 import {assertNever} from "../../utils";
 import ActivitiesTab from "./Tabs/ActivitiesTab";
 import OverviewTab from "./Tabs/OverviewTab";
@@ -69,7 +69,10 @@ export default function TokenTabs({
   const tab = params?.tab;
   const navigate = useNavigate();
   const {t} = useTranslation();
-  const value = tab === undefined ? TAB_VALUES[0] : (tab as TabValue);
+  const value: TabValue =
+    tab && tabValues.includes(tab as TabValue)
+      ? (tab as TabValue)
+      : tabValues[0];
 
   const handleChange = (_event: React.SyntheticEvent, newValue: TabValue) => {
     navigate({

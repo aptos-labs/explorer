@@ -1,12 +1,12 @@
 import {Box, Container, Grid, Stack, Typography, useTheme} from "@mui/material";
 import SvgIcon from "@mui/material/SvgIcon";
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import AptosLogoFullDark from "../../assets/svg/aptos_logo_full_dark.svg?react";
 // Import the original Aptos logos
 import AptosLogoFullLight from "../../assets/svg/aptos_logo_full_light.svg?react";
+import {useTranslation} from "../../i18n";
 import {Link} from "../../routing";
 import {clearCache} from "../../utils/cacheManager";
-import {useTranslation} from "../../i18n";
 
 // Import SVGs - we'll use inline SVGs for SSR compatibility
 const GithubIcon = () => (
@@ -70,13 +70,13 @@ const LinkedInIcon = () => (
 );
 
 const socialLinks = [
-  {title: "Git", url: "https://github.com/aptos-labs", icon: GithubIcon},
+  {title: "GitHub", url: "https://github.com/aptos-labs", icon: GithubIcon},
   {
     title: "Discord",
     url: "https://discord.com/invite/aptosnetwork",
     icon: DiscordIcon,
   },
-  {title: "Twitter", url: "https://x.com/aptoslabs/", icon: TwitterIcon},
+  {title: "X (Twitter)", url: "https://x.com/aptoslabs/", icon: TwitterIcon},
   {title: "Medium", url: "https://aptoslabs.medium.com/", icon: MediumIcon},
   {
     title: "LinkedIn",
@@ -90,11 +90,19 @@ export default function Footer() {
   const {t} = useTranslation();
   const isDark = theme.palette.mode === "dark";
   const [cacheCleared, setCacheCleared] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleClearCache = () => {
     clearCache();
     setCacheCleared(true);
-    setTimeout(() => setCacheCleared(false), 2000);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCacheCleared(false), 2000);
   };
 
   const footerLinkSx = {
@@ -185,8 +193,11 @@ export default function Footer() {
               </Typography>
               <Stack
                 direction="row"
-                spacing={1}
+                useFlexGap
                 sx={{
+                  flexWrap: "wrap",
+                  columnGap: 1.5,
+                  rowGap: 0.75,
                   justifyContent: {xs: "center", md: "start"},
                 }}
               >
@@ -218,6 +229,7 @@ export default function Footer() {
                   component="button"
                   type="button"
                   onClick={handleClearCache}
+                  aria-live="polite"
                   sx={footerButtonSx}
                   title={t("footer.clearCacheTitle")}
                 >
@@ -239,7 +251,7 @@ export default function Footer() {
           >
             <Grid
               container
-              spacing={3}
+              spacing={1}
               direction="row"
               sx={{
                 justifyContent: {xs: "center", md: "end"},
@@ -247,19 +259,27 @@ export default function Footer() {
             >
               {socialLinks.map((link) => (
                 <Grid key={link.title}>
-                  <a
+                  <Box
+                    component="a"
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     title={link.title}
-                    style={{
-                      display: "block",
-                      width: "26px",
+                    aria-label={link.title}
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minWidth: 44,
+                      minHeight: 44,
+                      borderRadius: 1,
                       color: "inherit",
+                      transition: "opacity 150ms ease",
+                      "&:hover": {opacity: 0.8},
                     }}
                   >
                     <SvgIcon component={link.icon} inheritViewBox />
-                  </a>
+                  </Box>
                 </Grid>
               ))}
             </Grid>

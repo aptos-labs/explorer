@@ -2,7 +2,6 @@ import {Box, Stack, Typography} from "@mui/material";
 import {useGetCoinList} from "../../api/hooks/useGetCoinList";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
 import {LearnMoreTooltip} from "../../components/IndividualPageContent/LearnMoreTooltip";
-import LoadingModal from "../../components/LoadingModal";
 import {useTranslation} from "../../i18n";
 import PageHeader from "../layout/PageHeader";
 import CoinsListTable from "./Table";
@@ -28,7 +27,6 @@ export default function CoinsPage() {
         ]}
         canonicalPath="/coins"
       />
-      <LoadingModal open={isLoading} />
       <Box>
         <PageHeader />
         <Stack

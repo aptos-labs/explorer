@@ -99,7 +99,7 @@ const faqSections = [
 ];
 
 const answerSx = {
-  fontFamily: "apparat,Geneva,Tahoma,Verdana,sans-serif",
+  lineHeight: 1.6,
 } as const;
 
 function FaqAnswer({item}: {item: FaqItem}) {

@@ -248,6 +248,7 @@ export function FeatureFlagsTable() {
             key={value}
             label={t(labelKey)}
             onClick={() => setFilter(value)}
+            aria-pressed={filter === value}
             color={filter === value ? "primary" : "default"}
             variant={filter === value ? "filled" : "outlined"}
             size="small"

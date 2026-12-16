@@ -15,13 +15,16 @@ import {
   useHighlighterStyles,
 } from "../../../components/CodeHighlighter";
 import StyledTooltip from "../../../components/StyledTooltip";
-import {getSemanticColors} from "../../../themes/colors/aptosBrandColors";
+import {useTranslation} from "../../../i18n";
+import {
+  brandColors,
+  getSemanticColors,
+} from "../../../themes/colors/aptosBrandColors";
 import {
   downloadTextFile,
   getPublicFunctionLineNumber,
   transformCode,
 } from "../../../utils";
-import {useTranslation} from "../../../i18n";
 import {useLogEventWithBasic} from "../hooks/useLogEventWithBasic";
 import {useModulesPathParams} from "../Tabs/ModulesTab/Tabs";
 
@@ -83,7 +86,7 @@ function ExpandCode({sourceCode}: {sourceCode: string | undefined}) {
         slotProps={{
           backdrop: {
             sx: {
-              backgroundColor: alpha("#000000", 0.88),
+              backgroundColor: alpha(brandColors.black, 0.88),
               backdropFilter: "blur(4px)",
             },
           },
@@ -95,8 +98,8 @@ function ExpandCode({sourceCode}: {sourceCode: string | undefined}) {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            maxHeight: "80%",
-            width: "80%",
+            maxHeight: {xs: "90%", md: "80%"},
+            width: {xs: "95%", md: "80%"},
             overflowY: "auto",
             borderRadius: 1,
             backgroundColor: semanticColors.codeBlock.background,

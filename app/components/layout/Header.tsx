@@ -1,7 +1,14 @@
 import {AccountAddress} from "@aptos-labs/ts-sdk";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
-import {alpha, Box, IconButton, Typography, useTheme} from "@mui/material";
+import {
+  alpha,
+  Box,
+  IconButton,
+  Tooltip,
+  Typography,
+  useTheme,
+} from "@mui/material";
 import MuiAppBar from "@mui/material/AppBar";
 import Container from "@mui/material/Container";
 import Toolbar from "@mui/material/Toolbar";
@@ -150,7 +157,7 @@ export default function Header() {
             ...(!inView &&
               isDark && {
                 backgroundColor: alpha(theme.palette.background.default, 0.85),
-                borderBottom: `1px solid ${theme.palette.common}`,
+                borderBottom: `1px solid ${theme.palette.divider}`,
               }),
             ...(!inView &&
               !isDark && {
@@ -271,28 +278,32 @@ export default function Header() {
                   flexShrink: 0,
                 }}
               >
-                <IconButton
-                  component={Link}
-                  to="/guide"
-                  aria-label={t("chrome.openGuide")}
-                  sx={{
-                    color: "inherit",
-                    flexShrink: 0,
-                  }}
-                >
-                  <HelpOutlineOutlinedIcon fontSize="small" />
-                </IconButton>
-                <IconButton
-                  component={Link}
-                  to="/settings"
-                  aria-label={t("chrome.openSettings")}
-                  sx={{
-                    color: "inherit",
-                    flexShrink: 0,
-                  }}
-                >
-                  <SettingsOutlinedIcon fontSize="small" />
-                </IconButton>
+                <Tooltip title={t("chrome.openGuide")}>
+                  <IconButton
+                    component={Link}
+                    to="/guide"
+                    aria-label={t("chrome.openGuide")}
+                    sx={{
+                      color: "inherit",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <HelpOutlineOutlinedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title={t("chrome.openSettings")}>
+                  <IconButton
+                    component={Link}
+                    to="/settings"
+                    aria-label={t("chrome.openSettings")}
+                    sx={{
+                      color: "inherit",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <SettingsOutlinedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <ColorModeToggleButton />
                 <Box sx={{flexShrink: 0}}>
                   <WalletConnector

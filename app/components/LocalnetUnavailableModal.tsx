@@ -1,5 +1,6 @@
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
+  alpha,
   Box,
   Button,
   Dialog,
@@ -12,6 +13,8 @@ import {defaultNetworkName} from "../constants";
 import {useNetworkSelector} from "../global-config";
 import {useLocalnetDetection} from "../hooks/useLocalnetDetection";
 import {InlineMarkup, useTranslation} from "../i18n";
+import {brandColors} from "../themes/colors/aptosBrandColors";
+import {fontFamilyMono} from "../themes/typography";
 
 export default function LocalnetUnavailableModal() {
   const [networkName, setNetworkName] = useNetworkSelector();
@@ -45,7 +48,7 @@ export default function LocalnetUnavailableModal() {
       slotProps={{
         backdrop: {
           sx: {
-            backgroundColor: "rgba(0, 0, 0, 0.8)",
+            backgroundColor: alpha(brandColors.black, 0.8),
             backdropFilter: "blur(4px)",
           },
         },
@@ -77,6 +80,7 @@ export default function LocalnetUnavailableModal() {
               bgcolor: "action.hover",
               borderRadius: 1,
               overflow: "auto",
+              fontFamily: fontFamilyMono,
               fontSize: "0.875rem",
             }}
           >

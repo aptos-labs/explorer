@@ -43,7 +43,7 @@ export default function StyledDialog({
         onClick={handleDialogClose}
         sx={{
           position: "absolute",
-          right: 12,
+          insetInlineEnd: 12,
           top: 12,
           color: theme.palette.text.secondary,
         }}

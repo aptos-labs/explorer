@@ -1,6 +1,7 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {
   Box,
+  IconButton,
   Link,
   Stack,
   Tooltip,
@@ -9,6 +10,7 @@ import {
   useTheme,
 } from "@mui/material";
 import type React from "react";
+import {useTranslation} from "../i18n";
 
 interface StyledTooltipProps extends TooltipProps {
   title: NonNullable<React.ReactNode>;
@@ -19,10 +21,17 @@ export default function StyledTooltip({
   title,
   ...props
 }: StyledTooltipProps) {
+  const theme = useTheme();
   return (
     <Tooltip
       title={
-        <Box sx={{fontSize: 13, fontFamily: "sans-serif", padding: 0.5}}>
+        <Box
+          sx={{
+            fontSize: 13,
+            fontFamily: theme.typography.fontFamily,
+            padding: 0.5,
+          }}
+        >
           {title}
         </Box>
       }
@@ -46,6 +55,7 @@ export function StyledLearnMoreTooltip({
   linkToText,
 }: StyledLearnMoreTooltipProps) {
   const theme = useTheme();
+  const {t} = useTranslation();
   return (
     <StyledTooltip
       placement="bottom-start"
@@ -80,7 +90,7 @@ export function StyledLearnMoreTooltip({
                     alignSelf: "flex-end",
                   }}
                 >
-                  Learn More
+                  {t("common.learnMore")}
                 </Link>
               )}
             </>
@@ -88,10 +98,17 @@ export function StyledLearnMoreTooltip({
         </Stack>
       }
     >
-      <InfoOutlinedIcon
-        htmlColor={theme.palette.text.secondary}
-        sx={{fontSize: 15}}
-      />
+      <IconButton
+        size="small"
+        aria-label={t("common.learnMore")}
+        sx={{
+          p: 0.25,
+          color: theme.palette.text.secondary,
+          verticalAlign: "middle",
+        }}
+      >
+        <InfoOutlinedIcon sx={{fontSize: 15}} />
+      </IconButton>
     </StyledTooltip>
   );
 }

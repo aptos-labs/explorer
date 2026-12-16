@@ -116,7 +116,7 @@ export default function LineChart({
   };
 
   return (
-    <Box>
+    <Box sx={{position: "relative", height: {xs: 180, sm: 200}, width: "100%"}}>
       <Line options={options} data={data} />
     </Box>
   );

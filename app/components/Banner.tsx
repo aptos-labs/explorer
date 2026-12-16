@@ -101,7 +101,7 @@ export function Banner({
             px: 2.5,
             py: 1.75,
             borderRadius: `${theme.shape.borderRadius}px`,
-            borderLeft: `4px solid ${accent}`,
+            borderInlineStart: `4px solid ${accent}`,
             backgroundColor:
               theme.palette.mode === "dark"
                 ? alpha(accent, 0.08)
