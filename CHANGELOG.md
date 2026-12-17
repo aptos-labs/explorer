@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Entity detail pages and Settings design-system refresh**:
+  - Migrated `TransactionError`, `AccountError`, and `BlockError` onto the shared `ErrorState` primitive, adding one-click network-switching (`NetworkNotFoundNotice`) and `onRetry` support to `BlockError`.
+  - Migrated all four `SettingsPage` configuration sections onto `Surface` with tighter vertical spacing.
+  - Updated `ContentRow` value typography to `0.875rem` for better legibility and styled `TitleHashButton` with architectural `6px` radii and `1px` hairline borders.
 - **Lists, tables, and analytics architectural refresh**:
   - Upgraded shared table primitives (`GeneralTableRow`, `GeneralTableHeaderCell`, `GeneralTableCell`) to use crisp `action.hover` row states (removing the jumpy active `translateY`), uppercase tracked column headers, and tighter vertical density; applied `tabularNums` (`IBM Plex Mono`) to `Analytics/NetworkInfo/MetricCard`.
   - Adopted `DataTableShell`, `Surface` mobile cards, and `EmptyState` across `TransactionsTable`, `UserTransactionsTable`, `BlocksTable`, `CoinsListTable`, and `ValidatorsTable`.

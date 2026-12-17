@@ -12,7 +12,6 @@ import {
   FormControlLabel,
   IconButton,
   InputAdornment,
-  Paper,
   Popover,
   Stack,
   Switch,
@@ -26,6 +25,7 @@ import {useEffect, useMemo, useState} from "react";
 import {clearCachedSearchClients} from "../../api/createClient";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
 import LanguageSelect from "../../components/layout/LanguageSelect";
+import {Surface} from "../../components/ui";
 import {emitApiKeySaved} from "../../context/rate-limit";
 import {clearCachedV2Clients} from "../../global-config";
 import {
@@ -177,8 +177,8 @@ export default function SettingsPage() {
           {t("settings.description")}
         </Typography>
 
-        <Stack spacing={4}>
-          <Paper variant="outlined" sx={{p: 3}}>
+        <Stack spacing={3}>
+          <Surface padding="md">
             <Stack spacing={2}>
               <Box>
                 <Typography
@@ -202,12 +202,11 @@ export default function SettingsPage() {
                 <LanguageSelect variant="settings" />
               </Box>
             </Stack>
-          </Paper>
+          </Surface>
 
-          <Paper
-            variant="outlined"
+          <Surface
+            padding="md"
             sx={{
-              p: 3,
               borderColor: draftSettings.displayLocalTimestamps
                 ? theme.palette.success.main
                 : theme.palette.divider,
@@ -275,13 +274,12 @@ export default function SettingsPage() {
                 }}
               />
             </Stack>
-          </Paper>
+          </Surface>
 
           {/* Decompilation Section */}
-          <Paper
-            variant="outlined"
+          <Surface
+            padding="md"
             sx={{
-              p: 3,
               borderColor: draftSettings.enableDecompilation
                 ? theme.palette.success.main
                 : theme.palette.divider,
@@ -359,10 +357,10 @@ export default function SettingsPage() {
                 </Box>
               </Alert>
             </Stack>
-          </Paper>
+          </Surface>
 
           {/* API Overrides Section */}
-          <Paper variant="outlined" sx={{p: 3}}>
+          <Surface padding="md">
             <Stack spacing={2.5}>
               <Box>
                 <Stack
@@ -527,7 +525,7 @@ export default function SettingsPage() {
 
               <Alert severity="info">{t("settings.apiKeys.refreshNote")}</Alert>
             </Stack>
-          </Paper>
+          </Surface>
 
           <Divider />
 
