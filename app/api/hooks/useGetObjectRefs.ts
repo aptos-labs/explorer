@@ -151,6 +151,7 @@ export function useGetObjectRefs(
   data: ObjectRefs | undefined;
   isLoading: boolean;
   error: unknown;
+  refetch: () => Promise<void>;
 } {
   const enabled = options?.enabled ?? true;
   const normalizedAddress = tryStandardizeAddress(address);
@@ -162,6 +163,7 @@ export function useGetObjectRefs(
     isLoading: creationLoading,
     isSuccess: creationSuccess,
     error: creationError,
+    refetch: refetchCreation,
   } = useQuery({
     queryKey: ["objectCreationTx", normalizedAddress, networkValue],
     queryFn: () =>
@@ -187,6 +189,7 @@ export function useGetObjectRefs(
     data: refsData,
     isLoading: refsLoading,
     error: refsError,
+    refetch: refetchRefs,
   } = useQuery({
     queryKey: ["objectRefs", normalizedAddress, creationVersion, networkValue],
     queryFn: async (): Promise<ObjectRefs> => {
@@ -207,9 +210,18 @@ export function useGetObjectRefs(
     gcTime: 24 * 60 * 60 * 1000,
   });
 
+  const refetch = async () => {
+    if (creationError || !creationSuccess) {
+      await refetchCreation();
+    } else {
+      await refetchRefs();
+    }
+  };
+
   return {
     data: refsData,
     isLoading: enabled ? creationLoading || refsLoading : false,
     error: creationError || refsError,
+    refetch,
   };
 }

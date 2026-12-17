@@ -26,6 +26,7 @@ export default function ChartRangeDaysSelect({
       value={days.toString()}
       onChange={handleChange}
       size="small"
+      inputProps={{"aria-label": t("pages.analytics.title")}}
       sx={{width: 180, fontSize: 15, textTransform: "capitalize"}}
     >
       <MenuItem value={ChartRangeDays.DEFAULT_RANGE}>

@@ -16,9 +16,10 @@ import type React from "react";
 import type {Types} from "~/types/aptos";
 import HashButton, {HashType} from "../../../components/HashButton";
 import EmptyTabContent from "../../../components/IndividualPageContent/EmptyTabContent";
-import {Link} from "../../../routing";
-import {tryStandardizeAddress} from "../../../utils";
 import {useTranslation} from "../../../i18n";
+import {Link} from "../../../routing";
+import {fontFamilyMono} from "../../../themes/typography";
+import {tryStandardizeAddress} from "../../../utils";
 import {getTransactionModuleSummary} from "../transactionModuleChanges";
 
 type TransactionModulesTabProps = {
@@ -51,7 +52,7 @@ export default function TransactionModulesTab({
             component="span"
             variant="body2"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
             }}
           >
             PublishPackage
@@ -61,7 +62,7 @@ export default function TransactionModulesTab({
             component="span"
             variant="body2"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
             }}
           >
             write_module
@@ -71,7 +72,7 @@ export default function TransactionModulesTab({
             component="span"
             variant="body2"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
             }}
           >
             delete_module
@@ -178,7 +179,7 @@ export default function TransactionModulesTab({
                     <Typography
                       variant="body2"
                       sx={{
-                        fontFamily: "monospace",
+                        fontFamily: fontFamilyMono,
                       }}
                     >
                       {row.moduleName}

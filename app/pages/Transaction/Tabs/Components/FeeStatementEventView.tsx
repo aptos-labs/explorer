@@ -7,6 +7,7 @@ import {
   ResponsiveKeyValueTable,
 } from "../../../../components/Table/ResponsiveKeyValueTable";
 import {useTranslation} from "../../../../i18n";
+import {fontFamilyMono} from "../../../../themes/typography";
 
 /** Module event type emitted with transaction fee breakdown (Aptos Framework). */
 export const FEE_STATEMENT_EVENT_TYPE =
@@ -112,7 +113,7 @@ const extraValueTypography = {
   m: 0,
   whiteSpace: "pre-wrap",
   wordBreak: "break-word",
-  fontFamily: "monospace",
+  fontFamily: fontFamilyMono,
 } as const;
 
 type FeeStatementEventViewProps = {

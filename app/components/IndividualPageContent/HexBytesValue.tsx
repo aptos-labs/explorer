@@ -2,12 +2,13 @@ import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import {Box, IconButton, Tooltip, Typography} from "@mui/material";
 import {useCallback, useState} from "react";
-import {truncate} from "../../utils/utils";
 import {useTranslation} from "../../i18n";
+import {fontFamilyMono} from "../../themes/typography";
+import {truncate} from "../../utils/utils";
 
 const hexTypography = {
   m: 0,
-  fontFamily: "monospace",
+  fontFamily: fontFamilyMono,
   fontSize: "0.85rem",
   whiteSpace: "pre-wrap",
   wordBreak: "break-all",

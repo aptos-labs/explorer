@@ -27,9 +27,18 @@ export default function TableTooltip({
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
+  const infoLabel =
+    typeof displayTitle === "string" && displayTitle.trim()
+      ? displayTitle
+      : t("common.learnMore");
+
   return (
     <>
-      <IconButton onClick={handleOpen} sx={{padding: 0.5}}>
+      <IconButton
+        aria-label={infoLabel}
+        onClick={handleOpen}
+        sx={{padding: 0.5}}
+      >
         <InfoOutlinedIcon sx={{fontSize: 15, color: "inherit"}} />
       </IconButton>
       <Modal open={open} onClose={handleClose}>
@@ -63,7 +72,11 @@ export default function TableTooltip({
               }}
             >
               <TooltipTypography variant="h6">{displayTitle}</TooltipTypography>
-              <IconButton onClick={handleClose} sx={{padding: 0.5}}>
+              <IconButton
+                aria-label={t("common.close")}
+                onClick={handleClose}
+                sx={{padding: 0.5}}
+              >
                 <CloseOutlinedIcon color="secondary" />
               </IconButton>
             </Stack>

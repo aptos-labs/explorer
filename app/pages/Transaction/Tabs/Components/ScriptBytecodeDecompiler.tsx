@@ -42,30 +42,37 @@ function ExpandScriptCode({
 }: {
   codeToDisplay: string | undefined;
 }) {
+  const {t} = useTranslation();
   const theme = useTheme();
   const semanticColors = getSemanticColors(theme.palette.mode);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const logEvent = useLogEventWithBasic();
   const styles = useHighlighterStyles();
+  const expandLabel = `${t("common.view")} ${t("modules.code")}`;
 
   return (
     <Box>
-      <Button
-        variant="outlined"
-        onClick={() => {
-          logEvent("expand_button_clicked", "transaction_script_bytecode");
-          setIsModalOpen(true);
-        }}
-        disabled={!codeToDisplay}
-        sx={{
-          height: "2rem",
-          width: "2rem",
-          minWidth: "unset",
-          borderRadius: "0.5rem",
-        }}
-      >
-        <OpenInFull style={{height: "1.25rem", width: "1.25rem"}} />
-      </Button>
+      <StyledTooltip title={expandLabel}>
+        <span>
+          <Button
+            variant="outlined"
+            aria-label={expandLabel}
+            onClick={() => {
+              logEvent("expand_button_clicked", "transaction_script_bytecode");
+              setIsModalOpen(true);
+            }}
+            disabled={!codeToDisplay}
+            sx={{
+              height: "2rem",
+              width: "2rem",
+              minWidth: "unset",
+              borderRadius: "0.5rem",
+            }}
+          >
+            <OpenInFull style={{height: "1.25rem", width: "1.25rem"}} />
+          </Button>
+        </span>
+      </StyledTooltip>
       <Modal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}

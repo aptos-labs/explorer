@@ -18,14 +18,15 @@ import {
   ResponsiveKeyValueRow,
   ResponsiveKeyValueTable,
 } from "../../../../components/Table/ResponsiveKeyValueTable";
+import {useTranslation} from "../../../../i18n";
 import {Link} from "../../../../routing";
+import {fontFamilyMono} from "../../../../themes/typography";
 import {parseTimestampString, tryStandardizeAddress} from "../../../../utils";
 import {type DecodedMoveValue, decodeMoveArguments} from "./decodeMoveArgument";
 import {
   type DecodedMultisigPayload,
   decodeMultisigTransactionPayload,
 } from "./decodeMultisigPayload";
-import {useTranslation} from "../../../../i18n";
 import MoveFunctionParamTypeBadge from "./MoveFunctionParamTypeBadge";
 import {useEntryFunctionArgNames} from "./useEntryFunctionArgNames";
 
@@ -274,7 +275,7 @@ function MonoText({children}: {children: React.ReactNode}) {
   return (
     <Typography
       variant="body2"
-      sx={{fontFamily: "monospace", overflowWrap: "anywhere"}}
+      sx={{fontFamily: fontFamilyMono, overflowWrap: "anywhere"}}
     >
       {children}
     </Typography>
@@ -478,7 +479,7 @@ function DecodedPayloadView({
                 >
                   <Typography
                     variant="caption"
-                    sx={{color: "text.secondary", fontFamily: "monospace"}}
+                    sx={{color: "text.secondary", fontFamily: fontFamilyMono}}
                   >
                     {name ?? `T${i}`}:
                   </Typography>
@@ -523,7 +524,7 @@ function DecodedPayloadView({
                       sx={{
                         color: "text.secondary",
                         fontWeight: 600,
-                        fontFamily: "monospace",
+                        fontFamily: fontFamilyMono,
                       }}
                     >
                       {name ?? `#${i}`}

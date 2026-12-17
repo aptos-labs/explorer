@@ -15,8 +15,9 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import {useTranslation} from "../../i18n";
 import type {ReleaseResult} from "../../api/hooks/useGetReleases";
+import {useTranslation} from "../../i18n";
+import {fontFamilyMono} from "../../themes/typography";
 
 type ReleaseCardProps = {
   name: string;
@@ -81,7 +82,7 @@ export function ReleaseCard({name, registry, result}: ReleaseCardProps) {
               <Typography
                 variant="h5"
                 sx={{
-                  fontFamily: "monospace",
+                  fontFamily: fontFamilyMono,
                 }}
               >
                 {result.version}
@@ -170,7 +171,7 @@ export function ReleaseCard({name, registry, result}: ReleaseCardProps) {
                           <TableCell
                             sx={{
                               pl: 0,
-                              fontFamily: "monospace",
+                              fontFamily: fontFamilyMono,
                               wordBreak: "break-word",
                             }}
                           >

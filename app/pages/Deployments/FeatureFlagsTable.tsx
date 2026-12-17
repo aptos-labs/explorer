@@ -4,10 +4,12 @@ import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {
+  Alert,
   Box,
   Button,
   Chip,
   CircularProgress,
+  IconButton,
   Link,
   Paper,
   Stack,
@@ -32,6 +34,7 @@ import {
 import {useAptosFeatureFlagUpstreamNames} from "../../api/hooks/useAptosFeatureFlagUpstreamNames";
 import {useGetNetworkStatus} from "../../api/hooks/useGetNetworkStatus";
 import {InlineMarkup, translateNetworkName, useTranslation} from "../../i18n";
+import {fontFamilyMono} from "../../themes/typography";
 
 // The deployments page only ever shows the three production networks; we
 // narrow the type locally so we can index records by it without TS treating
@@ -74,11 +77,13 @@ function FeatureCell({state}: {state: CellState}) {
     // as a feature being explicitly off.
     return (
       <Tooltip title={t("tooltips.networkUnreachable")}>
-        <HelpOutlineIcon
-          color="warning"
-          fontSize="small"
+        <IconButton
+          size="small"
           aria-label={t("flags.unknownAria")}
-        />
+          sx={{p: 0.25}}
+        >
+          <HelpOutlineIcon color="warning" fontSize="small" />
+        </IconButton>
       </Tooltip>
     );
   }
@@ -311,7 +316,9 @@ export function FeatureFlagsTable() {
                 const aipUrl = getFeatureFlagAipUrl(id);
                 return (
                   <TableRow key={id} hover>
-                    <TableCell sx={{fontFamily: "monospace"}}>{id}</TableCell>
+                    <TableCell sx={{fontFamily: fontFamilyMono}}>
+                      {id}
+                    </TableCell>
                     <TableCell
                       sx={{wordBreak: "break-word", whiteSpace: "normal"}}
                     >
@@ -340,7 +347,7 @@ export function FeatureFlagsTable() {
                               display: "inline-flex",
                               alignItems: "center",
                               gap: 0.5,
-                              fontFamily: "monospace",
+                              fontFamily: fontFamilyMono,
                               fontSize: "0.8125rem",
                             }}
                           >

@@ -212,6 +212,32 @@ test.describe("UX & Aptos brand guideline checks", () => {
     await expect(testnetInput).toHaveAttribute("type", "password");
   });
 
+  test("visible buttons on code viewer and core pages have accessible names", async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    for (const route of [
+      "/",
+      "/analytics",
+      "/account/0x1/modules/code",
+    ] as const) {
+      await page.goto(route, {waitUntil: "domcontentloaded"});
+      await page.waitForTimeout(1000);
+      const unlabeledCount = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll("button")).filter((btn) => {
+          const text = btn.textContent?.trim();
+          const aria =
+            btn.getAttribute("aria-label") ||
+            btn.getAttribute("aria-labelledby") ||
+            btn.getAttribute("title");
+          const rect = btn.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && !text && !aria;
+        }).length;
+      });
+      expect(unlabeledCount, `unlabeled buttons on ${route}`).toBe(0);
+    }
+  });
+
   for (const viewport of VIEWPORTS) {
     for (const route of CORE_ROUTES) {
       test(`no horizontal overflow on ${route} (${viewport.name})`, async ({

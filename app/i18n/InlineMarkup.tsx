@@ -1,10 +1,11 @@
 import {Box, Link as MuiLink} from "@mui/material";
 import {Fragment, type ReactNode} from "react";
 import {Link} from "../routing";
+import {fontFamilyMono} from "../themes/typography";
 import {isInternalHref, parseInlineMarkup} from "./parseInlineMarkup";
 
 const codeSx = {
-  fontFamily: "monospace",
+  fontFamily: fontFamilyMono,
   fontSize: "0.9em",
   overflowWrap: "anywhere",
   wordBreak: "break-word",

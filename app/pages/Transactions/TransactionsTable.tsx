@@ -45,6 +45,7 @@ import {
   useAugmentToWithGlobalSearchParams,
   useNavigate,
 } from "../../routing";
+import {fontFamilyMono} from "../../themes/typography";
 import {assertNever, standardizeAddress} from "../../utils";
 import TransactionFunction from "../Transaction/Tabs/Components/TransactionFunction";
 import {getTransactionCounterparty} from "../Transaction/utils";
@@ -740,7 +741,7 @@ function TransactionCard({transaction, address}: TransactionCardProps) {
                   variant="caption"
                   sx={{
                     color: theme.palette.text.secondary,
-                    fontFamily: "monospace",
+                    fontFamily: fontFamilyMono,
                   }}
                 >
                   {truncateAddress(counterparty.address)}

@@ -2,6 +2,7 @@ import {OpenInNew} from "@mui/icons-material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {
   FormControl,
+  IconButton,
   Link,
   MenuItem,
   Select,
@@ -136,9 +137,13 @@ export default function BalanceCard({address}: BalanceCardProps) {
                 : t("accountUi.balanceTip")
             }
           >
-            <InfoOutlinedIcon
-              sx={{fontSize: 15, color: theme.palette.text.secondary}}
-            />
+            <IconButton
+              size="small"
+              aria-label={t("common.learnMore")}
+              sx={{p: 0.25, color: theme.palette.text.secondary}}
+            >
+              <InfoOutlinedIcon sx={{fontSize: 15}} />
+            </IconButton>
           </StyledTooltip>
         </Stack>
 

@@ -1,12 +1,11 @@
 import type {TooltipItem} from "chart.js";
 import type {DailyGasCostData} from "../../../api/hooks/useGetAnalyticsData";
 import {CardOutline} from "../../../components/Card";
-import {getFormattedBalanceStr} from "../../../components/IndividualPageContent/ContentValue/CurrencyValue";
+import {useTranslation} from "../../../i18n";
 import type {ChartRangeDays} from "../Components/ChartRangeDaysSelect";
 import ChartTitle from "../Components/ChartTitle";
 import LineChart from "../Components/LineChart";
 import {getLabels} from "../utils";
-import {useTranslation} from "../../../i18n";
 
 export function getDataset(data: DailyGasCostData[], days: number): number[] {
   return data.slice(-days).map((dailyData) => Number(dailyData.gas_cost));
@@ -21,7 +20,7 @@ export default function DailyGasConsumptionChart({
   data,
   days,
 }: DailyGasConsumptionChartProps) {
-  const {locale, t} = useTranslation();
+  const {locale, t, formatNumber} = useTranslation();
   const labels = getLabels(data, days, locale);
   const dataset = getDataset(data, days);
   return (
@@ -39,14 +38,10 @@ export default function DailyGasConsumptionChart({
           if (yValue === null || yValue === undefined) {
             return t("common.na");
           }
-          const priceInteger = Math.round(yValue).toString();
-          const priceInAPT = getFormattedBalanceStr(
-            priceInteger,
-            0,
-            undefined,
-            locale,
-          );
-          return `${priceInAPT} APT`;
+          const formatted = formatNumber(yValue, {
+            maximumFractionDigits: yValue < 10 ? 4 : 2,
+          });
+          return `${formatted} APT`;
         }}
       />
     </CardOutline>

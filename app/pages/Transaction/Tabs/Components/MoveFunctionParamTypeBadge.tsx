@@ -1,4 +1,5 @@
 import {Chip, Tooltip, Typography, useTheme} from "@mui/material";
+import {fontFamilyMono} from "../../../../themes/typography";
 import {getParamTypeDisplay} from "./moveParamTypeDisplay";
 
 type MoveFunctionParamTypeBadgeProps = {
@@ -20,7 +21,7 @@ export default function MoveFunctionParamTypeBadge({
   const display = getParamTypeDisplay(typeStr);
 
   const chipSx = {
-    fontFamily: "monospace",
+    fontFamily: fontFamilyMono,
     fontSize: variant === "card" ? "0.7rem" : "0.75rem",
     // Table cells size to content; card layout keeps a max width for narrow viewports.
     maxWidth: variant === "card" ? 240 : "none",
@@ -43,7 +44,7 @@ export default function MoveFunctionParamTypeBadge({
         component="span"
         variant="caption"
         sx={{
-          fontFamily: "monospace",
+          fontFamily: fontFamilyMono,
           ...(plainColor !== undefined ? {color: plainColor} : {}),
         }}
       >

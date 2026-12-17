@@ -18,6 +18,7 @@ import IntegerValue from "../../components/IndividualPageContent/ContentValue/In
 import {translateNetworkName, useTranslation} from "../../i18n";
 import type {NetworkName} from "../../lib/constants";
 import {Link as RouterLink} from "../../routing";
+import {fontFamilyMono} from "../../themes/typography";
 import {parseTimestamp} from "../utils";
 
 function StatusRow({label, value}: {label: string; value: ReactNode}) {
@@ -45,7 +46,7 @@ function StatusRow({label, value}: {label: string; value: ReactNode}) {
         variant="body2"
         component="div"
         sx={{
-          fontFamily: "monospace",
+          fontFamily: fontFamilyMono,
           textAlign: "right",
           wordBreak: "break-word",
           minWidth: 0,
