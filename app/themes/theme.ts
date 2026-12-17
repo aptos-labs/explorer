@@ -6,6 +6,7 @@ import {
   getSemanticColors,
   lightSurfaces,
 } from "./colors/aptosBrandColors";
+import {radii} from "./tokens";
 import {fontFamilyMono, fontFamilySans, fontFamilySerif} from "./typography";
 
 // Button variants
@@ -68,7 +69,7 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
 
   return {
     shape: {
-      borderRadius: 12,
+      borderRadius: radii.md,
     },
 
     typography: {
@@ -298,8 +299,16 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
           root: ({theme}) => ({
             backgroundImage: "none",
             borderRadius: theme.shape.borderRadius,
-            transition: "none !important",
             boxShadow: "none",
+          }),
+        },
+      },
+      MuiDialog: {
+        styleOverrides: {
+          paper: ({theme}) => ({
+            borderRadius: `${radii.md}px`,
+            border: `1px solid ${theme.palette.divider}`,
+            boxShadow: `0 16px 40px -12px ${alpha(theme.palette.common.black, 0.35)}`,
           }),
         },
       },
@@ -318,7 +327,9 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
       MuiPopover: {
         styleOverrides: {
           paper: ({theme}) => ({
-            boxShadow: `0 25px 50px -12px ${alpha(theme.palette.common.black, 0.25)}`,
+            borderRadius: `${radii.md}px`,
+            border: `1px solid ${theme.palette.divider}`,
+            boxShadow: `0 16px 36px -12px ${alpha(theme.palette.common.black, 0.28)}`,
           }),
         },
       },
@@ -366,6 +377,7 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
       MuiOutlinedInput: {
         styleOverrides: {
           root: ({theme}) => ({
+            borderRadius: `${radii.sm}px`,
             "&.Mui-focused": {
               boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.35)}`,
             },
@@ -400,9 +412,9 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
       },
       MuiMenuItem: {
         styleOverrides: {
-          root: ({theme}) => ({
-            borderRadius: theme.shape.borderRadius,
-          }),
+          root: {
+            borderRadius: `${radii.sm}px`,
+          },
         },
       },
 
@@ -495,9 +507,10 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
         },
         styleOverrides: {
           root: ({theme}) => ({
+            borderRadius: `${radii.sm}px`,
             transition:
               "background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease",
-            fontWeight: "400",
+            fontWeight: "500",
             "&:hover": {
               filter: "brightness(0.98)",
             },

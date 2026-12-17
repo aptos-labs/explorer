@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Design system foundation and legacy layout cleanup**:
+  - Added canonical architectural design tokens in `app/themes/tokens.ts` (`radii`, `surfacePadding`, `tabularNums`, `getSurfaceSx`, `getBadgeToneColors`) and tightened MUI theme defaults (`8px` architectural radii, flat `1px` hairline surfaces, `6px` button/input corners, crisp popover/dialog borders).
+  - Added shared UI primitives under `app/components/ui/` (`Surface`, `StatTile`, `SectionHeader`, `StatusBadge`, `DataTableShell`, `EmptyState`, `ErrorState`), delegated `Card`, `CardOutline`, `ContentBox`, and `EmptyTabContent` to `Surface`/`EmptyState`, and documented the system in `docs/DESIGN_SYSTEM.md`.
+  - Retired the unused legacy `src/` directory and dead duplicate layout components under `app/pages/layout/` (`index.tsx`, `Fallback.tsx`, `Header.tsx`, `Footer.tsx`, `Nav.tsx`, `NavMobile.tsx`, `NetworkSelect.tsx`, `FeatureBar.tsx`).
 - **Final accessibility, Aptos typography, and analytics polish**:
   - Added accessible `aria-label` and tooltips to icon-only code expand buttons (`CodeSnippet`, `MovePackageManifest`, `ScriptBytecodeDecompiler`) and `TableTooltip` open/close controls; wrapped remaining bare tooltip icons (`BalanceCard`, `Account/Title`, `FeatureFlagsTable`) in keyboard-focusable `IconButton`s; and added an accessible label to `ChartRangeDaysSelect`.
   - Replaced all remaining bare `fontFamily: "monospace"` overrides across 21 files with the Aptos `fontFamilyMono` (`IBM Plex Mono`) token and replaced raw `"green"`/`"red"` vote colors in `MultisigTab` with theme semantic status colors.

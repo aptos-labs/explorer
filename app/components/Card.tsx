@@ -1,7 +1,8 @@
-import {alpha, Box, type BoxProps, useTheme} from "@mui/material";
+import type {BoxProps} from "@mui/material";
 import type React from "react";
 import {useContext} from "react";
 import {StyleContext} from "../pages/Analytics/NetworkInfo/NetworkInfo";
+import Surface from "./ui/Surface";
 
 interface CardProps extends BoxProps {
   children: React.ReactNode;
@@ -18,46 +19,39 @@ export function CardWithStyle({children, ...props}: CardProps) {
 }
 
 export function Card({children, sx, ...props}: CardProps) {
-  const theme = useTheme();
-
   return (
-    <Box
+    <Surface
+      variant="default"
+      padding="md"
       {...props}
       sx={[
         {
-          background: theme.palette.background.paper,
-          padding: 2.5,
-          borderRadius: 1,
+          height: "100%",
+          width: "100%",
         },
-        ...(Array.isArray(sx) ? sx : [sx]),
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
       ]}
     >
       {children}
-    </Box>
+    </Surface>
   );
 }
 
 export function CardOutline({children, sx, ...props}: CardProps) {
-  const theme = useTheme();
-
   return (
-    <Box
+    <Surface
+      variant="default"
+      padding="md"
       {...props}
       sx={[
         {
-          padding: 2.5,
-          borderRadius: 1,
-          boxShadow: `0px 0px 5px 2px ${alpha(
-            theme.palette.mode === "dark"
-              ? theme.palette.common.white
-              : theme.palette.common.black,
-            theme.palette.mode === "dark" ? 0.15 : 0.05,
-          )}`,
+          height: "100%",
+          width: "100%",
         },
-        ...(Array.isArray(sx) ? sx : [sx]),
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
       ]}
     >
       {children}
-    </Box>
+    </Surface>
   );
 }
