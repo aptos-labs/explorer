@@ -20,6 +20,28 @@ const RECENT_LIMIT = 25;
  */
 export const RUST_SDK_CRATE = "aptos-sdk";
 
+/**
+ * Official Cargo sparse index URL for a crate (RFC 2789).
+ *
+ * Served from S3 + Fastly CDN with `Access-Control-Allow-Origin: *` and no
+ * crawler User-Agent filtering — used as a fallback when the crates.io JSON
+ * API is unavailable or rejects a request.
+ */
+export function cratesSparseIndexUrl(crateName: string): string {
+  const lower = crateName.toLowerCase();
+  let prefix: string;
+  if (lower.length === 1) {
+    prefix = "1";
+  } else if (lower.length === 2) {
+    prefix = "2";
+  } else if (lower.length === 3) {
+    prefix = `3/${lower[0]}`;
+  } else {
+    prefix = `${lower.slice(0, 2)}/${lower.slice(2, 4)}`;
+  }
+  return `https://index.crates.io/${prefix}/${lower}`;
+}
+
 export type ReleaseEntry = {
   version: string;
   publishedAt: string | null;
@@ -194,65 +216,123 @@ async function fetchPyPI(): Promise<ReleaseResult> {
   }
 }
 
-async function fetchCratesIo(): Promise<ReleaseResult> {
-  try {
-    const res = await fetch(
-      `https://crates.io/api/v1/crates/${RUST_SDK_CRATE}`,
-      {
-        headers: {
-          "User-Agent": "aptos-explorer (https://explorer.aptoslabs.com)",
-        },
-      },
-    );
-    if (!res.ok) throw new Error(`crates.io returned ${res.status}`);
-    const data = (await res.json()) as {
-      crate: {newest_version: string; updated_at: string};
-      versions?: Array<{
-        num: string;
-        created_at: string;
-        yanked?: boolean;
-      }>;
-    };
-    const recent: ReleaseEntry[] = (data.versions ?? [])
-      .filter((v) => v.yanked !== true)
-      .map((v) => ({
-        version: v.num,
-        publishedAt: v.created_at,
-        link: `https://crates.io/crates/${RUST_SDK_CRATE}/${v.num}`,
-        isPrerelease: !isStableSemver(v.num),
-      }))
-      .sort((a, b) => {
-        if (a.publishedAt && b.publishedAt) {
-          return b.publishedAt.localeCompare(a.publishedAt);
-        }
-        return compareSemverDesc(a.version, b.version);
-      })
-      .slice(0, RECENT_LIMIT);
-    const headline = pickHeadline(recent);
-    if (!headline) {
-      // crates.io always ships a `versions` array on this endpoint, but if it
-      // were ever empty fall back to `crate.newest_version` so the card still
-      // shows a number rather than an error.
-      const version = data.crate.newest_version;
-      return {
-        status: "success",
-        version,
-        publishedAt: data.crate.updated_at,
-        link: `https://crates.io/crates/${RUST_SDK_CRATE}/${version}`,
-        isStable: isStableSemver(version),
-        recent: [],
-      };
-    }
+async function fetchCratesIoApi(): Promise<ReleaseSuccess> {
+  // Do NOT pass a custom `User-Agent` header here: in browsers `User-Agent` is
+  // not a CORS-safelisted request header, so setting it triggers an `OPTIONS`
+  // preflight that crates.io rejects with 405 Method Not Allowed (and no
+  // `Access-Control-Allow-Headers`), aborting every browser fetch. A plain
+  // `GET` stays a CORS simple request, sends the browser's own User-Agent, and
+  // receives `Access-Control-Allow-Origin: *`.
+  const res = await fetch(`https://crates.io/api/v1/crates/${RUST_SDK_CRATE}`);
+  if (!res.ok) throw new Error(`crates.io returned ${res.status}`);
+  const data = (await res.json()) as {
+    crate: {newest_version: string; updated_at: string};
+    versions?: Array<{
+      num: string;
+      created_at: string;
+      yanked?: boolean;
+    }>;
+  };
+  const recent: ReleaseEntry[] = (data.versions ?? [])
+    .filter((v) => v.yanked !== true)
+    .map((v) => ({
+      version: v.num,
+      publishedAt: v.created_at,
+      link: `https://crates.io/crates/${RUST_SDK_CRATE}/${v.num}`,
+      isPrerelease: !isStableSemver(v.num),
+    }))
+    .sort((a, b) => {
+      if (a.publishedAt && b.publishedAt) {
+        return b.publishedAt.localeCompare(a.publishedAt);
+      }
+      return compareSemverDesc(a.version, b.version);
+    })
+    .slice(0, RECENT_LIMIT);
+  const headline = pickHeadline(recent);
+  if (!headline) {
+    // crates.io always ships a `versions` array on this endpoint, but if it
+    // were ever empty fall back to `crate.newest_version` so the card still
+    // shows a number rather than an error.
+    const version = data.crate.newest_version;
     return {
       status: "success",
-      version: headline.entry.version,
-      publishedAt: headline.entry.publishedAt,
-      link: headline.entry.link,
-      isStable: headline.isStable,
-      recent,
+      version,
+      publishedAt: data.crate.updated_at,
+      link: `https://crates.io/crates/${RUST_SDK_CRATE}/${version}`,
+      isStable: isStableSemver(version),
+      recent: [],
     };
-  } catch (e) {
-    return {status: "error", message: String(e)};
+  }
+  return {
+    status: "success",
+    version: headline.entry.version,
+    publishedAt: headline.entry.publishedAt,
+    link: headline.entry.link,
+    isStable: headline.isStable,
+    recent,
+  };
+}
+
+async function fetchCratesIoSparseIndex(): Promise<ReleaseSuccess> {
+  const res = await fetch(cratesSparseIndexUrl(RUST_SDK_CRATE));
+  if (!res.ok) {
+    throw new Error(`crates.io sparse index returned ${res.status}`);
+  }
+  const text = await res.text();
+  const recent: ReleaseEntry[] = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map(
+      (line) =>
+        JSON.parse(line) as {
+          vers?: string;
+          yanked?: boolean;
+          pubtime?: string;
+        },
+    )
+    .filter(
+      (entry): entry is {vers: string; yanked?: boolean; pubtime?: string} =>
+        entry.yanked !== true &&
+        typeof entry.vers === "string" &&
+        entry.vers.length > 0,
+    )
+    .map((entry) => ({
+      version: entry.vers,
+      publishedAt: entry.pubtime ?? null,
+      link: `https://crates.io/crates/${RUST_SDK_CRATE}/${entry.vers}`,
+      isPrerelease: !isStableSemver(entry.vers),
+    }))
+    .sort((a, b) => {
+      if (a.publishedAt && b.publishedAt) {
+        return b.publishedAt.localeCompare(a.publishedAt);
+      }
+      return compareSemverDesc(a.version, b.version);
+    })
+    .slice(0, RECENT_LIMIT);
+  const headline = pickHeadline(recent);
+  if (!headline) {
+    throw new Error("crates.io sparse index returned no usable versions");
+  }
+  return {
+    status: "success",
+    version: headline.entry.version,
+    publishedAt: headline.entry.publishedAt,
+    link: headline.entry.link,
+    isStable: headline.isStable,
+    recent,
+  };
+}
+
+async function fetchCratesIo(): Promise<ReleaseResult> {
+  try {
+    return await fetchCratesIoApi();
+  } catch (primaryError) {
+    try {
+      return await fetchCratesIoSparseIndex();
+    } catch {
+      return {status: "error", message: String(primaryError)};
+    }
   }
 }
 
