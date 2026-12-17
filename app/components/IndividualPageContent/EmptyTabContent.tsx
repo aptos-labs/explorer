@@ -1,7 +1,7 @@
 import {Box} from "@mui/material";
 import type React from "react";
 import {useTranslation} from "../../i18n";
-import ContentBox from "./ContentBox";
+import EmptyState from "../ui/EmptyState";
 
 type EmptyTabContentProps = {
   message?: React.ReactNode;
@@ -10,12 +10,8 @@ type EmptyTabContentProps = {
 export default function EmptyTabContent({message}: EmptyTabContentProps) {
   const {t} = useTranslation();
   return (
-    <Box
-      sx={{
-        marginBottom: 3,
-      }}
-    >
-      <ContentBox>{message ?? t("common.noDataFound")}</ContentBox>
+    <Box sx={{marginTop: 3, marginBottom: 3}}>
+      <EmptyState title={message ?? t("common.noDataFound")} />
     </Box>
   );
 }

@@ -33,7 +33,7 @@ pnpm check              # Biome lint + format + organize imports
 explorer/
 ├── app/                    # TanStack Start application
 │   ├── routes/             # File-based routing (TanStack Router)
-│   ├── components/         # Shared UI components (incl. `components/hooks/`)
+│   ├── components/         # Shared UI components (incl. `components/ui/`, `components/hooks/`)
 │   ├── api/                # Aptos clients + React Query hooks (`api/hooks/`)
 │   ├── context/            # React context providers
 │   ├── pages/              # Page-level screens used by route components
@@ -47,7 +47,6 @@ explorer/
 │   ├── i18n/               # Locale registry, message catalogs, translation helpers
 │   ├── wasm/               # Move decompiler / disassembler WASM bindings
 │   └── global-config/      # Static runtime configuration
-├── src/                    # Legacy/compat code (prefer app/) — only `IndividualPageContent` remains
 ├── public/                 # Static assets, `llms*.txt`, `sitemap.xml`, `robots.txt`
 ├── analytics/              # SQL analytics queries
 ├── docs/                   # Contributor docs (`FEATURES_SPECIFICATION.md`, `LLM_ACCESS.md`)
@@ -424,7 +423,7 @@ pnpm test <pattern>    # Run specific tests
 
 - Monitor dependency updates via `renovate.json`
 - Plan and execute major version upgrades
-- Migrate legacy `src/` code to modern `app/` patterns
+- Adopt shared design-system tokens (`app/themes/tokens.ts`) and primitives (`app/components/ui/`) across screens
 - Remove deprecated APIs and update to recommended alternatives
 - Adopt new language features (TypeScript, ES2024+)
 - Document migration paths and breaking changes
@@ -434,7 +433,7 @@ pnpm test <pattern>    # Run specific tests
 - React, TanStack Router/Query version updates
 - Vite and build tooling upgrades
 - TypeScript strict mode improvements
-- Legacy component migration from `src/components/` (only `IndividualPageContent` remains — finishing this migration retires `src/`)
+- Consolidating ad-hoc MUI surfaces/cards onto `app/components/ui/` primitives (see `docs/DESIGN_SYSTEM.md`)
 
 **Outputs**: Migration PRs, upgrade guides, deprecation removal
 
@@ -656,7 +655,7 @@ Machine-readable metadata for autonomous agents lives alongside the LLM docs. Ke
 
 - **Routing and URLs**: Read [Routing and navigation](#routing-and-navigation) above, then `app/router.tsx`, `app/routing.tsx`, and `app/routes/`
 - **Data fetching**: See patterns in `app/api/hooks/`
-- **Styling**: Review existing components in `app/components/`
+- **Styling & Design System**: Review `docs/DESIGN_SYSTEM.md`, `app/themes/tokens.ts`, and `app/components/ui/` before adding new surfaces, badges, tables, or empty/error states
 - **Deployment**: Check `vercel.json` and `RATE_LIMITING.md`
 - **Caching & refresh times**: See `CACHING.md`
 - **Context optimization**: See `CONTEXT_OPTIMIZATION.md`
