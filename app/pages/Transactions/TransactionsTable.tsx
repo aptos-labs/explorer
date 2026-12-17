@@ -39,6 +39,7 @@ import {
   TableTransactionType,
   TransactionTypeName,
 } from "../../components/TransactionType";
+import {DataTableShell} from "../../components/ui";
 import {useTranslation} from "../../i18n";
 import {
   Link as RouterLink,
@@ -975,7 +976,7 @@ export default function TransactionsTable({
   // Desktop table view
   return (
     <TokenTransferModalProvider>
-      <Box sx={{overflowX: "auto"}}>
+      <DataTableShell>
         <Table
           aria-label={t("common.transactions")}
           data-entity-type="transaction"
@@ -994,7 +995,7 @@ export default function TransactionsTable({
             {rows}
           </VirtualizedTableBody>
         </Table>
-      </Box>
+      </DataTableShell>
     </TokenTransferModalProvider>
   );
 }
@@ -1144,30 +1145,32 @@ export function UserTransactionsTable({
   // Desktop table view
   return (
     <TokenTransferModalProvider>
-      <Table
-        aria-label={t("common.transactions")}
-        data-entity-type="transaction"
-      >
-        <TableHead>
-          <TableRow>
-            {columns.map((column) => (
-              <TransactionHeaderCell key={column} column={column} />
-            ))}
-          </TableRow>
-        </TableHead>
-        <GeneralTableBody>
-          {versions.map((version) => {
-            return (
-              <UserTransactionRow
-                key={version}
-                version={version}
-                columns={columns}
-                address={address}
-              />
-            );
-          })}
-        </GeneralTableBody>
-      </Table>
+      <DataTableShell>
+        <Table
+          aria-label={t("common.transactions")}
+          data-entity-type="transaction"
+        >
+          <TableHead>
+            <TableRow>
+              {columns.map((column) => (
+                <TransactionHeaderCell key={column} column={column} />
+              ))}
+            </TableRow>
+          </TableHead>
+          <GeneralTableBody>
+            {versions.map((version) => {
+              return (
+                <UserTransactionRow
+                  key={version}
+                  version={version}
+                  columns={columns}
+                  address={address}
+                />
+              );
+            })}
+          </GeneralTableBody>
+        </Table>
+      </DataTableShell>
     </TokenTransferModalProvider>
   );
 }

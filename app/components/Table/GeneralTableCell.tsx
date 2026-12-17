@@ -14,7 +14,7 @@ interface GeneralTableCellProps extends TableCellProps {
 
 // Base padding style extracted to avoid recreation on every render
 const baseCellStyle = {
-  paddingY: 1.5,
+  paddingY: 1.25,
   paddingX: 1.5,
 } as const;
 

@@ -38,6 +38,7 @@ import {
   verifiedLevel,
 } from "../../components/Table/VerifiedCell";
 import VirtualizedTableBody from "../../components/Table/VirtualizedTableBody";
+import {DataTableShell, EmptyState} from "../../components/ui";
 import {useNetworkName} from "../../global-config/GlobalConfig";
 import {useTranslation} from "../../i18n";
 import {useAugmentToWithGlobalSearchParams, useNavigate} from "../../routing";
@@ -868,16 +869,7 @@ export default function CoinsListTable({
               />
             ))
           ) : (
-            <Typography
-              variant="body1"
-              sx={{
-                color: "text.secondary",
-                textAlign: "center",
-                py: 3,
-              }}
-            >
-              {t("accountUi.noCoinsFound")}
-            </Typography>
+            <EmptyState title={t("accountUi.noCoinsFound")} />
           )}
         </Box>
       </>
@@ -928,70 +920,73 @@ export default function CoinsListTable({
         })}
         {isMarketDataLoading && t("accountUi.loadingMarketData")}
       </Typography>
-      <Box
-        ref={coinsTableScrollRef}
-        sx={{
-          overflowX: "auto",
-          overflowY: "auto",
-          maxHeight: "min(70vh, 720px)",
-        }}
-      >
-        <Table aria-label={t("common.coinsAria")} data-entity-type="coin">
-          <TableHead>
-            <TableRow>
-              <GeneralTableHeaderCell headerKey="table.asset" />
-              <GeneralTableHeaderCell headerKey="table.name" />
-              <GeneralTableHeaderCell headerKey="table.type" />
-              <GeneralTableHeaderCell
-                headerKey="table.status"
-                tooltip={getLearnMoreTooltip("coin_verification")}
-                isTableTooltip={true}
-              />
-              {inMainnet && (
-                <>
-                  <GeneralTableHeaderCell
-                    headerKey="table.price"
-                    textAlignRight
-                  />
-                  <GeneralTableHeaderCell
-                    headerKey="table.marketCap"
-                    textAlignRight
-                  />
-                </>
-              )}
-            </TableRow>
-          </TableHead>
-          {filteredCoins.length > 0 ? (
-            <VirtualizedTableBody
-              estimatedRowHeight={60}
-              virtualizationThreshold={15}
-              scrollElementRef={coinsTableScrollRef}
-              rowCount={filteredCoins.length}
-              renderRow={renderCoinRow}
-            />
-          ) : (
-            <GeneralTableBody>
+      <DataTableShell>
+        <Box
+          ref={coinsTableScrollRef}
+          sx={{
+            overflowX: "auto",
+            overflowY: "auto",
+            maxHeight: "min(70vh, 720px)",
+          }}
+        >
+          <Table aria-label={t("common.coinsAria")} data-entity-type="coin">
+            <TableHead>
               <TableRow>
-                <GeneralTableCell
-                  colSpan={
-                    BASE_COLUMN_COUNT + (inMainnet ? MAINNET_EXTRA_COLUMNS : 0)
-                  }
-                  sx={{textAlign: "center", py: 3}}
-                >
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      color: "text.secondary",
-                    }}
-                  >
-                    {t("accountUi.noCoinsFound")}
-                  </Typography>
-                </GeneralTableCell>
+                <GeneralTableHeaderCell headerKey="table.asset" />
+                <GeneralTableHeaderCell headerKey="table.name" />
+                <GeneralTableHeaderCell headerKey="table.type" />
+                <GeneralTableHeaderCell
+                  headerKey="table.status"
+                  tooltip={getLearnMoreTooltip("coin_verification")}
+                  isTableTooltip={true}
+                />
+                {inMainnet && (
+                  <>
+                    <GeneralTableHeaderCell
+                      headerKey="table.price"
+                      textAlignRight
+                    />
+                    <GeneralTableHeaderCell
+                      headerKey="table.marketCap"
+                      textAlignRight
+                    />
+                  </>
+                )}
               </TableRow>
-            </GeneralTableBody>
-          )}
-        </Table>
-      </Box>
+            </TableHead>
+            {filteredCoins.length > 0 ? (
+              <VirtualizedTableBody
+                estimatedRowHeight={60}
+                virtualizationThreshold={15}
+                scrollElementRef={coinsTableScrollRef}
+                rowCount={filteredCoins.length}
+                renderRow={renderCoinRow}
+              />
+            ) : (
+              <GeneralTableBody>
+                <TableRow>
+                  <GeneralTableCell
+                    colSpan={
+                      BASE_COLUMN_COUNT +
+                      (inMainnet ? MAINNET_EXTRA_COLUMNS : 0)
+                    }
+                    sx={{textAlign: "center", py: 3}}
+                  >
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        color: "text.secondary",
+                      }}
+                    >
+                      {t("accountUi.noCoinsFound")}
+                    </Typography>
+                  </GeneralTableCell>
+                </TableRow>
+              </GeneralTableBody>
+            )}
+          </Table>
+        </Box>
+      </DataTableShell>
     </>
   );
 }

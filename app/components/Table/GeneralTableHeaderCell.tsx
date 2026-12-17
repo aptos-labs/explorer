@@ -50,7 +50,16 @@ export default function GeneralTableHeaderCell({
   };
 
   const headerTextComponent = (
-    <Typography variant="subtitle1" sx={{fontSize: 15, lineHeight: "inherit"}}>
+    <Typography
+      variant="subtitle1"
+      sx={{
+        fontSize: "0.78rem",
+        fontWeight: 600,
+        letterSpacing: "0.03em",
+        textTransform: "uppercase",
+        lineHeight: "inherit",
+      }}
+    >
       {displayHeader}
     </Typography>
   );

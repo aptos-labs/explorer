@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Lists, tables, and analytics architectural refresh**:
+  - Upgraded shared table primitives (`GeneralTableRow`, `GeneralTableHeaderCell`, `GeneralTableCell`) to use crisp `action.hover` row states (removing the jumpy active `translateY`), uppercase tracked column headers, and tighter vertical density; applied `tabularNums` (`IBM Plex Mono`) to `Analytics/NetworkInfo/MetricCard`.
+  - Adopted `DataTableShell`, `Surface` mobile cards, and `EmptyState` across `TransactionsTable`, `UserTransactionsTable`, `BlocksTable`, `CoinsListTable`, and `ValidatorsTable`.
 - **Shell, tabs, search, and homepage architectural refresh**:
   - Updated `Header` and `Footer` with unified `1px` architectural hairline borders and a tighter header height (`4rem`/`4.5rem`).
   - Refreshed `StyledTabs` and `StyledTab` into a crisp `1px`-bordered segmented bar with logical RTL radii (`8px`), subtle hover highlights, and tighter vertical rhythm.

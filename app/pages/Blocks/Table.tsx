@@ -1,6 +1,5 @@
 import {
   Box,
-  Paper,
   Stack,
   Table,
   TableHead,
@@ -18,7 +17,8 @@ import GeneralTableCell from "../../components/Table/GeneralTableCell";
 import GeneralTableHeaderCell from "../../components/Table/GeneralTableHeaderCell";
 import GeneralTableRow from "../../components/Table/GeneralTableRow";
 import VirtualizedTableBody from "../../components/Table/VirtualizedTableBody";
-import {englishT, useTranslation, type TFunction} from "../../i18n";
+import {DataTableShell, Surface} from "../../components/ui";
+import {englishT, type TFunction, useTranslation} from "../../i18n";
 import {useAugmentToWithGlobalSearchParams, useNavigate} from "../../routing";
 import {assertNever} from "../../utils";
 import {getTimeDiffInSeconds, parseTimestamp} from "../utils";
@@ -213,7 +213,6 @@ type BlockCardProps = {
 
 const BlockCard = React.memo(function BlockCard({block}: BlockCardProps) {
   const {t, formatInteger, formatIntegerString} = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const augmentTo = useAugmentToWithGlobalSearchParams();
   const now = useNow();
@@ -234,25 +233,15 @@ const BlockCard = React.memo(function BlockCard({block}: BlockCardProps) {
   };
 
   return (
-    <Paper
+    <Surface
+      variant="interactive"
+      padding="none"
       onClick={handleClick}
       sx={{
         px: 2,
         py: 1.5,
         mb: 1,
         cursor: "pointer",
-        backgroundColor: theme.palette.background.paper,
-        borderRadius: 2,
-        "&:hover": {
-          filter:
-            theme.palette.mode === "dark"
-              ? "brightness(0.9)"
-              : "brightness(0.99)",
-        },
-        "&:active": {
-          background: theme.palette.neutralShade.main,
-          transform: "translate(0,0.1rem)",
-        },
       }}
     >
       {/* Row 1: Block height and Age */}
@@ -329,7 +318,7 @@ const BlockCard = React.memo(function BlockCard({block}: BlockCardProps) {
           </Typography>
         </Box>
       </Stack>
-    </Paper>
+    </Surface>
   );
 });
 
@@ -407,7 +396,7 @@ export default function BlocksTable({
 
   // Desktop table view
   return (
-    <Box sx={{overflowX: "auto"}}>
+    <DataTableShell>
       <Table aria-label={t("common.blocksAria")} data-entity-type="block">
         <TableHead>
           <TableRow>
@@ -423,6 +412,6 @@ export default function BlocksTable({
           {blockRows}
         </VirtualizedTableBody>
       </Table>
-    </Box>
+    </DataTableShell>
   );
 }
