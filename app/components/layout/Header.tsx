@@ -154,16 +154,16 @@ export default function Header() {
             pointerEvents: "none",
             backdropFilter: "blur(10px)",
             WebkitBackdropFilter: "blur(10px)",
-            ...(!inView &&
-              isDark && {
-                backgroundColor: alpha(theme.palette.background.default, 0.85),
-                borderBottom: `1px solid ${theme.palette.divider}`,
-              }),
-            ...(!inView &&
-              !isDark && {
-                backgroundColor: alpha(theme.palette.background.default, 0.8),
-                borderBottom: `2px solid ${alpha(theme.palette.text.primary, 0.05)}`,
-              }),
+            borderBottom: `1px solid ${
+              inView ? "transparent" : theme.palette.divider
+            }`,
+            transition: "background-color 150ms ease, border-color 150ms ease",
+            ...(!inView && {
+              backgroundColor: alpha(
+                theme.palette.background.default,
+                isDark ? 0.88 : 0.86,
+              ),
+            }),
           },
         }}
       >
@@ -172,7 +172,7 @@ export default function Header() {
           <Toolbar
             ref={toolbarRef}
             sx={{
-              height: "5rem",
+              height: {xs: "4rem", md: "4.5rem"},
               color: theme.palette.text.primary,
               minWidth: 0,
               width: "100%",

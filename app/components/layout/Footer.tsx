@@ -131,6 +131,7 @@ export default function Footer() {
       sx={{
         background: theme.palette.background.default,
         color: theme.palette.text.primary,
+        borderTop: `1px solid ${theme.palette.divider}`,
         mt: 8,
         pb: "env(safe-area-inset-bottom, 0px)",
       }}
