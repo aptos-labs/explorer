@@ -1,5 +1,9 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {RUST_SDK_CRATE, fetchReleases} from "./useGetReleases";
+import {
+  cratesSparseIndexUrl,
+  fetchReleases,
+  RUST_SDK_CRATE,
+} from "./useGetReleases";
 
 /**
  * Parse a fetched URL and return its hostname for exact-match dispatch.
@@ -307,12 +311,12 @@ describe("fetchReleases", () => {
     expect(result.typescript.status).toBe("error");
   });
 
-  it("looks up the Rust SDK from the official aptos-sdk crate", async () => {
-    const requestedUrls: string[] = [];
+  it("looks up the Rust SDK from the official aptos-sdk crate without CORS-preflight headers", async () => {
+    const requestedCalls: Array<{url: string; init?: RequestInit}> = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockImplementation((url: string) => {
-        requestedUrls.push(url);
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        requestedCalls.push({url, init});
         if (host(url) === "crates.io") {
           return Promise.resolve({
             ok: true,
@@ -335,13 +339,17 @@ describe("fetchReleases", () => {
 
     const result = await fetchReleases();
 
-    // The lookup must hit the canonical crate endpoint…
+    // The lookup must hit the canonical crate endpoint...
     expect(RUST_SDK_CRATE).toBe("aptos-sdk");
-    expect(requestedUrls).toContain(
-      `https://crates.io/api/v1/crates/${RUST_SDK_CRATE}`,
+    const cratesCall = requestedCalls.find(
+      (c) => c.url === `https://crates.io/api/v1/crates/${RUST_SDK_CRATE}`,
     );
+    expect(cratesCall).toBeDefined();
+    // ...without setting custom headers like `User-Agent`, which force a
+    // browser CORS preflight OPTIONS request that crates.io rejects with 405.
+    expect(cratesCall?.init).toBeUndefined();
 
-    // …and every Rust SDK link must point back at that crate's page.
+    // ...and every Rust SDK link must point back at that crate's page.
     expect(result.rust.status).toBe("success");
     if (result.rust.status === "success") {
       expect(result.rust.version).toBe("0.7.2");
@@ -351,5 +359,106 @@ describe("fetchReleases", () => {
         "https://crates.io/crates/aptos-sdk/0.7.1",
       ]);
     }
+  });
+
+  it("falls back to the crates.io sparse index when the JSON API fails", async () => {
+    const requestedCalls: Array<{url: string; init?: RequestInit}> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        requestedCalls.push({url, init});
+        if (host(url) === "crates.io") {
+          return Promise.resolve({ok: false, status: 403});
+        }
+        if (host(url) === "index.crates.io") {
+          return Promise.resolve({
+            ok: true,
+            text: () =>
+              Promise.resolve(
+                [
+                  JSON.stringify({
+                    name: "aptos-sdk",
+                    vers: "0.2.7",
+                    yanked: true,
+                    pubtime: "2022-08-16T07:50:08Z",
+                  }),
+                  JSON.stringify({
+                    name: "aptos-sdk",
+                    vers: "0.8.1",
+                    yanked: false,
+                    pubtime: "2026-11-06T03:56:07Z",
+                  }),
+                  JSON.stringify({
+                    name: "aptos-sdk",
+                    vers: "0.9.0",
+                    yanked: false,
+                    pubtime: "2026-12-16T21:02:07Z",
+                  }),
+                  JSON.stringify({
+                    name: "aptos-sdk",
+                    vers: "0.10.0-rc.1",
+                    yanked: false,
+                    pubtime: "2026-12-17T00:00:00Z",
+                  }),
+                ].join("\n"),
+              ),
+          });
+        }
+        return Promise.resolve({ok: false, status: 404});
+      }),
+    );
+
+    const result = await fetchReleases();
+
+    const indexCall = requestedCalls.find(
+      (c) => c.url === "https://index.crates.io/ap/to/aptos-sdk",
+    );
+    expect(indexCall).toBeDefined();
+    expect(indexCall?.init).toBeUndefined();
+
+    expect(result.rust.status).toBe("success");
+    if (result.rust.status === "success") {
+      expect(result.rust.version).toBe("0.9.0");
+      expect(result.rust.isStable).toBe(true);
+      expect(result.rust.publishedAt).toBe("2026-12-16T21:02:07Z");
+      expect(result.rust.link).toBe("https://crates.io/crates/aptos-sdk/0.9.0");
+      expect(result.rust.recent.map((r) => r.version)).toEqual([
+        "0.10.0-rc.1",
+        "0.9.0",
+        "0.8.1",
+      ]);
+    }
+  });
+
+  it("returns error for Rust SDK when both crates.io API and sparse index fail", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (host(url) === "crates.io") {
+          return Promise.reject(new TypeError("Failed to fetch"));
+        }
+        if (host(url) === "index.crates.io") {
+          return Promise.resolve({ok: false, status: 503});
+        }
+        return Promise.resolve({ok: false, status: 404});
+      }),
+    );
+
+    const result = await fetchReleases();
+    expect(result.rust.status).toBe("error");
+    if (result.rust.status === "error") {
+      expect(result.rust.message).toContain("Failed to fetch");
+    }
+  });
+});
+
+describe("cratesSparseIndexUrl", () => {
+  it("computes Cargo sparse index paths for 1, 2, 3, and 4+ char crate names", () => {
+    expect(cratesSparseIndexUrl("a")).toBe("https://index.crates.io/1/a");
+    expect(cratesSparseIndexUrl("ab")).toBe("https://index.crates.io/2/ab");
+    expect(cratesSparseIndexUrl("abc")).toBe("https://index.crates.io/3/a/abc");
+    expect(cratesSparseIndexUrl("Aptos-SDK")).toBe(
+      "https://index.crates.io/ap/to/aptos-sdk",
+    );
   });
 });
