@@ -21,6 +21,20 @@ const RECENT_LIMIT = 25;
 export const RUST_SDK_CRATE = "aptos-sdk";
 
 /**
+ * Canonical Java SDK (Japtos) GitHub repository and Maven Central coordinates.
+ *
+ * Releases are published from https://github.com/aptos-labs/japtos to Maven
+ * Central under `io.github.aptos-labs:japtos`. Direct Maven Central hosts
+ * (`repo1.maven.org`, `search.maven.org`) do not send CORS headers, so browser
+ * fetches query GitHub Releases first and fall back to Google's CORS-enabled
+ * `deps.dev` Maven Central mirror if GitHub fails or is rate-limited.
+ */
+export const JAVA_SDK_GITHUB_REPO = "aptos-labs/japtos";
+export const JAVA_SDK_MAVEN_COORDS = "io.github.aptos-labs:japtos";
+const JAVA_SDK_MAVEN_BASE_URL =
+  "https://central.sonatype.com/artifact/io.github.aptos-labs/japtos";
+
+/**
  * Official Cargo sparse index URL for a crate (RFC 2789).
  *
  * Served from S3 + Fastly CDN with `Access-Control-Allow-Origin: *` and no
@@ -79,6 +93,7 @@ export type ReleasesData = {
   python: ReleaseResult;
   rust: ReleaseResult;
   go: ReleaseResult;
+  java: ReleaseResult;
 };
 
 /**
@@ -444,13 +459,136 @@ async function fetchGitHubCoreReleases(): Promise<{
   }
 }
 
+async function fetchJavaSdkGitHubReleases(): Promise<ReleaseSuccess> {
+  const githubToken = import.meta.env.VITE_GITHUB_TOKEN as string | undefined;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github.v3+json",
+  };
+  if (githubToken) headers.Authorization = `Bearer ${githubToken}`;
+
+  const res = await fetch(
+    `https://api.github.com/repos/${JAVA_SDK_GITHUB_REPO}/releases?per_page=${RECENT_LIMIT}`,
+    {headers},
+  );
+  if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+  const releases = (await res.json()) as Array<{
+    tag_name: string;
+    html_url: string;
+    published_at: string;
+    prerelease?: boolean;
+    draft?: boolean;
+  }>;
+
+  const recent: ReleaseEntry[] = releases
+    .filter((r) => !r.draft && Boolean(r.tag_name))
+    .map((r) => {
+      const version = r.tag_name.replace(/^v/i, "");
+      const isPrerelease = r.prerelease === true || !isStableSemver(version);
+      return {
+        version,
+        publishedAt: r.published_at ?? null,
+        link: r.html_url,
+        isPrerelease,
+      };
+    })
+    .sort((a, b) => {
+      if (a.publishedAt && b.publishedAt) {
+        return b.publishedAt.localeCompare(a.publishedAt);
+      }
+      return compareSemverDesc(a.version, b.version);
+    })
+    .slice(0, RECENT_LIMIT);
+
+  const headline = pickHeadline(recent);
+  if (!headline) {
+    throw new Error(`No Java SDK release found on ${JAVA_SDK_GITHUB_REPO}`);
+  }
+
+  return {
+    status: "success",
+    version: headline.entry.version,
+    publishedAt: headline.entry.publishedAt,
+    link: headline.entry.link,
+    isStable: headline.isStable,
+    recent,
+  };
+}
+
+async function fetchJavaSdkMavenDepsDev(): Promise<ReleaseSuccess> {
+  const res = await fetch(
+    `https://api.deps.dev/v3/systems/maven/packages/${encodeURIComponent(JAVA_SDK_MAVEN_COORDS)}`,
+  );
+  if (!res.ok) throw new Error(`deps.dev returned ${res.status}`);
+  const data = (await res.json()) as {
+    versions?: Array<{
+      versionKey?: {version?: string};
+      publishedAt?: string;
+      isDeprecated?: boolean;
+    }>;
+  };
+
+  const recent: ReleaseEntry[] = (data.versions ?? [])
+    .filter(
+      (
+        v,
+      ): v is {
+        versionKey: {version: string};
+        publishedAt?: string;
+        isDeprecated?: boolean;
+      } =>
+        v.isDeprecated !== true &&
+        typeof v.versionKey?.version === "string" &&
+        v.versionKey.version.length > 0,
+    )
+    .map((v) => ({
+      version: v.versionKey.version,
+      publishedAt: v.publishedAt ?? null,
+      link: `${JAVA_SDK_MAVEN_BASE_URL}/${v.versionKey.version}`,
+      isPrerelease: !isStableSemver(v.versionKey.version),
+    }))
+    .sort((a, b) => {
+      if (a.publishedAt && b.publishedAt) {
+        return b.publishedAt.localeCompare(a.publishedAt);
+      }
+      return compareSemverDesc(a.version, b.version);
+    })
+    .slice(0, RECENT_LIMIT);
+
+  const headline = pickHeadline(recent);
+  if (!headline) {
+    throw new Error("deps.dev returned no usable Maven versions");
+  }
+
+  return {
+    status: "success",
+    version: headline.entry.version,
+    publishedAt: headline.entry.publishedAt,
+    link: headline.entry.link,
+    isStable: headline.isStable,
+    recent,
+  };
+}
+
+async function fetchJavaSdk(): Promise<ReleaseResult> {
+  try {
+    return await fetchJavaSdkGitHubReleases();
+  } catch (primaryError) {
+    try {
+      return await fetchJavaSdkMavenDepsDev();
+    } catch {
+      return {status: "error", message: String(primaryError)};
+    }
+  }
+}
+
 export async function fetchReleases(): Promise<ReleasesData> {
-  const [githubCore, typescript, python, rust, go] = await Promise.all([
+  const [githubCore, typescript, python, rust, go, java] = await Promise.all([
     fetchGitHubCoreReleases(),
     fetchNpm(),
     fetchPyPI(),
     fetchCratesIo(),
     fetchGoProxy(),
+    fetchJavaSdk(),
   ]);
 
   return {
@@ -460,6 +598,7 @@ export async function fetchReleases(): Promise<ReleasesData> {
     python,
     rust,
     go,
+    java,
   };
 }
 
