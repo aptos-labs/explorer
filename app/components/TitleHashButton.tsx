@@ -19,6 +19,7 @@ import {useScamAddresses} from "../constants";
 import {useTranslation} from "../i18n";
 import {truncateAddress, truncateAddressMiddle} from "../pages/utils";
 import {getSemanticColors} from "../themes/colors/aptosBrandColors";
+import {radii} from "../themes/tokens";
 import {fontFamilyMono} from "../themes/typography";
 import {tryStandardizeAddress} from "../utils";
 
@@ -101,7 +102,8 @@ function HashButton({hash}: {hash: string}) {
             ? theme.palette.neutralShade.lighter
             : theme.palette.neutralShade.darker,
         display: "flex",
-        borderRadius: 1,
+        borderRadius: `${radii.sm}px`,
+        border: `1px solid ${theme.palette.divider}`,
         color: "inherit",
         padding: "0.15rem 0.5rem 0.15rem 1rem",
         "&:hover": {

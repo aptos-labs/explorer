@@ -29,7 +29,7 @@ const tooltipWrapperStyle = {
 const tooltipInnerStyle = {display: "inline-block"} as const;
 
 const valueGridStyle = {
-  fontSize: "0.8rem",
+  fontSize: "0.875rem",
   overflow: "hidden",
   wordBreak: "break-word",
   overflowWrap: "anywhere",

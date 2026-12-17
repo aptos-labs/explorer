@@ -1,8 +1,6 @@
-import {ErrorOutlineOutlined as ErrorOutline} from "@mui/icons-material";
-import {Stack, Typography, useTheme} from "@mui/material";
 import type React from "react";
 import {type ResponseError, ResponseErrorType} from "../../api/client";
-import ContentBox from "../../components/IndividualPageContent/ContentBox";
+import {ErrorState} from "../../components/ui";
 import {useTranslation} from "../../i18n";
 
 type ErrorProps = {
@@ -20,40 +18,10 @@ export default function AccountError({
   notFoundTitle,
   notFoundMessage,
 }: ErrorProps) {
-  const theme = useTheme();
   const {t} = useTranslation();
 
   const renderErrorContent = (title: string, message: React.ReactNode) => (
-    <ContentBox>
-      <Stack
-        direction="row"
-        spacing={2}
-        sx={{
-          alignItems: "flex-start",
-        }}
-      >
-        <ErrorOutline
-          sx={{
-            color: theme.palette.error.main,
-            fontSize: 28,
-            mt: 0.5,
-          }}
-        />
-        <Stack spacing={1} sx={{flex: 1}}>
-          <Typography variant="h6" color="error">
-            {title}
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            {message}
-          </Typography>
-        </Stack>
-      </Stack>
-    </ContentBox>
+    <ErrorState title={title} description={message} />
   );
 
   switch (error.type) {

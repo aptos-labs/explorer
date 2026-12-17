@@ -20,7 +20,7 @@ export default function BlockPage() {
   const height = params?.height;
   const actualHeight = parseInt(height ?? "", 10);
 
-  const {data, isLoading, error} = useGetBlockByHeight({
+  const {data, isLoading, error, refetch} = useGetBlockByHeight({
     height: actualHeight,
   });
 
@@ -29,7 +29,7 @@ export default function BlockPage() {
       <PageHeader />
       <Grid size={{xs: 12}}>
         {isLoading ? (
-          <Stack direction="column" spacing={4} sx={{marginTop: 2}}>
+          <Stack direction="column" spacing={3} sx={{marginTop: 2}}>
             <Stack direction="column" spacing={2} sx={{marginX: 1}}>
               <Skeleton variant="text" width={180} height={44} />
               <Skeleton variant="rounded" width={140} height={34} />
@@ -38,7 +38,13 @@ export default function BlockPage() {
             <ContentRowsSkeleton rows={8} />
           </Stack>
         ) : error ? (
-          <BlockError error={error} height={height ?? ""} />
+          <BlockError
+            error={error}
+            height={height ?? ""}
+            onRetry={() => {
+              void refetch();
+            }}
+          />
         ) : !data ? (
           <Alert severity="error" sx={{mt: 2}}>
             {t("notFound.blockLoadBody", {height: height ?? ""})}
@@ -48,7 +54,7 @@ export default function BlockPage() {
         ) : (
           <Stack
             direction="column"
-            spacing={4}
+            spacing={3}
             sx={{
               marginTop: 2,
             }}
