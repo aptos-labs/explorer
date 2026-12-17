@@ -2,6 +2,7 @@ import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   type AutocompleteRenderInputParams,
+  Box,
   CircularProgress,
   IconButton,
   InputAdornment,
@@ -9,6 +10,8 @@ import {
 } from "@mui/material";
 import type React from "react";
 import {useTranslation} from "../../../i18n";
+import {radii} from "../../../themes/tokens";
+import {fontFamilyMono} from "../../../themes/typography";
 import SearchHelperText from "./SearchHelperText";
 import {SEARCH_ICON_COLOR, SEARCH_INPUT_FONT_SIZE} from "./searchConstants";
 
@@ -77,9 +80,32 @@ export default function SearchInput({
                 <SearchIcon fontSize="large" color={SEARCH_ICON_COLOR} />
               </InputAdornment>
             ),
-            endAdornment: (loading || (hasValue && onClear)) && (
+            endAdornment: (
               <InputAdornment position="end">
                 {loading && <CircularProgress size={20} />}
+                {!loading && !hasValue && (
+                  <Box
+                    component="kbd"
+                    aria-hidden="true"
+                    sx={{
+                      display: {xs: "none", sm: "inline-flex"},
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minWidth: 24,
+                      height: 24,
+                      px: 0.75,
+                      fontFamily: fontFamilyMono,
+                      fontSize: "0.75rem",
+                      color: "text.secondary",
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: `${radii.xs}px`,
+                      userSelect: "none",
+                    }}
+                  >
+                    /
+                  </Box>
+                )}
                 {hasValue && onClear && (
                   <IconButton
                     size="small"

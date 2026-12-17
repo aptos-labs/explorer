@@ -20,7 +20,6 @@ import {
   Divider,
   IconButton,
   InputAdornment,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -28,6 +27,7 @@ import {
 import {useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {useGetCoinList} from "../../api/hooks/useGetCoinList";
+import {Surface} from "../../components/ui";
 import {
   useNetworkName,
   useNetworkValue,
@@ -35,6 +35,8 @@ import {
 } from "../../global-config/GlobalConfig";
 import {useTranslation} from "../../i18n";
 import {useAugmentToWithGlobalSearchParams, useNavigate} from "../../routing";
+import {radii} from "../../themes/tokens";
+import {fontFamilyMono} from "../../themes/typography";
 import {
   getLocalStorageWithExpiry,
   setLocalStorageWithExpiry,
@@ -441,6 +443,29 @@ export default function SearchWithResults({
             endAdornment: (
               <InputAdornment position="end">
                 {status === "loading" && <CircularProgress size={20} />}
+                {query.length === 0 && status !== "loading" && (
+                  <Box
+                    component="kbd"
+                    aria-hidden="true"
+                    sx={{
+                      display: {xs: "none", sm: "inline-flex"},
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minWidth: 24,
+                      height: 24,
+                      px: 0.75,
+                      fontFamily: fontFamilyMono,
+                      fontSize: "0.75rem",
+                      color: "text.secondary",
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: `${radii.xs}px`,
+                      userSelect: "none",
+                    }}
+                  >
+                    /
+                  </Box>
+                )}
                 {query.length > 0 && (
                   <IconButton
                     size="small"
@@ -459,7 +484,7 @@ export default function SearchWithResults({
             sx: {fontSize: SEARCH_INPUT_FONT_SIZE},
           },
         }}
-        sx={{"& .MuiOutlinedInput-root": {borderRadius: 2}}}
+        sx={{"& .MuiOutlinedInput-root": {borderRadius: `${radii.md}px`}}}
       />
       {/* Recent searches (shown when idle with saved history for this network) */}
       {!query.trim() && recentSearches.length > 0 && (
@@ -488,6 +513,7 @@ export default function SearchWithResults({
               }
               sx={{
                 maxWidth: 260,
+                borderRadius: `${radii.sm}px`,
                 "& .MuiChip-label": {
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -499,9 +525,9 @@ export default function SearchWithResults({
       )}
       {/* Inline results */}
       {(hasResults || isEmpty) && (
-        <Paper
-          variant="outlined"
-          sx={{mt: 1, borderRadius: 2, overflow: "hidden"}}
+        <Surface
+          padding="none"
+          sx={{mt: 1, overflow: "hidden"}}
           aria-label={t("common.searchResultsAria")}
           aria-live="polite"
         >
@@ -550,7 +576,7 @@ export default function SearchWithResults({
               </Box>
             ))
           )}
-        </Paper>
+        </Surface>
       )}
     </Box>
   );

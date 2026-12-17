@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Shell, tabs, search, and homepage architectural refresh**:
+  - Updated `Header` and `Footer` with unified `1px` architectural hairline borders and a tighter header height (`4rem`/`4.5rem`).
+  - Refreshed `StyledTabs` and `StyledTab` into a crisp `1px`-bordered segmented bar with logical RTL radii (`8px`), subtle hover highlights, and tighter vertical rhythm.
+  - Migrated `HomeNetworkStrip` onto the shared `StatTile` primitive and `TransactionStatus` onto `StatusBadge`.
+  - Updated landing and subpage search inputs with `Surface`/`radii.md` framing and a desktop `/` keyboard-shortcut hint badge when idle.
 - **Design system foundation and legacy layout cleanup**:
   - Added canonical architectural design tokens in `app/themes/tokens.ts` (`radii`, `surfacePadding`, `tabularNums`, `getSurfaceSx`, `getBadgeToneColors`) and tightened MUI theme defaults (`8px` architectural radii, flat `1px` hairline surfaces, `6px` button/input corners, crisp popover/dialog borders).
   - Added shared UI primitives under `app/components/ui/` (`Surface`, `StatTile`, `SectionHeader`, `StatusBadge`, `DataTableShell`, `EmptyState`, `ErrorState`), delegated `Card`, `CardOutline`, `ContentBox`, and `EmptyTabContent` to `Surface`/`EmptyState`, and documented the system in `docs/DESIGN_SYSTEM.md`.
