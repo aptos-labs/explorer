@@ -4,7 +4,6 @@ import {
   Box,
   IconButton,
   MenuItem,
-  Paper,
   Select,
   Stack,
   Table,
@@ -26,6 +25,7 @@ import GeneralTableBody from "../../components/Table/GeneralTableBody";
 import GeneralTableCell from "../../components/Table/GeneralTableCell";
 import GeneralTableHeaderCell from "../../components/Table/GeneralTableHeaderCell";
 import GeneralTableRow from "../../components/Table/GeneralTableRow";
+import {DataTableShell, EmptyState, Surface} from "../../components/ui";
 import {useTranslation} from "../../i18n";
 import {assertNever} from "../../utils";
 import LastEpochPerformanceTooltip from "./Components/LastEpochPerformanceTooltip";
@@ -287,7 +287,6 @@ const ValidatorCells = Object.freeze({
 
 // Mobile card component for validators
 function ValidatorCard({validator}: {validator: ValidatorData}) {
-  const theme = useTheme();
   const {t, locale, formatNumber} = useTranslation();
 
   const location =
@@ -296,13 +295,12 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
       : null;
 
   return (
-    <Paper
+    <Surface
+      padding="none"
       sx={{
         px: 2,
         py: 1.5,
         mb: 1,
-        backgroundColor: theme.palette.background.paper,
-        borderRadius: 2,
       }}
     >
       {/* Pool Address */}
@@ -382,7 +380,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
           </Box>
         )}
       </Stack>
-    </Paper>
+    </Surface>
   );
 }
 
@@ -434,16 +432,7 @@ export function ValidatorsTable() {
   const columns = DEFAULT_COLUMNS;
 
   if (sortedValidators.length === 0) {
-    return (
-      <Paper
-        variant="outlined"
-        sx={{px: 3, py: 4, textAlign: "center", borderRadius: 2}}
-      >
-        <Typography color="text.secondary">
-          {t("common.noValidatorsFound")}
-        </Typography>
-      </Paper>
-    );
+    return <EmptyState title={t("common.noValidatorsFound")} />;
   }
 
   // Mobile card view
@@ -502,7 +491,7 @@ export function ValidatorsTable() {
 
   // Desktop table view
   return (
-    <Box sx={{overflowX: "auto"}}>
+    <DataTableShell>
       <Table
         aria-label={t("common.validatorsAria")}
         data-entity-type="validator"
@@ -532,6 +521,6 @@ export function ValidatorsTable() {
           })}
         </GeneralTableBody>
       </Table>
-    </Box>
+    </DataTableShell>
   );
 }

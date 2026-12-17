@@ -3,13 +3,15 @@ import {IconButton, Stack, Typography, useTheme} from "@mui/material";
 import type React from "react";
 import {CardWithStyle} from "../../../components/Card";
 import StyledTooltip from "../../../components/StyledTooltip";
+import {tabularNums} from "../../../themes/tokens";
 
 function Data({children}: {children: React.ReactNode}) {
   return (
     <Typography
       sx={{
+        ...tabularNums,
         fontSize: 20,
-        fontWeight: 400,
+        fontWeight: 600,
       }}
     >
       {children}

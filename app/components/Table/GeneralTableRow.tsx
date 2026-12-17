@@ -25,28 +25,24 @@ export default function GeneralTableRow({
       cursor: clickDisabled ? undefined : "pointer",
       userSelect: isInteractive ? "none" : undefined,
       backgroundColor: theme.palette.background.paper,
+      transition: "background-color 120ms ease",
       "&:hover:not(:active)": clickDisabled
         ? undefined
         : {
-            filter: `${
-              theme.palette.mode === "dark"
-                ? "brightness(0.9)"
-                : "brightness(0.99)"
-            }`,
+            backgroundColor: theme.palette.action.hover,
           },
       "&:active": clickDisabled
         ? undefined
         : {
-            background: theme.palette.neutralShade.main,
-            transform: "translate(0,0.1rem)",
+            backgroundColor: theme.palette.action.selected,
           },
     }),
     [
       clickDisabled,
       isInteractive,
+      theme.palette.action.hover,
+      theme.palette.action.selected,
       theme.palette.background.paper,
-      theme.palette.mode,
-      theme.palette.neutralShade.main,
     ],
   );
 
