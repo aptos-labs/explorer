@@ -11,6 +11,7 @@ const RELEASE_META = [
   {key: "python" as const, name: "Python SDK", registry: "PyPI"},
   {key: "rust" as const, name: "Rust SDK", registry: "crates.io"},
   {key: "go" as const, name: "Go SDK", registry: "pkg.go.dev"},
+  {key: "java" as const, name: "Java SDK", registry: "Maven Central"},
 ];
 
 export default function SdksTab() {

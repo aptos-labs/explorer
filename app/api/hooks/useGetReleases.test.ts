@@ -2,6 +2,8 @@ import {afterEach, describe, expect, it, vi} from "vitest";
 import {
   cratesSparseIndexUrl,
   fetchReleases,
+  JAVA_SDK_GITHUB_REPO,
+  JAVA_SDK_MAVEN_COORDS,
   RUST_SDK_CRATE,
 } from "./useGetReleases";
 
@@ -100,7 +102,10 @@ describe("fetchReleases", () => {
               }),
           });
         }
-        if (host(url) === "api.github.com") {
+        if (
+          host(url) === "api.github.com" &&
+          new URL(url).pathname === "/repos/aptos-labs/aptos-core/releases"
+        ) {
           return Promise.resolve({
             ok: true,
             json: () =>
@@ -125,6 +130,49 @@ describe("fetchReleases", () => {
                     "https://github.com/aptos-labs/aptos-core/releases/tag/aptos-node-v1.20.0",
                   published_at: "2026-01-01T00:00:00Z",
                   prerelease: false,
+                },
+              ]),
+          });
+        }
+        if (
+          host(url) === "api.github.com" &&
+          new URL(url).pathname === `/repos/${JAVA_SDK_GITHUB_REPO}/releases`
+        ) {
+          return Promise.resolve({
+            ok: true,
+            json: () =>
+              Promise.resolve([
+                {
+                  tag_name: "v2.1.0-rc.1",
+                  html_url:
+                    "https://github.com/aptos-labs/japtos/releases/tag/v2.1.0-rc.1",
+                  published_at: "2026-12-17T00:00:00Z",
+                  prerelease: true,
+                  draft: false,
+                },
+                {
+                  tag_name: "v2.0.1",
+                  html_url:
+                    "https://github.com/aptos-labs/japtos/releases/tag/v2.0.1",
+                  published_at: "2026-12-16T17:57:30Z",
+                  prerelease: false,
+                  draft: false,
+                },
+                {
+                  tag_name: "v2.0.0",
+                  html_url:
+                    "https://github.com/aptos-labs/japtos/releases/tag/v2.0.0",
+                  published_at: "2026-12-04T22:52:16Z",
+                  prerelease: false,
+                  draft: false,
+                },
+                {
+                  tag_name: "v3.0.0-draft",
+                  html_url:
+                    "https://github.com/aptos-labs/japtos/releases/tag/v3.0.0-draft",
+                  published_at: "2026-12-18T00:00:00Z",
+                  prerelease: false,
+                  draft: true,
                 },
               ]),
           });
@@ -194,6 +242,21 @@ describe("fetchReleases", () => {
     if (result.node.status === "success") {
       expect(result.node.version).toBe("v1.20.0");
       expect(result.node.isStable).toBe(true);
+    }
+
+    expect(result.java.status).toBe("success");
+    if (result.java.status === "success") {
+      expect(result.java.version).toBe("2.0.1");
+      expect(result.java.isStable).toBe(true);
+      expect(result.java.publishedAt).toBe("2026-12-16T17:57:30Z");
+      expect(result.java.link).toBe(
+        "https://github.com/aptos-labs/japtos/releases/tag/v2.0.1",
+      );
+      expect(result.java.recent.map((r) => r.version)).toEqual([
+        "2.1.0-rc.1",
+        "2.0.1",
+        "2.0.0",
+      ]);
     }
   });
 
@@ -448,6 +511,96 @@ describe("fetchReleases", () => {
     expect(result.rust.status).toBe("error");
     if (result.rust.status === "error") {
       expect(result.rust.message).toContain("Failed to fetch");
+    }
+  });
+
+  it("falls back to deps.dev Maven Central metadata when Java SDK GitHub Releases fails", async () => {
+    const requestedCalls: Array<{url: string; init?: RequestInit}> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        requestedCalls.push({url, init});
+        if (
+          host(url) === "api.github.com" &&
+          new URL(url).pathname === `/repos/${JAVA_SDK_GITHUB_REPO}/releases`
+        ) {
+          return Promise.resolve({ok: false, status: 403});
+        }
+        if (host(url) === "api.deps.dev") {
+          return Promise.resolve({
+            ok: true,
+            json: () =>
+              Promise.resolve({
+                versions: [
+                  {
+                    versionKey: {version: "1.1.8"},
+                    publishedAt: "2025-11-13T14:43:06Z",
+                    isDeprecated: true,
+                  },
+                  {
+                    versionKey: {version: "1.2.0"},
+                    publishedAt: "2025-11-20T23:12:32Z",
+                    isDeprecated: false,
+                  },
+                  {
+                    versionKey: {version: "2.0.1"},
+                    publishedAt: "2026-12-16T18:53:06Z",
+                    isDeprecated: false,
+                  },
+                ],
+              }),
+          });
+        }
+        return Promise.resolve({ok: false, status: 404});
+      }),
+    );
+
+    const result = await fetchReleases();
+
+    const depsCall = requestedCalls.find(
+      (c) =>
+        c.url ===
+        `https://api.deps.dev/v3/systems/maven/packages/${encodeURIComponent(JAVA_SDK_MAVEN_COORDS)}`,
+    );
+    expect(depsCall).toBeDefined();
+    expect(depsCall?.init).toBeUndefined();
+
+    expect(result.java.status).toBe("success");
+    if (result.java.status === "success") {
+      expect(result.java.version).toBe("2.0.1");
+      expect(result.java.isStable).toBe(true);
+      expect(result.java.publishedAt).toBe("2026-12-16T18:53:06Z");
+      expect(result.java.link).toBe(
+        "https://central.sonatype.com/artifact/io.github.aptos-labs/japtos/2.0.1",
+      );
+      expect(result.java.recent.map((r) => r.version)).toEqual([
+        "2.0.1",
+        "1.2.0",
+      ]);
+    }
+  });
+
+  it("returns error for Java SDK when both GitHub Releases and deps.dev fail", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (
+          host(url) === "api.github.com" &&
+          new URL(url).pathname === `/repos/${JAVA_SDK_GITHUB_REPO}/releases`
+        ) {
+          return Promise.resolve({ok: false, status: 502});
+        }
+        if (host(url) === "api.deps.dev") {
+          return Promise.resolve({ok: false, status: 503});
+        }
+        return Promise.resolve({ok: false, status: 404});
+      }),
+    );
+
+    const result = await fetchReleases();
+    expect(result.java.status).toBe("error");
+    if (result.java.status === "error") {
+      expect(result.java.message).toContain("502");
     }
   });
 });
