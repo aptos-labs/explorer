@@ -838,6 +838,10 @@ export const pl = {
     actionsTooltip:
       "Interpretacje transakcji wyselekcjonowane przez społeczność.",
     typesTitle: "Typy transakcji",
+    balanceChange: {
+      aggregated: "Zagregowane",
+      nonAggregated: "Niezagregowane",
+    },
     status: {
       success: "Sukces",
       fail: "Niepowodzenie",

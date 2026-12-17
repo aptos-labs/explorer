@@ -825,6 +825,10 @@ export const am = {
     apiLinkLabel: "ግብይት {hash}",
     actionsTooltip: "በማህበረሰብ የተሰበሰቡ የግብይቱ ትርጓሜዎች።",
     typesTitle: "የግብይት አይነቶች",
+    balanceChange: {
+      aggregated: "የተጠቃለለ",
+      nonAggregated: "ያልተጠቃለለ",
+    },
     status: {
       success: "ተሳክቷል",
       fail: "አልተሳካም",

@@ -836,6 +836,10 @@ export const tr = {
     apiLinkLabel: "İşlem {hash}",
     actionsTooltip: "İşlemin topluluk tarafından derlenen yorumları.",
     typesTitle: "İşlem Türleri",
+    balanceChange: {
+      aggregated: "Birleştirilmiş",
+      nonAggregated: "Birleştirilmemiş",
+    },
     status: {
       success: "Başarılı",
       fail: "Başarısız",

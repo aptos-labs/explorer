@@ -178,24 +178,25 @@ export default function VerificationBanner({
             ? t("verified.banner.recognizedBody")
             : t("verified.banner.unverifiedBody")}
         </Box>
-        <Link to="/verification" sx={{textDecoration: "none", flexShrink: 0}}>
-          <Button
-            variant="contained"
-            color="warning"
-            size="small"
-            endIcon={<OpenInNew fontSize="small" />}
-            sx={{
-              fontWeight: 700,
-              textTransform: "none",
-              whiteSpace: "nowrap",
-              borderRadius: 2,
-              px: 2.5,
-              py: 0.75,
-            }}
-          >
-            {t("verified.banner.getVerified")}
-          </Button>
-        </Link>
+        <Button
+          component={Link}
+          to="/verification"
+          variant="contained"
+          color="warning"
+          size="small"
+          endIcon={<OpenInNew fontSize="small" />}
+          sx={{
+            fontWeight: 700,
+            textTransform: "none",
+            whiteSpace: "nowrap",
+            textDecoration: "none",
+            flexShrink: 0,
+            px: 2.5,
+            py: 0.75,
+          }}
+        >
+          {t("verified.banner.getVerified")}
+        </Button>
       </Stack>
     </Alert>
   );

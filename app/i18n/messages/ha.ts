@@ -837,6 +837,10 @@ export const ha = {
     apiLinkLabel: "Ma'amala {hash}",
     actionsTooltip: "Fassara na ma'amala da al'umma ta tsara.",
     typesTitle: "Nau'o'in ma'amala",
+    balanceChange: {
+      aggregated: "Haɗaɗɗe",
+      nonAggregated: "Ba haɗaɗɗe ba",
+    },
     status: {
       success: "Nasara",
       fail: "Gaza",

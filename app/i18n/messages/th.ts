@@ -826,6 +826,10 @@ export const th = {
     apiLinkLabel: "ธุรกรรม {hash}",
     actionsTooltip: "การตีความธุรกรรมที่ชุมชนรวบรวม",
     typesTitle: "ประเภทธุรกรรม",
+    balanceChange: {
+      aggregated: "รวมยอด",
+      nonAggregated: "ไม่รวมยอด",
+    },
     status: {
       success: "สำเร็จ",
       fail: "ล้มเหลว",

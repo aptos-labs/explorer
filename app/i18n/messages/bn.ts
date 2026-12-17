@@ -830,6 +830,10 @@ export const bn = {
     apiLinkLabel: "লেনদেন {hash}",
     actionsTooltip: "সম্প্রদায়-নির্বাচিত লেনদেনের ব্যাখ্যা।",
     typesTitle: "লেনদেনের প্রকার",
+    balanceChange: {
+      aggregated: "একত্রিত",
+      nonAggregated: "একত্রিত নয়",
+    },
     status: {
       success: "সফল",
       fail: "ব্যর্থ",

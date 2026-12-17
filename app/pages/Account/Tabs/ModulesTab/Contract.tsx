@@ -1038,18 +1038,15 @@ function RunContractForm({
                             {transactionResponse.transactionHash.slice(0, 20)}
                             ...
                           </Typography>
-                          <Link
+                          <Button
+                            component={Link}
                             to={`/txn/${transactionResponse.transactionHash}/overview`}
-                            color="primary"
+                            size="small"
+                            variant="outlined"
+                            endIcon={<OpenInNew fontSize="small" />}
                           >
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              endIcon={<OpenInNew fontSize="small" />}
-                            >
-                              {t("common.view")}
-                            </Button>
-                          </Link>
+                            {t("common.view")}
+                          </Button>
                         </Stack>
                       )}
                   </Box>

@@ -839,6 +839,10 @@ export const nl = {
     actionsTooltip:
       "Door de community samengestelde interpretaties van de transactie.",
     typesTitle: "Transactietypen",
+    balanceChange: {
+      aggregated: "Geaggregeerd",
+      nonAggregated: "Niet geaggregeerd",
+    },
     status: {
       success: "Succes",
       fail: "Mislukt",

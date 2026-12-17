@@ -831,6 +831,10 @@ export const ko = {
     apiLinkLabel: "트랜잭션 {hash}",
     actionsTooltip: "커뮤니티가 큐레이션한 트랜잭션 해석입니다.",
     typesTitle: "트랜잭션 유형",
+    balanceChange: {
+      aggregated: "집계",
+      nonAggregated: "개별",
+    },
     status: {
       success: "성공",
       fail: "실패",

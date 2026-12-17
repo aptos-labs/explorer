@@ -841,6 +841,10 @@ export const zu = {
     apiLinkLabel: "Ukuthengiselana {hash}",
     actionsTooltip: "Izincazelo zomphakathi zokuthengiselana.",
     typesTitle: "Izinhlobo Zokuthengiselana",
+    balanceChange: {
+      aggregated: "Okuhlanganisiwe",
+      nonAggregated: "Okungahlanganisiwe",
+    },
     status: {
       success: "Impumelelo",
       fail: "Ukuhluleka",

@@ -835,6 +835,10 @@ export const ur = {
     apiLinkLabel: "ٹرانزیکشن {hash}",
     actionsTooltip: "کمیونٹی کی مرتب کردہ ٹرانزیکشن کی تشریحات۔",
     typesTitle: "ٹرانزیکشن اقسام",
+    balanceChange: {
+      aggregated: "مجموعی",
+      nonAggregated: "غیر مجموعی",
+    },
     status: {
       success: "کامیاب",
       fail: "ناکام",

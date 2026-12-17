@@ -18,7 +18,6 @@ import {
   Divider,
   IconButton,
   MenuItem,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -28,6 +27,7 @@ import {useEffect, useRef, useState} from "react";
 import useSubmitTransaction from "../../api/hooks/useSubmitTransaction";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
 import StyledTooltip from "../../components/StyledTooltip";
+import {Surface} from "../../components/ui";
 import {WalletConnector} from "../../components/WalletConnector";
 import {useWallet} from "../../context/wallet-adapter";
 import {useNetworkName, useSdkV2Client} from "../../global-config/GlobalConfig";
@@ -347,14 +347,7 @@ function ScriptForm() {
   );
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 3,
-        bgcolor: theme.palette.background.paper,
-        borderRadius: 2,
-      }}
-    >
+    <Surface padding="md">
       <Stack spacing={3}>
         {/* Script bytecode */}
         <Box>
@@ -723,7 +716,7 @@ function ScriptForm() {
           </Stack>
         )}
       </Stack>
-    </Paper>
+    </Surface>
   );
 }
 
