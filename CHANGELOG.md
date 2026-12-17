@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Final accessibility, Aptos typography, and analytics polish**:
+  - Added accessible `aria-label` and tooltips to icon-only code expand buttons (`CodeSnippet`, `MovePackageManifest`, `ScriptBytecodeDecompiler`) and `TableTooltip` open/close controls; wrapped remaining bare tooltip icons (`BalanceCard`, `Account/Title`, `FeatureFlagsTable`) in keyboard-focusable `IconButton`s; and added an accessible label to `ChartRangeDaysSelect`.
+  - Replaced all remaining bare `fontFamily: "monospace"` overrides across 21 files with the Aptos `fontFamilyMono` (`IBM Plex Mono`) token and replaced raw `"green"`/`"red"` vote colors in `MultisigTab` with theme semantic status colors.
+  - Replaced `window.location.reload()` retry links in `Account/Tabs/InfoTab` with React Query `refetch()` calls and preserved sub-unit decimal precision in `DailyGasConsumptionChart` and `DailyAvgGasUnitPriceChart` tooltips.
 - **i18n, RTL, and visual polish pass**:
   - Localized remaining hardcoded English copy in `CoinBalanceChangeTable` (mobile details dialog labels and close button `aria-label`), `Transaction` empty-response alert, and `Block` empty-response alert using existing translated catalog keys across all 31 shipped locales.
   - Improved RTL layout polish: flipped `GoBack` arrow direction and spacing for RTL locales, used logical `marginInlineEnd` on `StyledTab` icons, and anchored the Settings API-key info popover to `right` in RTL locales.

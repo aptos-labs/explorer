@@ -7,6 +7,8 @@ import ContentRow from "../../../components/IndividualPageContent/ContentRow";
 import IntegerValue from "../../../components/IndividualPageContent/ContentValue/IntegerValue";
 import JsonViewCard from "../../../components/IndividualPageContent/JsonViewCard";
 import {useTranslation} from "../../../i18n";
+import {getSemanticColors} from "../../../themes/colors/aptosBrandColors";
+import {fontFamilyMono} from "../../../themes/typography";
 
 const MULTISIG_ACCOUNT_RESOURCE = "0x1::multisig_account::MultisigAccount";
 
@@ -138,7 +140,7 @@ function MultisigContent({
       <ContentRow
         titleKey="fields.resourceType"
         value={
-          <Typography variant="body1" sx={{fontFamily: "monospace"}}>
+          <Typography variant="body1" sx={{fontFamily: fontFamilyMono}}>
             {multisigResource.type}
           </Typography>
         }
@@ -297,8 +299,12 @@ function MultisigContent({
                                   variant="body2"
                                   sx={{
                                     ml: 2,
-                                    fontFamily: "monospace",
-                                    color: vote.value ? "green" : "red",
+                                    fontFamily: fontFamilyMono,
+                                    color: vote.value
+                                      ? getSemanticColors(theme.palette.mode)
+                                          .status.success
+                                      : getSemanticColors(theme.palette.mode)
+                                          .status.error,
                                   }}
                                 >
                                   {vote.key}:{" "}

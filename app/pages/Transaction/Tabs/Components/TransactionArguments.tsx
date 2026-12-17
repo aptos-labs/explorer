@@ -20,9 +20,10 @@ import {
   useTheme,
 } from "@mui/material";
 import {useCallback, useState} from "react";
-import {useTranslation} from "../../../../i18n";
 import type {Types} from "~/types/aptos";
 import {useGetAccountModule} from "../../../../api/hooks/useGetAccountModule";
+import {useTranslation} from "../../../../i18n";
+import {fontFamilyMono} from "../../../../themes/typography";
 import {
   extractEntryFunctionPayload,
   generateCliCommand,
@@ -85,7 +86,7 @@ function ArgumentCard({
       <Typography
         variant="body2"
         sx={{
-          fontFamily: "monospace",
+          fontFamily: fontFamilyMono,
           fontSize: "0.8rem",
           overflowWrap: "anywhere",
           wordBreak: "break-all",
@@ -306,7 +307,7 @@ export default function TransactionArguments({
                           <TableCell
                             sx={{
                               ...cellSx,
-                              fontFamily: "monospace",
+                              fontFamily: fontFamilyMono,
                               borderBottom: `1px solid ${theme.palette.divider}`,
                               overflowWrap: "anywhere",
                             }}
@@ -453,7 +454,7 @@ export default function TransactionArguments({
                           <TableCell
                             sx={{
                               ...cellSx,
-                              fontFamily: "monospace",
+                              fontFamily: fontFamilyMono,
                               overflowWrap: "anywhere",
                               wordBreak: "break-all",
                               borderBottom: `1px solid ${theme.palette.divider}`,
@@ -525,7 +526,7 @@ export default function TransactionArguments({
                       : "rgba(0,0,0,0.04)",
                   borderRadius: 1,
                   padding: 2,
-                  fontFamily: "monospace",
+                  fontFamily: fontFamilyMono,
                   fontSize: "0.75rem",
                   whiteSpace: "pre-wrap",
                   overflowWrap: "anywhere",

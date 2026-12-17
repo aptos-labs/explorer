@@ -11,16 +11,17 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import {useState} from "react";
 import type * as React from "react";
+import {useState} from "react";
+import {useTranslation} from "../../../../i18n";
 import {getSemanticColors} from "../../../../themes/colors/aptosBrandColors";
+import {fontFamilyMono} from "../../../../themes/typography";
+import {paymentFlowToMermaid} from "../../payments/mermaid";
 import type {
   PaymentFlowEdge,
   PaymentFlowGraph,
   PaymentKind,
 } from "../../payments/types";
-import {useTranslation} from "../../../../i18n";
-import {paymentFlowToMermaid} from "../../payments/mermaid";
 
 function edgeColor(
   kind: PaymentKind | "fee",
@@ -200,7 +201,7 @@ export default function PaymentFlowDiagram({
                 pr: 5,
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
-                fontFamily: "monospace",
+                fontFamily: fontFamilyMono,
                 fontSize: 13,
               }}
             >

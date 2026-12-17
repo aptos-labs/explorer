@@ -11,12 +11,13 @@ import {
 } from "@mui/material";
 import {useState} from "react";
 import {Banner} from "../../../components/Banner";
-import {useTranslation} from "../../../i18n";
 import StyledDialog from "../../../components/StyledDialog";
 import {
   getDefunctProtocol,
   getWithdrawalPlugin,
 } from "../../../data/defunctProtocols";
+import {useTranslation} from "../../../i18n";
+import {fontFamilyMono} from "../../../themes/typography";
 import type {WithdrawalPlugin} from "../../../types/defunctProtocol";
 import {MIN_OWNER_WITHDRAWAL_PERCENT} from "../../../types/defunctProtocol";
 
@@ -171,7 +172,7 @@ function WithdrawalDialog({
           <Typography
             variant="body2"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
               fontSize: "0.75rem",
               maxWidth: 280,
               textAlign: "right",

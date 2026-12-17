@@ -681,14 +681,14 @@ export default function ModuleDiffView({
               size="small"
               color="success"
               variant="outlined"
-              sx={{fontFamily: "monospace"}}
+              sx={{fontFamily: fontFamilyMono}}
             />
             <Chip
               label={`-${stats.removed}`}
               size="small"
               color="error"
               variant="outlined"
-              sx={{fontFamily: "monospace"}}
+              sx={{fontFamily: fontFamilyMono}}
             />
             <Typography
               variant="caption"

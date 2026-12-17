@@ -1,5 +1,5 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import {Box, Link, Stack, Typography} from "@mui/material";
+import {Box, IconButton, Link, Stack, Typography} from "@mui/material";
 import {
   PageMetadata,
   type PageType,
@@ -209,13 +209,13 @@ export default function AccountTitle({
               }
               arrow
             >
-              <InfoOutlinedIcon
-                sx={{
-                  fontSize: 18,
-                  color: "info.main",
-                  cursor: "help",
-                }}
-              />
+              <IconButton
+                size="small"
+                aria-label={t("pages.account.daaLearnMoreLink")}
+                sx={{p: 0.25, color: "info.main"}}
+              >
+                <InfoOutlinedIcon sx={{fontSize: 18}} />
+              </IconButton>
             </StyledTooltip>
           </Box>
           <Stack spacing={1}>

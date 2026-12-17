@@ -52,6 +52,7 @@ import {
 } from "../../../../global-config/GlobalConfig";
 import {englishT, type TFunction, useTranslation} from "../../../../i18n";
 import {Link, useNavigate} from "../../../../routing";
+import {fontFamilyMono} from "../../../../themes/typography";
 import {
   encodeInputArgsForViewRequest,
   extractFunctionParamNames,
@@ -1029,7 +1030,7 @@ function RunContractForm({
                           <Typography
                             variant="body2"
                             sx={{
-                              fontFamily: "monospace",
+                              fontFamily: fontFamilyMono,
                               overflow: "hidden",
                               textOverflow: "ellipsis",
                             }}
@@ -1185,7 +1186,7 @@ function StructFieldRow({fieldKey, value}: {fieldKey: string; value: unknown}) {
       <Typography
         component="span"
         sx={{
-          fontFamily: "monospace",
+          fontFamily: fontFamilyMono,
           fontSize: 13,
           color: "info.main",
           fontWeight: 600,
@@ -1197,7 +1198,7 @@ function StructFieldRow({fieldKey, value}: {fieldKey: string; value: unknown}) {
       <Typography
         component="span"
         sx={{
-          fontFamily: "monospace",
+          fontFamily: fontFamilyMono,
           fontSize: 13,
           flex: 1,
           wordBreak: "break-word",
@@ -1420,7 +1421,7 @@ function ReadContractForm({
                               key={idx}
                               component="pre"
                               sx={{
-                                fontFamily: "monospace",
+                                fontFamily: fontFamilyMono,
                                 fontSize: 13,
                                 whiteSpace: "pre-wrap",
                                 wordBreak: "break-word",
@@ -1643,7 +1644,7 @@ function SimulationResultDisplay({result}: {result: unknown[]}) {
           <Typography
             component="pre"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
               fontSize: 12,
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
@@ -1939,7 +1940,7 @@ function ContractForm({
                   ? "rgba(255,255,255,0.03)"
                   : "rgba(0,0,0,0.02)",
               borderRadius: 1,
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
               fontSize: 13,
               overflow: "auto",
             }}
@@ -2118,7 +2119,7 @@ function ContractForm({
                     size="small"
                     slotProps={{
                       input: {
-                        sx: {fontFamily: "monospace", fontSize: 13},
+                        sx: {fontFamily: fontFamilyMono, fontSize: 13},
                       },
                     }}
                   />
@@ -2152,7 +2153,7 @@ function ContractForm({
                               component="span"
                               variant="caption"
                               sx={{
-                                fontFamily: "monospace",
+                                fontFamily: fontFamilyMono,
                                 color: "text.secondary",
                               }}
                             >

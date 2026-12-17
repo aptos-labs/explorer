@@ -60,12 +60,14 @@ export default function InfoTab({
     data: objectRefs,
     isLoading: refsLoading,
     error: refsError,
+    refetch: refetchObjectRefs,
   } = useGetObjectRefs(address, {enabled: !!objectData});
 
   const {
     data: keyTypeResult,
     isLoading: keyTypeLoading,
     error: keyTypeError,
+    refetch: refetchKeyType,
   } = useGetAccountKeyType(address, accountData?.sequence_number, {
     enabled: !!accountData,
   });
@@ -132,10 +134,12 @@ export default function InfoTab({
           <Link
             component="button"
             variant="body2"
-            onClick={() => window.location.reload()}
+            onClick={() => {
+              void refetchKeyType();
+            }}
             sx={{verticalAlign: "baseline"}}
           >
-            Retry
+            {t("common.tryAgain")}
           </Link>
         </Typography>
       );
@@ -273,7 +277,9 @@ export default function InfoTab({
           <Link
             component="button"
             variant="body2"
-            onClick={() => window.location.reload()}
+            onClick={() => {
+              void refetchKeyType();
+            }}
             sx={{verticalAlign: "baseline"}}
           >
             {t("common.tryAgain")}
@@ -518,10 +524,12 @@ export default function InfoTab({
               <Link
                 component="button"
                 variant="body2"
-                onClick={() => window.location.reload()}
+                onClick={() => {
+                  void refetchObjectRefs();
+                }}
                 sx={{verticalAlign: "baseline"}}
               >
-                Retry
+                {t("common.tryAgain")}
               </Link>
             </Typography>
           ) : (

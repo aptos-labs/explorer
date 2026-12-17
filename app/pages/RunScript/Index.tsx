@@ -219,7 +219,7 @@ function SimulationResultDisplay({result}: {result: unknown[]}) {
           <Typography
             component="pre"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
               fontSize: 12,
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
@@ -428,7 +428,7 @@ function ScriptForm() {
                     fullWidth
                     size="small"
                     slotProps={{
-                      input: {sx: {fontFamily: "monospace", fontSize: 13}},
+                      input: {sx: {fontFamily: fontFamilyMono, fontSize: 13}},
                     }}
                   />
                   <IconButton
@@ -527,7 +527,7 @@ function ScriptForm() {
                       size="small"
                       sx={{minWidth: 180}}
                       slotProps={{
-                        input: {sx: {fontFamily: "monospace", fontSize: 13}},
+                        input: {sx: {fontFamily: fontFamilyMono, fontSize: 13}},
                       }}
                     />
                   )}
@@ -662,7 +662,7 @@ function ScriptForm() {
                           <Typography
                             variant="body2"
                             sx={{
-                              fontFamily: "monospace",
+                              fontFamily: fontFamilyMono,
                               overflow: "hidden",
                               textOverflow: "ellipsis",
                             }}

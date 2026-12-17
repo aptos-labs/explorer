@@ -16,6 +16,7 @@ import {useCallback, useRef, useState} from "react";
 import type {FunctionFilterParams} from "../../../api/hooks/useFunctionFilter";
 import {LearnMoreTooltip} from "../../../components/IndividualPageContent/LearnMoreTooltip";
 import {useTranslation} from "../../../i18n";
+import {fontFamilyMono} from "../../../themes/typography";
 
 type FunctionFilterProps = {
   value: FunctionFilterParams;
@@ -138,7 +139,7 @@ function FilterField({
             </InputAdornment>
           ) : null,
           sx: {
-            fontFamily: "monospace",
+            fontFamily: fontFamilyMono,
             fontSize: "0.875rem",
           },
         },

@@ -39,6 +39,7 @@ function useStartingLineNumber(sourceCode?: string) {
 }
 
 function ExpandCode({sourceCode}: {sourceCode: string | undefined}) {
+  const {t} = useTranslation();
   const theme = useTheme();
   const semanticColors = getSemanticColors(theme.palette.mode);
   const {selectedModuleName} = useModulesPathParams();
@@ -65,21 +66,28 @@ function ExpandCode({sourceCode}: {sourceCode: string | undefined}) {
     }
   });
 
+  const expandLabel = `${t("common.view")} ${t("modules.code")}`;
+
   return (
     <Box>
-      <Button
-        variant="outlined"
-        onClick={handleOpenModal}
-        disabled={!sourceCode}
-        sx={{
-          height: "2rem",
-          width: "2rem",
-          minWidth: "unset",
-          borderRadius: "0.5rem",
-        }}
-      >
-        <OpenInFull style={{height: "1.25rem", width: "1.25rem"}} />
-      </Button>
+      <StyledTooltip title={expandLabel}>
+        <span>
+          <Button
+            variant="outlined"
+            aria-label={expandLabel}
+            onClick={handleOpenModal}
+            disabled={!sourceCode}
+            sx={{
+              height: "2rem",
+              width: "2rem",
+              minWidth: "unset",
+              borderRadius: "0.5rem",
+            }}
+          >
+            <OpenInFull style={{height: "1.25rem", width: "1.25rem"}} />
+          </Button>
+        </span>
+      </StyledTooltip>
       <Modal
         open={isModalOpen}
         onClose={handleCloseModal}

@@ -43,6 +43,8 @@ import {getFormattedBalanceStr} from "../../../components/IndividualPageContent/
 import GeneralTableCell from "../../../components/Table/GeneralTableCell";
 import GeneralTableHeaderCell from "../../../components/Table/GeneralTableHeaderCell";
 import GeneralTableRow from "../../../components/Table/GeneralTableRow";
+import {useTranslation} from "../../../i18n";
+import {fontFamilyMono} from "../../../themes/typography";
 import {isValidAccountAddress} from "../../../utils";
 import type {
   BulkOrderLeg,
@@ -59,7 +61,6 @@ import {
   parseDecibelTransaction,
 } from "../../../utils/decibel";
 import {findCoinData} from "../utils";
-import {useTranslation} from "../../../i18n";
 
 const ORDER_TYPE_ICONS: Record<string, React.ReactElement> = {
   limit: <ListAltOutlinedIcon fontSize="small" />,
@@ -114,7 +115,7 @@ function TruncatedCopyId({value}: {value: string}) {
         <Typography
           variant="body2"
           component="span"
-          sx={{fontFamily: "monospace"}}
+          sx={{fontFamily: fontFamilyMono}}
         >
           {truncated}
         </Typography>
@@ -191,7 +192,7 @@ function SafeAccountLink({hash}: {hash: string}) {
     return <HashButton hash={hash} type={HashType.ACCOUNT} size="small" />;
   }
   return (
-    <Typography variant="body2" sx={{fontFamily: "monospace"}}>
+    <Typography variant="body2" sx={{fontFamily: fontFamilyMono}}>
       {hash}
     </Typography>
   );
@@ -228,7 +229,7 @@ function formatDecibelSize(
 
 function MonoText({children}: {children: React.ReactNode}) {
   return (
-    <Typography variant="body2" sx={{fontFamily: "monospace"}}>
+    <Typography variant="body2" sx={{fontFamily: fontFamilyMono}}>
       {children}
     </Typography>
   );

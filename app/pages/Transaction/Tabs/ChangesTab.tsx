@@ -23,6 +23,7 @@ import {
   objectCoreResource,
   tokenV2Address,
 } from "../../../constants";
+import {fontFamilyMono} from "../../../themes/typography";
 
 type ChangesTabProps = {
   transaction: Types.Transaction;
@@ -167,7 +168,7 @@ function DecodedValueDisplay({value}: {value: unknown}) {
     <Typography
       variant="body2"
       sx={{
-        fontFamily: "monospace",
+        fontFamily: fontFamilyMono,
         fontSize: "0.85rem",
         wordBreak: "break-all",
       }}
@@ -213,7 +214,7 @@ function TableItemDetails({
                     sx={{
                       color: mutedColor,
                       fontSize: "0.75rem",
-                      fontFamily: "monospace",
+                      fontFamily: fontFamilyMono,
                       wordBreak: "break-all",
                     }}
                   >
@@ -247,7 +248,7 @@ function TableItemDetails({
                 label={change.data.key_type}
                 size="small"
                 variant="outlined"
-                sx={{fontFamily: "monospace", fontSize: "0.75rem"}}
+                sx={{fontFamily: fontFamilyMono, fontSize: "0.75rem"}}
               />
             }
           />
@@ -264,7 +265,7 @@ function TableItemDetails({
                   label={change.data.value_type}
                   size="small"
                   variant="outlined"
-                  sx={{fontFamily: "monospace", fontSize: "0.75rem"}}
+                  sx={{fontFamily: fontFamilyMono, fontSize: "0.75rem"}}
                 />
               }
             />
@@ -283,7 +284,7 @@ function TableItemDetails({
           <Box
             component="span"
             sx={{
-              fontFamily: "monospace",
+              fontFamily: fontFamilyMono,
               fontSize: "0.75rem",
               color: hasDecodedData ? mutedColor : "inherit",
               wordBreak: "break-all",
@@ -300,7 +301,7 @@ function TableItemDetails({
             <Box
               component="span"
               sx={{
-                fontFamily: "monospace",
+                fontFamily: fontFamilyMono,
                 fontSize: "0.75rem",
                 color: hasDecodedData ? mutedColor : "inherit",
                 wordBreak: "break-all",

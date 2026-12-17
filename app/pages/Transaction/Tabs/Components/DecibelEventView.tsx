@@ -27,8 +27,9 @@ import {
   ResponsiveKeyValueRow,
   ResponsiveKeyValueTable,
 } from "../../../../components/Table/ResponsiveKeyValueTable";
-import {DECIBEL_CONTRACTS} from "../../../../utils/decibel";
 import {useTranslation} from "../../../../i18n";
+import {fontFamilyMono} from "../../../../themes/typography";
+import {DECIBEL_CONTRACTS} from "../../../../utils/decibel";
 
 // ---------------------------------------------------------------------------
 // Detection
@@ -196,7 +197,7 @@ function extractVecFirst(val: unknown): unknown | undefined {
 
 function MonoText({children}: {children: React.ReactNode}) {
   return (
-    <Typography variant="body2" sx={{fontFamily: "monospace"}}>
+    <Typography variant="body2" sx={{fontFamily: fontFamilyMono}}>
       {children}
     </Typography>
   );
