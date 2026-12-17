@@ -834,6 +834,10 @@ export const ja = {
     apiLinkLabel: "トランザクション {hash}",
     actionsTooltip: "コミュニティが整理したトランザクションの解釈です。",
     typesTitle: "トランザクション種別",
+    balanceChange: {
+      aggregated: "集計",
+      nonAggregated: "非集計",
+    },
     status: {
       success: "成功",
       fail: "失敗",

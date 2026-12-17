@@ -829,6 +829,10 @@ export const ar = {
     apiLinkLabel: "المعاملة {hash}",
     actionsTooltip: "تفسيرات مجتمعية للمعاملة.",
     typesTitle: "أنواع المعاملات",
+    balanceChange: {
+      aggregated: "مجمّع",
+      nonAggregated: "غير مجمّع",
+    },
     status: {
       success: "نجاح",
       fail: "فشل",

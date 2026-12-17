@@ -11,12 +11,10 @@ import {
   CircularProgress,
   IconButton,
   Link,
-  Paper,
   Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Tooltip,
@@ -33,6 +31,7 @@ import {
 } from "../../api/hooks/aptosFeatureFlags";
 import {useAptosFeatureFlagUpstreamNames} from "../../api/hooks/useAptosFeatureFlagUpstreamNames";
 import {useGetNetworkStatus} from "../../api/hooks/useGetNetworkStatus";
+import {DataTableShell} from "../../components/ui";
 import {InlineMarkup, translateNetworkName, useTranslation} from "../../i18n";
 import {fontFamilyMono} from "../../themes/typography";
 
@@ -266,7 +265,7 @@ export function FeatureFlagsTable() {
           {t("flags.networkError")}
         </Typography>
       )}
-      <TableContainer component={Paper} variant="outlined">
+      <DataTableShell>
         <Table
           size="small"
           aria-label={t("flags.tableAria")}
@@ -376,7 +375,7 @@ export function FeatureFlagsTable() {
             )}
           </TableBody>
         </Table>
-      </TableContainer>
+      </DataTableShell>
     </Box>
   );
 }

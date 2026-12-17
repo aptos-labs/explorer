@@ -26,6 +26,10 @@ export const txn = {
   apiLinkLabel: "Transaction {hash}",
   actionsTooltip: "Community-curated interpretations of the transaction.",
   typesTitle: "Transaction Types",
+  balanceChange: {
+    aggregated: "Aggregated",
+    nonAggregated: "Non-aggregated",
+  },
   status: {
     success: "Success",
     fail: "Fail",

@@ -837,6 +837,10 @@ export const uk = {
     apiLinkLabel: "Транзакція {hash}",
     actionsTooltip: "Інтерпретації транзакції, зібрані спільнотою.",
     typesTitle: "Типи транзакцій",
+    balanceChange: {
+      aggregated: "Агреговані",
+      nonAggregated: "Без агрегації",
+    },
     status: {
       success: "Успіх",
       fail: "Невдача",

@@ -840,6 +840,10 @@ export const fil = {
     apiLinkLabel: "Transaksyon {hash}",
     actionsTooltip: "Mga interpretasyon ng transaksyon mula sa community.",
     typesTitle: "Mga uri ng transaksyon",
+    balanceChange: {
+      aggregated: "Pinagsama",
+      nonAggregated: "Hindi pinagsama",
+    },
     status: {
       success: "Tagumpay",
       fail: "Nabigo",

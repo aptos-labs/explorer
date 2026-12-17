@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Design-system drift guardrails, secondary-page adoption, and Balance Change i18n**:
+  - Added `app/utils/designSystemDrift.test.ts` to enforce zero bare `monospace`/`sans-serif` or legacy `apparat` fonts, zero unexpected `window.location.reload()` calls, zero nested `<Button>` inside `<Link>`, and permanent retirement of `src/`.
+  - Adopted `DataTableShell` and `Surface` across `Releases/AIPsTab` (adding `aria-pressed` on status filter chips), `Deployments/FeatureFlagsTable`, `Verification`, and `RunScript`.
+  - Localized `"Aggregated"` and `"Non-aggregated"` view toggles in `BalanceChangeTab` across all 31 shipped locale catalogs (`txn.balanceChange.aggregated` / `nonAggregated`).
 - **Entity detail pages and Settings design-system refresh**:
   - Migrated `TransactionError`, `AccountError`, and `BlockError` onto the shared `ErrorState` primitive, adding one-click network-switching (`NetworkNotFoundNotice`) and `onRetry` support to `BlockError`.
   - Migrated all four `SettingsPage` configuration sections onto `Surface` with tighter vertical spacing.

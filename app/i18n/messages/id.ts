@@ -837,6 +837,10 @@ export const id = {
     apiLinkLabel: "Transaksi {hash}",
     actionsTooltip: "Interpretasi transaksi yang dikurasi komunitas.",
     typesTitle: "Tipe transaksi",
+    balanceChange: {
+      aggregated: "Tergabung",
+      nonAggregated: "Tidak tergabung",
+    },
     status: {
       success: "Berhasil",
       fail: "Gagal",

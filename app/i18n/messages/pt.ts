@@ -838,6 +838,10 @@ export const pt = {
     apiLinkLabel: "Transação {hash}",
     actionsTooltip: "Interpretações da transação curadas pela comunidade.",
     typesTitle: "Tipos de transação",
+    balanceChange: {
+      aggregated: "Agregado",
+      nonAggregated: "Não agregado",
+    },
     status: {
       success: "Sucesso",
       fail: "Falha",

@@ -838,6 +838,10 @@ export const ms = {
     apiLinkLabel: "Transaksi {hash}",
     actionsTooltip: "Tafsiran transaksi yang dikurasi komuniti.",
     typesTitle: "Jenis transaksi",
+    balanceChange: {
+      aggregated: "Diagregatkan",
+      nonAggregated: "Tidak diagregatkan",
+    },
     status: {
       success: "Berjaya",
       fail: "Gagal",

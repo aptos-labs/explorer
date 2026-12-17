@@ -1,9 +1,9 @@
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import {PageMetadata} from "../../components/hooks/usePageMetadata";
+import {Surface} from "../../components/ui";
 import {InlineMarkup, useTranslation} from "../../i18n";
 
 function MarkupParagraph({text, sx}: {text: string; sx?: object}) {
@@ -69,7 +69,7 @@ export default function VerificationPage() {
           {t("verificationPage.overviewBody")}
         </Alert>
 
-        <Paper sx={{p: 4, mb: 4}}>
+        <Surface padding="lg" sx={{mb: 4}}>
           <Typography
             variant="h4"
             component="h2"
@@ -132,9 +132,9 @@ export default function VerificationPage() {
             {t("verificationPage.levelsTitle")}
           </Typography>
           <MarkupList items={tList("verificationPage.levelsBullets")} />
-        </Paper>
+        </Surface>
 
-        <Paper sx={{p: 4, mb: 4}}>
+        <Surface padding="lg" sx={{mb: 4}}>
           <Typography
             variant="h4"
             component="h2"
@@ -205,9 +205,9 @@ export default function VerificationPage() {
           </Typography>
           <MarkupParagraph text={t("verificationPage.docsBody")} sx={{mb: 2}} />
           <MarkupList items={tList("verificationPage.docsBullets")} />
-        </Paper>
+        </Surface>
 
-        <Paper sx={{p: 4}}>
+        <Surface padding="lg">
           <Typography
             variant="h4"
             component="h2"
@@ -301,7 +301,7 @@ export default function VerificationPage() {
               </Typography>
             </Box>
           </Box>
-        </Paper>
+        </Surface>
       </Box>
     </>
   );

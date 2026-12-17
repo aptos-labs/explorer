@@ -837,6 +837,10 @@ export const ru = {
     apiLinkLabel: "Транзакция {hash}",
     actionsTooltip: "Интерпретации транзакции, собранные сообществом.",
     typesTitle: "Типы транзакций",
+    balanceChange: {
+      aggregated: "Агрегированные",
+      nonAggregated: "Без агрегации",
+    },
     status: {
       success: "Успех",
       fail: "Сбой",

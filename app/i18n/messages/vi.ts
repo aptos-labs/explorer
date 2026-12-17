@@ -832,6 +832,10 @@ export const vi = {
     apiLinkLabel: "Giao dịch {hash}",
     actionsTooltip: "Diễn giải giao dịch do cộng đồng chọn lọc.",
     typesTitle: "Loại giao dịch",
+    balanceChange: {
+      aggregated: "Gộp",
+      nonAggregated: "Không gộp",
+    },
     status: {
       success: "Thành công",
       fail: "Thất bại",

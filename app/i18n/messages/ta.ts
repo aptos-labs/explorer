@@ -834,6 +834,10 @@ export const ta = {
     apiLinkLabel: "பரிவர்த்தனை {hash}",
     actionsTooltip: "பரிவர்த்தனையின் சமூகத்தால் தொகுக்கப்பட்ட விளக்கங்கள்.",
     typesTitle: "பரிவர்த்தனை வகைகள்",
+    balanceChange: {
+      aggregated: "ஒருங்கிணைக்கப்பட்டது",
+      nonAggregated: "ஒருங்கிணைக்கப்படாதது",
+    },
     status: {
       success: "வெற்றி",
       fail: "தோல்வி",

@@ -7,13 +7,11 @@ import {
   Chip,
   IconButton,
   LinearProgress,
-  Paper,
   Skeleton,
   Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TableSortLabel,
@@ -26,6 +24,7 @@ import {useQueryClient} from "@tanstack/react-query";
 import {useState} from "react";
 import {type AIP, useGetAIPs} from "../../api/hooks/useGetAIPs";
 import {LearnMoreTooltip} from "../../components/IndividualPageContent/LearnMoreTooltip";
+import {DataTableShell} from "../../components/ui";
 import {useTranslation} from "../../i18n";
 
 type StatusColor =
@@ -140,6 +139,7 @@ export default function AIpsTab() {
             key={s.id}
             label={t(s.labelKey)}
             onClick={() => setStatusFilter(s.id)}
+            aria-pressed={statusFilter === s.id}
             color={statusFilter === s.id ? "primary" : "default"}
             variant={statusFilter === s.id ? "filled" : "outlined"}
           />
@@ -149,7 +149,7 @@ export default function AIpsTab() {
         <LinearProgress sx={{mb: 2}} aria-label={t("aips.loadingProgress")} />
       )}
       {!isError && (
-        <TableContainer component={Paper} variant="outlined">
+        <DataTableShell>
           <Table size="small" sx={{tableLayout: "fixed"}}>
             <TableHead>
               <TableRow>
@@ -272,7 +272,7 @@ export default function AIpsTab() {
               )}
             </TableBody>
           </Table>
-        </TableContainer>
+        </DataTableShell>
       )}
     </Box>
   );

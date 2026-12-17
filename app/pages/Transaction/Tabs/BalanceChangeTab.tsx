@@ -427,7 +427,7 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
           },
         }}
       >
-        Non-aggregated
+        {t("txn.balanceChange.nonAggregated")}
       </Button>
       <Typography
         variant="subtitle1"
@@ -457,7 +457,7 @@ export default function BalanceChangeTab({transaction}: BalanceChangeTabProps) {
           },
         }}
       >
-        Aggregated
+        {t("txn.balanceChange.aggregated")}
       </Button>
       <LearnMoreTooltip text={t("tooltips.aggregatedBalanceChange")} />
     </Stack>

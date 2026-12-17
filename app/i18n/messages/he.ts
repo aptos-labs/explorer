@@ -828,6 +828,10 @@ export const he = {
     apiLinkLabel: "עסקה {hash}",
     actionsTooltip: "פרשנויות שנאספו על ידי הקהילה לעסקה.",
     typesTitle: "סוגי עסקאות",
+    balanceChange: {
+      aggregated: "מצטבר",
+      nonAggregated: "לא מצטבר",
+    },
     status: {
       success: "הצלחה",
       fail: "כישלון",

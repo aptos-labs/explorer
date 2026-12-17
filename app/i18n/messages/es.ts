@@ -841,6 +841,10 @@ export const es = {
     actionsTooltip:
       "Interpretaciones de la transacción curadas por la comunidad.",
     typesTitle: "Tipos de transacción",
+    balanceChange: {
+      aggregated: "Agregado",
+      nonAggregated: "Sin agregar",
+    },
     status: {
       success: "Éxito",
       fail: "Fallo",

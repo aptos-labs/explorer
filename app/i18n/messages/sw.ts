@@ -837,6 +837,10 @@ export const sw = {
     apiLinkLabel: "Muamala {hash}",
     actionsTooltip: "Tafsiri za muamala zilizopangwa na jumuiya.",
     typesTitle: "Aina za miamala",
+    balanceChange: {
+      aggregated: "Iliyojumlishwa",
+      nonAggregated: "Isiyojumlishwa",
+    },
     status: {
       success: "Imefaulu",
       fail: "Imeshindwa",

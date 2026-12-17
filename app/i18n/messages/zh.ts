@@ -822,6 +822,10 @@ export const zh = {
     apiLinkLabel: "交易 {hash}",
     actionsTooltip: "社区整理的交易解读。",
     typesTitle: "交易类型",
+    balanceChange: {
+      aggregated: "汇总",
+      nonAggregated: "未汇总",
+    },
     status: {
       success: "成功",
       fail: "失败",

@@ -832,6 +832,10 @@ export const hi = {
     apiLinkLabel: "लेन-देन {hash}",
     actionsTooltip: "लेन-देन की समुदाय-संपादित व्याख्याएँ।",
     typesTitle: "लेन-देन प्रकार",
+    balanceChange: {
+      aggregated: "समेकित",
+      nonAggregated: "असमेकित",
+    },
     status: {
       success: "सफल",
       fail: "विफल",
