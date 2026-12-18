@@ -6,8 +6,9 @@
  * Usage:
  *   node scripts/i18n-merge-extra.mjs <locale> <existing.json> <extra.json> <out.ts>
  */
-import {readFileSync, writeFileSync} from "node:fs";
+import {readFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 
 const [locale, existingPath, extraPath, outPath] = process.argv.slice(2);
 if (!locale || !existingPath || !extraPath || !outPath) {
@@ -41,12 +42,12 @@ function deepMerge(base, extra) {
 const existing = JSON.parse(readFileSync(existingPath, "utf8"));
 const extra = JSON.parse(readFileSync(extraPath, "utf8"));
 const merged = deepMerge(existing, extra);
-const tmp = `/tmp/${locale.replaceAll("/", "-")}-merged.json`;
-writeFileSync(tmp, `${JSON.stringify(merged)}\n`);
-
+const converter = fileURLToPath(
+  new URL("./i18n-json-to-catalog.mjs", import.meta.url),
+);
 const result = spawnSync(
   process.execPath,
-  ["scripts/i18n-json-to-catalog.mjs", locale, tmp, outPath],
-  {stdio: "inherit"},
+  [converter, locale, "-", outPath],
+  {input: JSON.stringify(merged), stdio: ["pipe", "inherit", "inherit"]},
 );
 process.exit(result.status ?? 1);
