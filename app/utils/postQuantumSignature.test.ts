@@ -27,6 +27,12 @@ const slhDsaSingleKeyAccount = {
   signature: {type: "slh_dsa__sha2_128s", value: "0xbbbb"},
 };
 
+const mlDsa44RestSingleSender = {
+  type: "single_sender",
+  public_key: {type: "ml_dsa44", value: "0xcccc"},
+  signature: {type: "ml_dsa44", value: "0xdddd"},
+};
+
 describe("FEAT-TXN-017 — isPostQuantumKeyOrSignatureType", () => {
   it("matches aptos-core REST double-underscore and SDK single-underscore SLH-DSA-SHA2-128s", () => {
     expect(isPostQuantumKeyOrSignatureType("slh_dsa__sha2_128s")).toBe(true);
@@ -34,9 +40,19 @@ describe("FEAT-TXN-017 — isPostQuantumKeyOrSignatureType", () => {
     expect(isPostQuantumKeyOrSignatureType("SLH-DSA-SHA2-128s")).toBe(true);
   });
 
+  it("matches aptos-core REST ml_dsa44 (no underscore before 44) and underscore/hyphen ML-DSA variants", () => {
+    expect(isPostQuantumKeyOrSignatureType("ml_dsa44")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("ml_dsa_44")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("ML-DSA-44")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("ml_dsa65")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("ml_dsa_65")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("ml_dsa87")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("ml_dsa_87")).toBe(true);
+  });
+
   it("matches forward-compatible NIST post-quantum signature families", () => {
     expect(isPostQuantumKeyOrSignatureType("slh_dsa_sha2_128f")).toBe(true);
-    expect(isPostQuantumKeyOrSignatureType("ml_dsa_65")).toBe(true);
+    expect(isPostQuantumKeyOrSignatureType("fn_dsa512")).toBe(true);
     expect(isPostQuantumKeyOrSignatureType("fn_dsa_512")).toBe(true);
     expect(isPostQuantumKeyOrSignatureType("falcon_512")).toBe(true);
     expect(isPostQuantumKeyOrSignatureType("sphincs_plus")).toBe(true);
@@ -77,14 +93,21 @@ describe("FEAT-TXN-017 — humanizePostQuantumScheme", () => {
     );
   });
 
-  it("formats other SLH-DSA, ML-DSA, and FN-DSA variants cleanly", () => {
+  it("formats ML-DSA-44 and forward-compatible ML-DSA/FN-DSA variants cleanly", () => {
+    expect(humanizePostQuantumScheme("ml_dsa44")).toBe("ML-DSA-44");
+    expect(humanizePostQuantumScheme("ml_dsa_44")).toBe("ML-DSA-44");
+    expect(humanizePostQuantumScheme("ML-DSA-44")).toBe("ML-DSA-44");
+    expect(humanizePostQuantumScheme("ml_dsa65")).toBe("ML-DSA-65");
+    expect(humanizePostQuantumScheme("ml_dsa_65")).toBe("ML-DSA-65");
+    expect(humanizePostQuantumScheme("ml_dsa87")).toBe("ML-DSA-87");
+    expect(humanizePostQuantumScheme("ml_dsa_87")).toBe("ML-DSA-87");
     expect(humanizePostQuantumScheme("slh_dsa_sha2_128f")).toBe(
       "SLH-DSA-SHA2-128f",
     );
     expect(humanizePostQuantumScheme("slh_dsa_shake_256s")).toBe(
       "SLH-DSA-SHAKE-256s",
     );
-    expect(humanizePostQuantumScheme("ml_dsa_65")).toBe("ML-DSA-65");
+    expect(humanizePostQuantumScheme("fn_dsa512")).toBe("FN-DSA-512");
     expect(humanizePostQuantumScheme("fn_dsa_512")).toBe("FN-DSA-512");
   });
 });
@@ -96,6 +119,48 @@ describe("FEAT-TXN-017 — extractPostQuantumSignatureInfo", () => {
       rawTypes: ["slh_dsa__sha2_128s"],
       signerRoles: ["sender"],
       allSignersPostQuantum: true,
+    });
+  });
+
+  it("detects REST ml_dsa44 and SDK ml_dsa_44 single_sender signatures", () => {
+    expect(extractPostQuantumSignatureInfo(mlDsa44RestSingleSender)).toEqual({
+      schemes: ["ML-DSA-44"],
+      rawTypes: ["ml_dsa44"],
+      signerRoles: ["sender"],
+      allSignersPostQuantum: true,
+    });
+
+    const sdkSig = {
+      type: "single_sender",
+      public_key: {type: "ml_dsa_44", value: "0xcccc"},
+      signature: {type: "ml_dsa_44", value: "0xdddd"},
+    };
+    expect(extractPostQuantumSignatureInfo(sdkSig)).toEqual({
+      schemes: ["ML-DSA-44"],
+      rawTypes: ["ml_dsa_44"],
+      signerRoles: ["sender"],
+      allSignersPostQuantum: true,
+    });
+  });
+
+  it("detects MultiKey single_sender with Ed25519 + ML-DSA-44 signers", () => {
+    const sig = {
+      type: "single_sender",
+      public_keys: [
+        {type: "ed25519", value: "0x11"},
+        {type: "ml_dsa44", value: "0x22"},
+      ],
+      signatures: [
+        {index: 0, signature: {type: "ed25519", value: "0xaa"}},
+        {index: 1, signature: {type: "ml_dsa44", value: "0xbb"}},
+      ],
+      signatures_required: 2,
+    };
+    expect(extractPostQuantumSignatureInfo(sig)).toEqual({
+      schemes: ["ML-DSA-44"],
+      rawTypes: ["ml_dsa44"],
+      signerRoles: ["sender"],
+      allSignersPostQuantum: false,
     });
   });
 

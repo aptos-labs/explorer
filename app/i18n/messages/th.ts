@@ -2113,10 +2113,13 @@ export const th = {
     ed25519PubKeyDesc: "คีย์สาธารณะ Ed25519 32 ไบต์ (hex)",
     slhDsaPubKeyDesc:
       "กุญแจสาธารณะโพสต์-ควอนตัม SLH-DSA-SHA2-128s ขนาด 32 ไบต์ (hex)",
+    mlDsa44PubKeyDesc: "กุญแจสาธารณะโพสต์-ควอนตัม ML-DSA-44 ขนาด 1,312 ไบต์ (hex)",
     secp256k1SigDesc: "ลายเซ็น ECDSA ของข้อความลงนาม (hex)",
     ed25519SigDesc: "ลายเซ็น Ed25519 64 ไบต์ของข้อความลงนาม (hex)",
     slhDsaSigDesc:
       "ลายเซ็นโพสต์-ควอนตัม SLH-DSA-SHA2-128s ขนาด 7,856 ไบต์บนข้อความที่ลงนาม (hex)",
+    mlDsa44SigDesc:
+      "ลายเซ็นโพสต์-ควอนตัม ML-DSA-44 ขนาด 2,420 ไบต์บนข้อความที่ลงนาม (hex)",
     thresholdDesc: "จำนวนลายเซ็นขั้นต่ำที่ต้องใช้",
     bitmapDesc: "บิตมาสก์ว่าคีย์ใดลงนาม",
     senderDesc: "ตัวยืนยันผู้ลงนามหลัก",

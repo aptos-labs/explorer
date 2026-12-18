@@ -2,7 +2,7 @@
  * Names for known Aptos on-chain feature flags. The canonical list lives in
  * the `FeatureFlag` enum at
  * `aptos-core/types/src/on_chain_config/aptos_features.rs`; this file mirrors
- * those numeric IDs (1..=132 at time of writing; 115 is unassigned in
+ * those numeric IDs (1..=133 at time of writing; 115 is unassigned in
  * aptos-core) so the explorer can render human-readable names without a
  * runtime dependency on aptos-core.
  *
@@ -241,6 +241,7 @@ export const APTOS_FEATURE_FLAGS: ReadonlyArray<AptosFeatureFlag> = [
   {id: 130, name: "Disable Eager Module Initialization"},
   {id: 131, name: "Check Phantom Params Behind References"},
   {id: 132, name: "Check Borrow Field Handle Shape"},
+  {id: 133, name: "ML-DSA-44 Signature"},
 ];
 
 const FEATURE_FLAG_BY_ID = new Map<number, AptosFeatureFlag>(

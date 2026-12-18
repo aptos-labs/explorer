@@ -2143,10 +2143,14 @@ export const he = {
     ed25519PubKeyDesc: "מפתח ציבורי Ed25519 באורך 32 bytes (hex).",
     slhDsaPubKeyDesc:
       "מפתח ציבורי פוסט-קוונטי SLH-DSA-SHA2-128s בגודל 32 בתים (הקסדצימלי).",
+    mlDsa44PubKeyDesc:
+      "מפתח ציבורי פוסט-קוונטי ML-DSA-44 בגודל 1,312 בתים (הקסדצימלי).",
     secp256k1SigDesc: "חתימת ECDSA על הודעת החתימה (hex).",
     ed25519SigDesc: "חתימת Ed25519 באורך 64 bytes על הודעת החתימה (hex).",
     slhDsaSigDesc:
       "חתימה פוסט-קוונטית SLH-DSA-SHA2-128s בגודל 7,856 בתים על הודעת החתימה (הקסדצימלי).",
+    mlDsa44SigDesc:
+      "חתימה פוסט-קוונטית ML-DSA-44 בגודל 2,420 בתים על הודעת החתימה (הקסדצימלי).",
     thresholdDesc: "מספר החתימות המינימלי הנדרש.",
     bitmapDesc: "מסיכת סיביות של אילו מפתחות חתמו.",
     senderDesc: "Authenticator של החותם הראשי.",

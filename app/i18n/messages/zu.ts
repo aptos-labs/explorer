@@ -2230,11 +2230,15 @@ export const zu = {
       "Ukhiye womphakathi we-Ed25519 wamabayithi angu-32 (i-hex).",
     slhDsaPubKeyDesc:
       "Ukhiye womphakathi wangemva kwe-quantum we-SLH-DSA-SHA2-128s onama-byte angu-32 (hex).",
+    mlDsa44PubKeyDesc:
+      "Ukhiye womphakathi wangemva kwe-quantum we-ML-DSA-44 onama-byte angu-1,312 (hex).",
     secp256k1SigDesc: "Isignesha ye-ECDSA phezu komlayezo wokusayina (i-hex).",
     ed25519SigDesc:
       "Isignesha ye-Ed25519 yamabayithi angu-64 phezu komlayezo wokusayina (i-hex).",
     slhDsaSigDesc:
       "Isiginesha yangemva kwe-quantum ye-SLH-DSA-SHA2-128s enama-byte angu-7,856 emlayezweni wokusayina (hex).",
+    mlDsa44SigDesc:
+      "Isiginesha yangemva kwe-quantum ye-ML-DSA-44 enama-byte angu-2,420 emlayezweni wokusayina (hex).",
     thresholdDesc: "Inani elincane lamasignesha adingekayo.",
     bitmapDesc: "I-bitmask yokuthi yimiphi imikhiye esayiniwe.",
     senderDesc: "Umqinisekisi womsayini oyinhloko.",

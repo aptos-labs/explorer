@@ -2212,11 +2212,14 @@ export const ms = {
     ed25519PubKeyDesc: "Kunci awam Ed25519 32-bait (hex).",
     slhDsaPubKeyDesc:
       "Kunci awam pasca-kuantum SLH-DSA-SHA2-128s 32-bait (hex).",
+    mlDsa44PubKeyDesc: "Kunci awam pasca-kuantum ML-DSA-44 1,312-bait (hex).",
     secp256k1SigDesc: "Tandatangan ECDSA atas mesej penandatanganan (hex).",
     ed25519SigDesc:
       "Tandatangan Ed25519 64-bait atas mesej penandatanganan (hex).",
     slhDsaSigDesc:
       "Tandatangan pasca-kuantum SLH-DSA-SHA2-128s 7,856-bait ke atas mesej tandatangan (hex).",
+    mlDsa44SigDesc:
+      "Tandatangan pasca-kuantum ML-DSA-44 2,420-bait ke atas mesej tandatangan (hex).",
     thresholdDesc: "Bilangan minimum tandatangan diperlukan.",
     bitmapDesc: "Topeng bit kunci mana yang menandatangani.",
     senderDesc: "Pengesah penandatangan utama.",

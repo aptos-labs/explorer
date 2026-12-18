@@ -2206,10 +2206,14 @@ export const pl = {
     ed25519PubKeyDesc: "32-bajtowy klucz publiczny Ed25519 (hex).",
     slhDsaPubKeyDesc:
       "32-bajtowy postkwantowy klucz publiczny SLH-DSA-SHA2-128s (hex).",
+    mlDsa44PubKeyDesc:
+      "1312-bajtowy postkwantowy klucz publiczny ML-DSA-44 (hex).",
     secp256k1SigDesc: "Podpis ECDSA komunikatu do podpisu (hex).",
     ed25519SigDesc: "64-bajtowy podpis Ed25519 komunikatu do podpisu (hex).",
     slhDsaSigDesc:
       "7856-bajtowy podpis postkwantowy SLH-DSA-SHA2-128s dla podpisywanej wiadomości (hex).",
+    mlDsa44SigDesc:
+      "2420-bajtowy podpis postkwantowy ML-DSA-44 dla podpisywanej wiadomości (hex).",
     thresholdDesc: "Minimalna wymagana liczba podpisów.",
     bitmapDesc: "Maska bitowa kluczy, które podpisały.",
     senderDesc: "Autentykator głównego podpisującego.",

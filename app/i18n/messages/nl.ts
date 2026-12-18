@@ -2234,12 +2234,16 @@ export const nl = {
     ed25519PubKeyDesc: "32-byte Ed25519-openbare sleutel (hex).",
     slhDsaPubKeyDesc:
       "32-byte post-kwantum SLH-DSA-SHA2-128s openbare sleutel (hex).",
+    mlDsa44PubKeyDesc:
+      "1.312-byte post-kwantum ML-DSA-44 openbare sleutel (hex).",
     secp256k1SigDesc:
       "ECDSA-handtekening over het te ondertekenen bericht (hex).",
     ed25519SigDesc:
       "64-byte Ed25519-handtekening over het te ondertekenen bericht (hex).",
     slhDsaSigDesc:
       "7.856-byte post-kwantum SLH-DSA-SHA2-128s handtekening over het te ondertekenen bericht (hex).",
+    mlDsa44SigDesc:
+      "2.420-byte post-kwantum ML-DSA-44 handtekening over het te ondertekenen bericht (hex).",
     thresholdDesc: "Minimumaantal vereiste handtekeningen.",
     bitmapDesc: "Bitmasker van welke sleutels hebben ondertekend.",
     senderDesc: "Authenticator van de primaire ondertekenaar.",

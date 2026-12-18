@@ -24,11 +24,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Normalize a key/signature type string for matching.
  *
- * Notably, aptos-core's REST API serializes `SlhDsa_Sha2_128s` with
- * `#[serde(rename_all = "snake_case")]` as `"slh_dsa__sha2_128s"` (double
- * underscore), while `@aptos-labs/ts-sdk` and the indexer emit
- * `"slh_dsa_sha2_128s"` (single underscore). Collapsing repeated underscores
- * handles both uniformly.
+ * Notably, aptos-core's REST API uses `#[serde(rename_all = "snake_case")]`,
+ * serializing `SlhDsa_Sha2_128s` as `"slh_dsa__sha2_128s"` (double underscore)
+ * and `MlDsa44` as `"ml_dsa44"` (no underscore before `44`), while
+ * `@aptos-labs/ts-sdk` and the indexer may emit `"slh_dsa_sha2_128s"` or
+ * `"ml_dsa_44"`. Collapsing repeated underscores handles hyphen/underscore
+ * forms uniformly; callers matching ML-DSA / FN-DSA also accept digits directly
+ * following the prefix.
  */
 function normalizeSchemeType(rawType: string): string {
   return rawType
@@ -40,8 +42,9 @@ function normalizeSchemeType(rawType: string): string {
 
 /**
  * True when an Aptos public-key or signature `type` string identifies a
- * post-quantum cryptographic scheme (currently SLH-DSA-SHA2-128s per AIP-137,
- * plus forward-compatible NIST PQC families such as ML-DSA / FN-DSA).
+ * post-quantum cryptographic scheme (SLH-DSA-SHA2-128s per AIP-137, ML-DSA-44
+ * per FIPS 204, plus forward-compatible NIST PQC families such as ML-DSA-65/87
+ * and FN-DSA).
  */
 export function isPostQuantumKeyOrSignatureType(rawType: string): boolean {
   if (!rawType) return false;
@@ -50,9 +53,9 @@ export function isPostQuantumKeyOrSignatureType(rawType: string): boolean {
     normalized === "slh_dsa" ||
     normalized.startsWith("slh_dsa_") ||
     normalized === "ml_dsa" ||
-    normalized.startsWith("ml_dsa_") ||
+    /^ml_dsa(?:_|\d)/.test(normalized) ||
     normalized === "fn_dsa" ||
-    normalized.startsWith("fn_dsa_") ||
+    /^fn_dsa(?:_|\d)/.test(normalized) ||
     normalized.startsWith("sphincs") ||
     normalized.startsWith("dilithium") ||
     normalized.startsWith("falcon")
@@ -61,7 +64,8 @@ export function isPostQuantumKeyOrSignatureType(rawType: string): boolean {
 
 /**
  * Format a post-quantum key/signature `type` string for display
- * (e.g. `"slh_dsa__sha2_128s"` -> `"SLH-DSA-SHA2-128s"`).
+ * (e.g. `"slh_dsa__sha2_128s"` -> `"SLH-DSA-SHA2-128s"`,
+ * `"ml_dsa44"` / `"ml_dsa_44"` -> `"ML-DSA-44"`).
  */
 export function humanizePostQuantumScheme(rawType: string): string {
   const normalized = normalizeSchemeType(rawType);
@@ -93,9 +97,10 @@ export function humanizePostQuantumScheme(rawType: string): string {
     return "ML-DSA";
   }
 
-  if (normalized.startsWith("ml_dsa_")) {
+  if (/^ml_dsa(?:_|\d)/.test(normalized)) {
     const rest = normalized
-      .slice("ml_dsa_".length)
+      .slice("ml_dsa".length)
+      .replace(/^_+/, "")
       .split("_")
       .filter(Boolean)
       .map((part) => part.toUpperCase());
@@ -106,9 +111,10 @@ export function humanizePostQuantumScheme(rawType: string): string {
     return "FN-DSA";
   }
 
-  if (normalized.startsWith("fn_dsa_")) {
+  if (/^fn_dsa(?:_|\d)/.test(normalized)) {
     const rest = normalized
-      .slice("fn_dsa_".length)
+      .slice("fn_dsa".length)
+      .replace(/^_+/, "")
       .split("_")
       .filter(Boolean)
       .map((part) => part.toUpperCase());

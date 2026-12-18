@@ -2235,10 +2235,13 @@ export const fil = {
     ed25519PubKeyDesc: "32-byte na Ed25519 public key (hex).",
     slhDsaPubKeyDesc:
       "32-byte na post-quantum SLH-DSA-SHA2-128s public key (hex).",
+    mlDsa44PubKeyDesc: "1,312-byte na post-quantum ML-DSA-44 public key (hex).",
     secp256k1SigDesc: "ECDSA signature sa signing message (hex).",
     ed25519SigDesc: "64-byte Ed25519 signature sa signing message (hex).",
     slhDsaSigDesc:
       "7,856-byte na post-quantum SLH-DSA-SHA2-128s signature sa signing message (hex).",
+    mlDsa44SigDesc:
+      "2,420-byte na post-quantum ML-DSA-44 signature sa signing message (hex).",
     thresholdDesc: "Minimum na bilang ng kinakailangang lagda.",
     bitmapDesc: "Bitmask kung aling key ang pumirma.",
     senderDesc: "Authenticator ng primary signer.",

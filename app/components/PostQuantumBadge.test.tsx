@@ -111,6 +111,26 @@ describe("FEAT-TXN-017 — PostQuantumBadge", () => {
       ),
     );
     expect(queryByTestId("pq-signature-badge")).toBeNull();
+
+    const mlDsaTxn = {
+      type: "user_transaction",
+      version: "44",
+      hash: "0x3",
+      signature: {
+        type: "single_sender",
+        public_key: {type: "ml_dsa44", value: "0xaa"},
+        signature: {type: "ml_dsa44", value: "0xbb"},
+      },
+    } as unknown as Types.Transaction;
+
+    rerender(
+      withTheme(
+        <PostQuantumTransactionBadge transaction={mlDsaTxn} variant="title" />,
+      ),
+    );
+    const mlDsaBadge = queryByTestId("pq-signature-badge");
+    expect(mlDsaBadge?.textContent).toContain("Post-Quantum");
+    expect(mlDsaBadge?.textContent).toContain("ML-DSA-44");
   });
 
   it("renders PostQuantumSignatureBanner with scheme, AIP-137 link, and partial signer note", () => {

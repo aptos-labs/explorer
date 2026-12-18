@@ -2086,10 +2086,13 @@ export const zh = {
     secp256k1PubKeyDesc: "未压缩的 secp256k1 公钥（十六进制）。",
     ed25519PubKeyDesc: "32 字节 Ed25519 公钥（十六进制）。",
     slhDsaPubKeyDesc: "32 字节后量子 SLH-DSA-SHA2-128s 公钥（十六进制）。",
+    mlDsa44PubKeyDesc: "1,312 字节后量子 ML-DSA-44 公钥（十六进制）。",
     secp256k1SigDesc: "对签名消息的 ECDSA 签名（十六进制）。",
     ed25519SigDesc: "对签名消息的 64 字节 Ed25519 签名（十六进制）。",
     slhDsaSigDesc:
       "对签名消息的 7,856 字节后量子 SLH-DSA-SHA2-128s 签名（十六进制）。",
+    mlDsa44SigDesc:
+      "对签名消息的 2,420 字节后量子 ML-DSA-44 签名（十六进制）。",
     thresholdDesc: "所需的最少签名数。",
     bitmapDesc: "哪些密钥已签名的位掩码。",
     senderDesc: "主签名者认证器。",

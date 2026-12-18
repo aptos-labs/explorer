@@ -5,9 +5,9 @@ import {cleanup, render, screen} from "@testing-library/react";
 import type {ReactNode} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {AccountKeyTypeResult} from "../../../api/hooks/useGetAccountKeyType";
-import InfoTab from "./InfoTab";
 // Covers FEAT-ACCOUNT-010 — Info Tab public key display & auth-key verification
 import {extractAccountPublicKeyFromSignature} from "../utils/accountPublicKey";
+import InfoTab from "./InfoTab";
 
 const mockUseGetAccountKeyType = vi.fn();
 const mockUseGetObjectRefs = vi.fn();
@@ -226,6 +226,49 @@ describe("FEAT-ACCOUNT-010 — InfoTab Public Key row", () => {
     ).toBeTruthy();
     expect(
       screen.getByRole("button", {name: "Copy public key 2"}),
+    ).toBeTruthy();
+  });
+
+  it("displays ML-DSA-44 Single Key chip, Post-Quantum badge, and verified public key", () => {
+    const mlDsa44PublicKeyHex = `0x${"ab".repeat(1312)}`;
+    const publicKey = extractAccountPublicKeyFromSignature({
+      type: "single_sender",
+      public_key: {type: "ml_dsa44", value: mlDsa44PublicKeyHex},
+      signature: {type: "ml_dsa44", value: "0xabcd"},
+    });
+    expect(publicKey).not.toBeNull();
+
+    setupDefaults({
+      data: {
+        keyType: {
+          scheme: "Single Key",
+          innerType: "ML-DSA-44",
+          rawType: "single_sender",
+          subKeys: [{type: "ml_dsa44", display: "ML-DSA-44"}],
+          totalKeys: 1,
+        },
+        publicKey,
+        transactionVersion: "204",
+        transactionHash: "0xhash",
+      },
+    });
+
+    const authKey = publicKey?.derivedAuthenticationKey ?? "0x1";
+    render(
+      withTheme(
+        <InfoTab
+          address={authKey}
+          accountData={{sequence_number: "1", authentication_key: authKey}}
+          objectData={undefined}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("Single Key (ML-DSA-44)")).toBeTruthy();
+    expect(screen.getByTestId("pq-signature-badge")).toBeTruthy();
+    expect(screen.getByRole("button", {name: "Copy public key"})).toBeTruthy();
+    expect(
+      screen.getByText("Verified against authentication key (from txn 204)"),
     ).toBeTruthy();
   });
 

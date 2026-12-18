@@ -2202,11 +2202,15 @@ export const tr = {
     ed25519PubKeyDesc: "32 baytlık Ed25519 genel anahtarı (hex).",
     slhDsaPubKeyDesc:
       "32 baytlık kuantum sonrası SLH-DSA-SHA2-128s açık anahtarı (hex).",
+    mlDsa44PubKeyDesc:
+      "1.312 baytlık kuantum sonrası ML-DSA-44 açık anahtarı (hex).",
     secp256k1SigDesc: "İmzalama iletisi üzerindeki ECDSA imzası (hex).",
     ed25519SigDesc:
       "İmzalama iletisi üzerindeki 64 baytlık Ed25519 imzası (hex).",
     slhDsaSigDesc:
       "İmza mesajı üzerinde 7.856 baytlık kuantum sonrası SLH-DSA-SHA2-128s imzası (hex).",
+    mlDsa44SigDesc:
+      "İmza mesajı üzerinde 2.420 baytlık kuantum sonrası ML-DSA-44 imzası (hex).",
     thresholdDesc: "Gerekli minimum imza sayısı.",
     bitmapDesc: "Hangi anahtarların imzaladığının bit maskesi.",
     senderDesc: "Birincil imzalayan doğrulayıcısı.",

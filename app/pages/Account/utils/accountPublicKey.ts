@@ -58,6 +58,7 @@ export type AccountPublicKeyInfo = {
 
 const ED25519_PUBLIC_KEY_LENGTH = 32;
 const SLH_DSA_SHA2_128S_PUBLIC_KEY_LENGTH = 32;
+const ML_DSA_44_PUBLIC_KEY_LENGTH = 1312;
 
 const ANY_PUBLIC_KEY_VARIANT = {
   ED25519: 0,
@@ -66,6 +67,7 @@ const ANY_PUBLIC_KEY_VARIANT = {
   KEYLESS: 3,
   FEDERATED_KEYLESS: 4,
   SLH_DSA_SHA2_128S: 5,
+  ML_DSA_44: 6,
 } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -125,18 +127,22 @@ function deriveAuthenticationKey(preimage: Uint8Array, scheme: number): string {
 }
 
 function normalizeInnerKeyType(rawType: string): string {
-  return rawType.trim().toLowerCase().replace(/__+/g, "_");
+  return rawType
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_")
+    .replace(/_+/g, "_");
 }
 
 /**
  * BCS-serialize one `AnyPublicKey` variant from its REST API `{ type, value }`
  * fields.
  *
- * In `aptos-core`, `Ed25519`, `Secp256k1Ecdsa`, `Secp256r1Ecdsa`, and
- * `SlhDsa_Sha2_128s` derive `SerializeKey` (length-prefixed byte vector in BCS),
- * whereas `KeylessPublicKey::to_bytes()` and `FederatedKeylessPublicKey::to_bytes()`
- * already return the inner struct's BCS bytes (serialized inline with no extra
- * byte-vector length prefix).
+ * In `aptos-core`, `Ed25519`, `Secp256k1Ecdsa`, `Secp256r1Ecdsa`,
+ * `SlhDsa_Sha2_128s`, and `MlDsa44` derive `SerializeKey` (length-prefixed byte
+ * vector in BCS), whereas `KeylessPublicKey::to_bytes()` and
+ * `FederatedKeylessPublicKey::to_bytes()` already return the inner struct's BCS
+ * bytes (serialized inline with no extra byte-vector length prefix).
  */
 function serializeAnyPublicKey(
   serializer: Serializer,
@@ -177,6 +183,14 @@ function serializeAnyPublicKey(
       serializer.serializeU32AsUleb128(
         ANY_PUBLIC_KEY_VARIANT.SLH_DSA_SHA2_128S,
       );
+      serializer.serializeBytes(valueBytes);
+      return true;
+    case "ml_dsa44":
+    case "ml_dsa_44":
+      if (valueBytes.length !== ML_DSA_44_PUBLIC_KEY_LENGTH) {
+        return false;
+      }
+      serializer.serializeU32AsUleb128(ANY_PUBLIC_KEY_VARIANT.ML_DSA_44);
       serializer.serializeBytes(valueBytes);
       return true;
     default:

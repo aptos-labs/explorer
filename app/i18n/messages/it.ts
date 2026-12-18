@@ -2240,10 +2240,14 @@ export const it = {
     ed25519PubKeyDesc: "Chiave pubblica Ed25519 da 32 byte (hex).",
     slhDsaPubKeyDesc:
       "Chiave pubblica post-quantistica SLH-DSA-SHA2-128s da 32 byte (hex).",
+    mlDsa44PubKeyDesc:
+      "Chiave pubblica post-quantistica ML-DSA-44 da 1.312 byte (hex).",
     secp256k1SigDesc: "Firma ECDSA sul messaggio di firma (hex).",
     ed25519SigDesc: "Firma Ed25519 da 64 byte sul messaggio di firma (hex).",
     slhDsaSigDesc:
       "Firma post-quantistica SLH-DSA-SHA2-128s da 7.856 byte sul messaggio da firmare (hex).",
+    mlDsa44SigDesc:
+      "Firma post-quantistica ML-DSA-44 da 2.420 byte sul messaggio da firmare (hex).",
     thresholdDesc: "Numero minimo di firme richieste.",
     bitmapDesc: "Maschera di bit di quali chiavi hanno firmato.",
     senderDesc: "Autenticatore del firmatario principale.",

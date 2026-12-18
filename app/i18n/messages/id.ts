@@ -2199,11 +2199,14 @@ export const id = {
     ed25519PubKeyDesc: "Kunci publik Ed25519 32-byte (hex).",
     slhDsaPubKeyDesc:
       "Kunci publik pasca-kuantum SLH-DSA-SHA2-128s 32-byte (hex).",
+    mlDsa44PubKeyDesc: "Kunci publik pasca-kuantum ML-DSA-44 1.312-byte (hex).",
     secp256k1SigDesc: "Tanda tangan ECDSA atas pesan penandatanganan (hex).",
     ed25519SigDesc:
       "Tanda tangan Ed25519 64-byte atas pesan penandatanganan (hex).",
     slhDsaSigDesc:
       "Tanda tangan pasca-kuantum SLH-DSA-SHA2-128s 7.856-byte atas pesan penandatanganan (hex).",
+    mlDsa44SigDesc:
+      "Tanda tangan pasca-kuantum ML-DSA-44 2.420-byte atas pesan penandatanganan (hex).",
     thresholdDesc: "Jumlah minimum tanda tangan yang diperlukan.",
     bitmapDesc: "Bitmask kunci mana yang menandatangani.",
     senderDesc: "Pengautentikasi penanda tangan utama.",

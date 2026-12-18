@@ -2136,10 +2136,13 @@ export const bn = {
     secp256k1PubKeyDesc: "আনকমপ্রেসড secp256k1 পাবলিক কী (hex)।",
     ed25519PubKeyDesc: "৩২-বাইট Ed25519 পাবলিক কী (hex)।",
     slhDsaPubKeyDesc: "32-বাইট পোস্ট-কোয়ান্টাম SLH-DSA-SHA2-128s পাবলিক কী (hex)।",
+    mlDsa44PubKeyDesc: "1,312-বাইট পোস্ট-কোয়ান্টাম ML-DSA-44 পাবলিক কী (hex)।",
     secp256k1SigDesc: "স্বাক্ষর বার্তার ওপর ECDSA স্বাক্ষর (hex)।",
     ed25519SigDesc: "স্বাক্ষর বার্তার ওপর ৬৪-বাইট Ed25519 স্বাক্ষর (hex)।",
     slhDsaSigDesc:
       "স্বাক্ষর বার্তার ওপর 7,856-বাইট পোস্ট-কোয়ান্টাম SLH-DSA-SHA2-128s স্বাক্ষর (hex)।",
+    mlDsa44SigDesc:
+      "স্বাক্ষর বার্তার ওপর 2,420-বাইট পোস্ট-কোয়ান্টাম ML-DSA-44 স্বাক্ষর (hex)।",
     thresholdDesc: "প্রয়োজনীয় ন্যূনতম স্বাক্ষর সংখ্যা।",
     bitmapDesc: "কোন কী স্বাক্ষর করেছে তার বিটমাস্ক।",
     senderDesc: "প্রাথমিক স্বাক্ষরকারী অথেন্টিকেটর।",
