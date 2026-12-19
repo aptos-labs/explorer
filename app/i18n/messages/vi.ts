@@ -819,6 +819,8 @@ export const vi = {
       chipWithScheme: "Hậu lượng tử · {schemes}",
       title: "Chữ ký hậu lượng tử",
       description:
+        "Được ký bằng chữ ký hậu lượng tử (chống lượng tử) ({schemes}) được thiết kế để chống lại các cuộc tấn công từ máy tính lượng tử.",
+      descriptionAip137:
         "Được ký bằng chữ ký hậu lượng tử (chống lượng tử) ({schemes}) được thiết kế để chống lại các cuộc tấn công từ máy tính lượng tử (AIP-137).",
       partialNote: "Người ký hậu lượng tử: {roles}.",
       learnMoreAip137: "Tìm hiểu thêm (AIP-137)",
@@ -2186,10 +2188,14 @@ export const vi = {
     ed25519PubKeyDesc: "Khóa công khai Ed25519 32 byte (hex).",
     slhDsaPubKeyDesc:
       "Khóa công khai hậu lượng tử SLH-DSA-SHA2-128s 32 byte (hex).",
+    mlDsa44PubKeyDesc:
+      "Khóa công khai hậu lượng tử ML-DSA-44 1.312 byte (hex).",
     secp256k1SigDesc: "Chữ ký ECDSA trên thông điệp ký (hex).",
     ed25519SigDesc: "Chữ ký Ed25519 64 byte trên thông điệp ký (hex).",
     slhDsaSigDesc:
       "Chữ ký hậu lượng tử SLH-DSA-SHA2-128s 7.856 byte trên thông điệp ký (hex).",
+    mlDsa44SigDesc:
+      "Chữ ký hậu lượng tử ML-DSA-44 2.420 byte trên thông điệp ký (hex).",
     thresholdDesc: "Số chữ ký tối thiểu yêu cầu.",
     bitmapDesc: "Mặt nạ bit cho biết khóa nào đã ký.",
     senderDesc: "Bộ xác thực người ký chính.",

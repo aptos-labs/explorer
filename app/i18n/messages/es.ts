@@ -827,6 +827,8 @@ export const es = {
       chipWithScheme: "Poscuántica · {schemes}",
       title: "Firma poscuántica",
       description:
+        "Firmada con una firma poscuántica (resistente a la computación cuántica) ({schemes}) diseñada para resistir ataques de computadoras cuánticas.",
+      descriptionAip137:
         "Firmada con una firma poscuántica (resistente a la computación cuántica) ({schemes}) diseñada para resistir ataques de computadoras cuánticas (AIP-137).",
       partialNote: "Firmante(s) poscuántico(s): {roles}.",
       learnMoreAip137: "Más información (AIP-137)",
@@ -2242,11 +2244,15 @@ export const es = {
     ed25519PubKeyDesc: "Clave pública Ed25519 de 32 bytes (hex).",
     slhDsaPubKeyDesc:
       "Clave pública poscuántica SLH-DSA-SHA2-128s de 32 bytes (hex).",
+    mlDsa44PubKeyDesc:
+      "Clave pública poscuántica ML-DSA-44 de 1.312 bytes (hex).",
     secp256k1SigDesc: "Firma ECDSA sobre el mensaje de firma (hex).",
     ed25519SigDesc:
       "Firma Ed25519 de 64 bytes sobre el mensaje de firma (hex).",
     slhDsaSigDesc:
       "Firma poscuántica SLH-DSA-SHA2-128s de 7.856 bytes sobre el mensaje a firmar (hex).",
+    mlDsa44SigDesc:
+      "Firma poscuántica ML-DSA-44 de 2.420 bytes sobre el mensaje a firmar (hex).",
     thresholdDesc: "Número mínimo de firmas requeridas.",
     bitmapDesc: "Máscara de bits de qué claves firmaron.",
     senderDesc: "Autenticador del firmante principal.",

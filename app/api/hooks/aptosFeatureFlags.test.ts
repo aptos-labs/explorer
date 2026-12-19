@@ -66,6 +66,7 @@ describe("getFeatureFlagName", () => {
       "Check Phantom Params Behind References",
     );
     expect(getFeatureFlagName(132)).toBe("Check Borrow Field Handle Shape");
+    expect(getFeatureFlagName(133)).toBe("ML-DSA-44 Signature");
   });
 
   it("returns a fallback for unknown IDs so they are still surfaced", () => {
@@ -79,6 +80,7 @@ describe("hasStaticFeatureFlagLabel", () => {
   it("is true for curated IDs and false for unknown", () => {
     expect(hasStaticFeatureFlagLabel(112)).toBe(true);
     expect(hasStaticFeatureFlagLabel(132)).toBe(true);
+    expect(hasStaticFeatureFlagLabel(133)).toBe(true);
     expect(hasStaticFeatureFlagLabel(115)).toBe(false);
     expect(hasStaticFeatureFlagLabel(9999)).toBe(false);
   });

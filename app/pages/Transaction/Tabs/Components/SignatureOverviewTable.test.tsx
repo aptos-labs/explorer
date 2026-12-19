@@ -230,6 +230,10 @@ describe("SignatureOverviewTable — FEAT-TXN-002", () => {
     const banner = getByTestId("pq-signature-banner");
     expect(banner.textContent).toContain("Post-Quantum Signature");
     expect(banner.textContent).toContain("SLH-DSA-SHA2-128s");
+    expect(banner.textContent).toContain("AIP-137");
+    expect(banner.querySelector("a")?.getAttribute("href")).toContain(
+      "aip-137",
+    );
 
     const text = container.textContent ?? "";
     expect(text).toContain("SLH-DSA-SHA2-128s");
@@ -238,6 +242,66 @@ describe("SignatureOverviewTable — FEAT-TXN-002", () => {
     expect(text).toContain(
       "7,856-byte post-quantum SLH-DSA-SHA2-128s signature",
     );
+  });
+
+  it("renders Post-Quantum banner, lock badge, and ML-DSA-44 rows for REST ml_dsa44 single_sender", () => {
+    const signature = {
+      type: "single_sender",
+      public_key: {
+        type: "ml_dsa44",
+        value: `0x${"11".repeat(1312)}`,
+      },
+      signature: {
+        type: "ml_dsa44",
+        value: `0x${"aa".repeat(2420)}`,
+      },
+    };
+
+    const {container, getByTestId} = render(
+      withTheme(<SignatureOverviewTable signature={signature} />),
+    );
+    const banner = getByTestId("pq-signature-banner");
+    expect(banner.textContent).toContain("Post-Quantum Signature");
+    expect(banner.textContent).toContain("ML-DSA-44");
+    expect(banner.textContent).not.toContain("AIP-137");
+    expect(banner.querySelector("a")).toBeNull();
+
+    const text = container.textContent ?? "";
+    expect(text).toContain("ML-DSA-44");
+    expect(text).toContain("Post-Quantum");
+    expect(text).toContain("1,312-byte post-quantum ML-DSA-44 public key");
+    expect(text).toContain("2,420-byte post-quantum ML-DSA-44 signature");
+  });
+
+  it("renders Post-Quantum banner and ML-DSA-44 rows for MultiKey with ml_dsa_44", () => {
+    const signature = {
+      type: "multi_key_signature",
+      public_keys: [
+        {type: "ed25519", value: `0x${"22".repeat(32)}`},
+        {type: "ml_dsa_44", value: `0x${"33".repeat(1312)}`},
+      ],
+      signatures: [
+        {index: 0, signature: {type: "ed25519", value: `0x${"bb".repeat(64)}`}},
+        {
+          index: 1,
+          signature: {type: "ml_dsa_44", value: `0x${"cc".repeat(2420)}`},
+        },
+      ],
+      signatures_required: 2,
+    };
+
+    const {container, getByTestId} = render(
+      withTheme(<SignatureOverviewTable signature={signature} />),
+    );
+    const banner = getByTestId("pq-signature-banner");
+    expect(banner.textContent).toContain("Post-Quantum Signature");
+    expect(banner.textContent).toContain("ML-DSA-44");
+    expect(banner.textContent).not.toContain("AIP-137");
+    expect(banner.querySelector("a")).toBeNull();
+
+    const text = container.textContent ?? "";
+    expect(text).toContain("1,312-byte post-quantum ML-DSA-44 public key");
+    expect(text).toContain("2,420-byte post-quantum ML-DSA-44 signature");
   });
 
   it("renders structured table and PQ banner for fee_payer_signature with PQ sender", () => {

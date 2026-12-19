@@ -821,6 +821,8 @@ export const ja = {
       chipWithScheme: "耐量子 · {schemes}",
       title: "耐量子（ポスト量子）署名",
       description:
+        "量子コンピュータによる攻撃に耐えるよう設計された耐量子署名（{schemes}）で署名されています。",
+      descriptionAip137:
         "量子コンピュータによる攻撃に耐えるよう設計された耐量子署名（{schemes}）で署名されています（AIP-137）。",
       partialNote: "耐量子署名者: {roles}。",
       learnMoreAip137: "詳しく見る（AIP-137）",
@@ -2202,10 +2204,13 @@ export const ja = {
     secp256k1PubKeyDesc: "非圧縮 secp256k1 公開鍵（16 進）。",
     ed25519PubKeyDesc: "32 バイト Ed25519 公開鍵（16 進）。",
     slhDsaPubKeyDesc: "32 バイトの耐量子 SLH-DSA-SHA2-128s 公開鍵（16 進数）。",
+    mlDsa44PubKeyDesc: "1,312 バイトの耐量子 ML-DSA-44 公開鍵（16 進数）。",
     secp256k1SigDesc: "署名メッセージに対する ECDSA 署名（16 進）。",
     ed25519SigDesc: "署名メッセージに対する 64 バイト Ed25519 署名（16 進）。",
     slhDsaSigDesc:
       "署名メッセージに対する 7,856 バイトの耐量子 SLH-DSA-SHA2-128s 署名（16 進数）。",
+    mlDsa44SigDesc:
+      "署名メッセージに対する 2,420 バイトの耐量子 ML-DSA-44 署名（16 進数）。",
     thresholdDesc: "必要な署名の最小数。",
     bitmapDesc: "どのキーが署名したかのビットマスク。",
     senderDesc: "プライマリ署名者のオーセンティケータ。",

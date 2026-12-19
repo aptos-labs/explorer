@@ -825,6 +825,8 @@ export const pt = {
       chipWithScheme: "Pós-quântica · {schemes}",
       title: "Assinatura pós-quântica",
       description:
+        "Assinada com uma assinatura pós-quântica (resistente à computação quântica) ({schemes}) projetada para resistir a ataques de computadores quânticos.",
+      descriptionAip137:
         "Assinada com uma assinatura pós-quântica (resistente à computação quântica) ({schemes}) projetada para resistir a ataques de computadores quânticos (AIP-137).",
       partialNote: "Signatário(s) pós-quântico(s): {roles}.",
       learnMoreAip137: "Saiba mais (AIP-137)",
@@ -2224,11 +2226,15 @@ export const pt = {
     ed25519PubKeyDesc: "Chave pública Ed25519 de 32 bytes (hex).",
     slhDsaPubKeyDesc:
       "Chave pública pós-quântica SLH-DSA-SHA2-128s de 32 bytes (hex).",
+    mlDsa44PubKeyDesc:
+      "Chave pública pós-quântica ML-DSA-44 de 1.312 bytes (hex).",
     secp256k1SigDesc: "Assinatura ECDSA sobre a mensagem de assinatura (hex).",
     ed25519SigDesc:
       "Assinatura Ed25519 de 64 bytes sobre a mensagem de assinatura (hex).",
     slhDsaSigDesc:
       "Assinatura pós-quântica SLH-DSA-SHA2-128s de 7.856 bytes sobre a mensagem assinada (hex).",
+    mlDsa44SigDesc:
+      "Assinatura pós-quântica ML-DSA-44 de 2.420 bytes sobre a mensagem assinada (hex).",
     thresholdDesc: "Número mínimo de assinaturas exigidas.",
     bitmapDesc: "Máscara de bits de quais chaves assinaram.",
     senderDesc: "Autenticador do signatário principal.",

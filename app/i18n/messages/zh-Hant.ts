@@ -809,6 +809,8 @@ export const zhHant = {
       chipWithScheme: "後量子 · {schemes}",
       title: "後量子簽名",
       description:
+        "使用後量子（抗量子）簽名（{schemes}）簽署，旨在抵禦量子電腦攻擊。",
+      descriptionAip137:
         "使用後量子（抗量子）簽名（{schemes}）簽署，旨在抵禦量子電腦攻擊（AIP-137）。",
       partialNote: "後量子簽名者：{roles}。",
       learnMoreAip137: "了解更多（AIP-137）",
@@ -2087,10 +2089,13 @@ export const zhHant = {
     secp256k1PubKeyDesc: "未壓縮的 secp256k1 公鑰（十六進位）。",
     ed25519PubKeyDesc: "32 位元組 Ed25519 公鑰（十六進位）。",
     slhDsaPubKeyDesc: "32 位元組後量子 SLH-DSA-SHA2-128s 公鑰（十六進位）。",
+    mlDsa44PubKeyDesc: "1,312 位元組後量子 ML-DSA-44 公鑰（十六進位）。",
     secp256k1SigDesc: "對簽名消息的 ECDSA 簽名（十六進位）。",
     ed25519SigDesc: "對簽名消息的 64 位元組 Ed25519 簽名（十六進位）。",
     slhDsaSigDesc:
       "對簽名訊息的 7,856 位元組後量子 SLH-DSA-SHA2-128s 簽名（十六進位）。",
+    mlDsa44SigDesc:
+      "對簽名訊息的 2,420 位元組後量子 ML-DSA-44 簽名（十六進位）。",
     thresholdDesc: "所需的最少簽名數。",
     bitmapDesc: "哪些密鑰已簽名的位元遮罩。",
     senderDesc: "主簽名者認證器。",

@@ -831,6 +831,8 @@ export const de = {
       chipWithScheme: "Post-Quanten · {schemes}",
       title: "Post-Quanten-Signatur",
       description:
+        "Mit einer Post-Quanten-Signatur (quantenresistent) ({schemes}) signiert, die gegen Angriffe durch Quantencomputer schützt.",
+      descriptionAip137:
         "Mit einer Post-Quanten-Signatur (quantenresistent) ({schemes}) signiert, die gegen Angriffe durch Quantencomputer schützt (AIP-137).",
       partialNote: "Post-Quanten-Unterzeichner: {roles}.",
       learnMoreAip137: "Mehr erfahren (AIP-137)",
@@ -2246,11 +2248,15 @@ export const de = {
     ed25519PubKeyDesc: "32-Byte-Ed25519-öffentlicher Schlüssel (Hex).",
     slhDsaPubKeyDesc:
       "32-Byte-Post-Quanten-SLH-DSA-SHA2-128s-Öffentlicher-Schlüssel (Hex).",
+    mlDsa44PubKeyDesc:
+      "1.312-Byte-Post-Quanten-ML-DSA-44-Öffentlicher-Schlüssel (Hex).",
     secp256k1SigDesc: "ECDSA-Signatur über die Signaturnachricht (Hex).",
     ed25519SigDesc:
       "64-Byte-Ed25519-Signatur über die Signaturnachricht (Hex).",
     slhDsaSigDesc:
       "7.856-Byte-Post-Quanten-SLH-DSA-SHA2-128s-Signatur über die zu signierende Nachricht (Hex).",
+    mlDsa44SigDesc:
+      "2.420-Byte-Post-Quanten-ML-DSA-44-Signatur über die zu signierende Nachricht (Hex).",
     thresholdDesc: "Mindestanzahl erforderlicher Signaturen.",
     bitmapDesc: "Bitmaske, welche Schlüssel signiert haben.",
     senderDesc: "Primärer Unterzeichner-Authenticator.",

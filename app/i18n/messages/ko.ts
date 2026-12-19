@@ -818,6 +818,8 @@ export const ko = {
       chipWithScheme: "양자 내성 · {schemes}",
       title: "양자 내성(Post-Quantum) 서명",
       description:
+        "양자 컴퓨터 공격에 견디도록 설계된 양자 내성 서명({schemes})으로 서명되었습니다.",
+      descriptionAip137:
         "양자 컴퓨터 공격에 견디도록 설계된 양자 내성 서명({schemes})으로 서명되었습니다(AIP-137).",
       partialNote: "양자 내성 서명자: {roles}.",
       learnMoreAip137: "자세히 보기 (AIP-137)",
@@ -2171,10 +2173,13 @@ export const ko = {
     secp256k1PubKeyDesc: "압축되지 않은 secp256k1 공개 키 (16진).",
     ed25519PubKeyDesc: "32바이트 Ed25519 공개 키 (16진).",
     slhDsaPubKeyDesc: "32바이트 양자 내성 SLH-DSA-SHA2-128s 공개 키(hex).",
+    mlDsa44PubKeyDesc: "1,312바이트 양자 내성 ML-DSA-44 공개 키(hex).",
     secp256k1SigDesc: "서명 메시지에 대한 ECDSA 서명 (16진).",
     ed25519SigDesc: "서명 메시지에 대한 64바이트 Ed25519 서명 (16진).",
     slhDsaSigDesc:
       "서명 메시지에 대한 7,856바이트 양자 내성 SLH-DSA-SHA2-128s 서명(hex).",
+    mlDsa44SigDesc:
+      "서명 메시지에 대한 2,420바이트 양자 내성 ML-DSA-44 서명(hex).",
     thresholdDesc: "필요한 최소 서명 수입니다.",
     bitmapDesc: "어떤 키가 서명했는지의 비트마스크입니다.",
     senderDesc: "기본 서명자 인증자입니다.",

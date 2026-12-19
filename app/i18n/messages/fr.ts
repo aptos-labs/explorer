@@ -828,6 +828,8 @@ export const fr = {
       chipWithScheme: "Post-quantique · {schemes}",
       title: "Signature post-quantique",
       description:
+        "Signée avec une signature post-quantique (résistante au quantique) ({schemes}) conçue pour résister aux attaques d’ordinateurs quantiques.",
+      descriptionAip137:
         "Signée avec une signature post-quantique (résistante au quantique) ({schemes}) conçue pour résister aux attaques d’ordinateurs quantiques (AIP-137).",
       partialNote: "Signataire(s) post-quantique(s) : {roles}.",
       learnMoreAip137: "En savoir plus (AIP-137)",
@@ -2252,11 +2254,15 @@ export const fr = {
     ed25519PubKeyDesc: "Clé publique Ed25519 de 32 octets (hex).",
     slhDsaPubKeyDesc:
       "Clé publique post-quantique SLH-DSA-SHA2-128s de 32 octets (hex).",
+    mlDsa44PubKeyDesc:
+      "Clé publique post-quantique ML-DSA-44 de 1 312 octets (hex).",
     secp256k1SigDesc: "Signature ECDSA sur le message à signer (hex).",
     ed25519SigDesc:
       "Signature Ed25519 de 64 octets sur le message à signer (hex).",
     slhDsaSigDesc:
       "Signature post-quantique SLH-DSA-SHA2-128s de 7 856 octets sur le message à signer (hex).",
+    mlDsa44SigDesc:
+      "Signature post-quantique ML-DSA-44 de 2 420 octets sur le message à signer (hex).",
     thresholdDesc: "Nombre minimal de signatures requises.",
     bitmapDesc: "Masque de bits indiquant quelles clés ont signé.",
     senderDesc: "Authentificateur du signataire principal.",

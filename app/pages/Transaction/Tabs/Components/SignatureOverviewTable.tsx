@@ -187,11 +187,32 @@ function SubTypeValue({rawType}: {rawType: string}) {
   );
 }
 
-function isSlhDsaSha2_128s(rawType: string): boolean {
-  return (
-    isPostQuantumKeyOrSignatureType(rawType) &&
-    humanizePostQuantumScheme(rawType) === "SLH-DSA-SHA2-128s"
-  );
+function getPqPublicKeyDescriptionKey(rawType: string): string | undefined {
+  if (!isPostQuantumKeyOrSignatureType(rawType)) {
+    return undefined;
+  }
+  switch (humanizePostQuantumScheme(rawType)) {
+    case "SLH-DSA-SHA2-128s":
+      return "signature.slhDsaPubKeyDesc";
+    case "ML-DSA-44":
+      return "signature.mlDsa44PubKeyDesc";
+    default:
+      return undefined;
+  }
+}
+
+function getPqSignatureDescriptionKey(rawType: string): string | undefined {
+  if (!isPostQuantumKeyOrSignatureType(rawType)) {
+    return undefined;
+  }
+  switch (humanizePostQuantumScheme(rawType)) {
+    case "SLH-DSA-SHA2-128s":
+      return "signature.slhDsaSigDesc";
+    case "ML-DSA-44":
+      return "signature.mlDsa44SigDesc";
+    default:
+      return undefined;
+  }
 }
 
 function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
@@ -339,11 +360,7 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
                 key={`mk-pk-${pkType}-${i}`}
                 labelKey="signature.publicKeyN"
                 labelVars={{n: i + 1}}
-                descriptionKey={
-                  isSlhDsaSha2_128s(pkType)
-                    ? "signature.slhDsaPubKeyDesc"
-                    : undefined
-                }
+                descriptionKey={getPqPublicKeyDescriptionKey(pkType)}
               >
                 <Stack spacing={0.5}>
                   {pkType ? <SubTypeValue rawType={pkType} /> : null}
@@ -369,11 +386,7 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
                 key={`mk-sig-${innerType}-${i}`}
                 labelKey="signature.signatureN"
                 labelVars={{n: i + 1}}
-                descriptionKey={
-                  isSlhDsaSha2_128s(innerType)
-                    ? "signature.slhDsaSigDesc"
-                    : undefined
-                }
+                descriptionKey={getPqSignatureDescriptionKey(innerType)}
               >
                 <Stack spacing={0.5}>
                   {innerType ? <SubTypeValue rawType={innerType} /> : null}
@@ -415,11 +428,7 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
           {isHexString(pkRec.value) ? (
             <SignatureFieldRow
               labelKey="signature.publicKey"
-              descriptionKey={
-                isSlhDsaSha2_128s(pkType)
-                  ? "signature.slhDsaPubKeyDesc"
-                  : undefined
-              }
+              descriptionKey={getPqPublicKeyDescriptionKey(pkType)}
             >
               <HashButton hash={pkRec.value} type={HashType.OTHERS} />
             </SignatureFieldRow>
@@ -432,11 +441,7 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
           {isHexString(sigRec.value) ? (
             <SignatureFieldRow
               labelKey="signature.signature"
-              descriptionKey={
-                isSlhDsaSha2_128s(innerSigType)
-                  ? "signature.slhDsaSigDesc"
-                  : undefined
-              }
+              descriptionKey={getPqSignatureDescriptionKey(innerSigType)}
             >
               <HashButton hash={sigRec.value} type={HashType.OTHERS} />
             </SignatureFieldRow>
@@ -467,11 +472,7 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
           ) : null}
           <SignatureFieldRow
             labelKey="signature.publicKey"
-            descriptionKey={
-              isSlhDsaSha2_128s(pkType)
-                ? "signature.slhDsaPubKeyDesc"
-                : undefined
-            }
+            descriptionKey={getPqPublicKeyDescriptionKey(pkType)}
           >
             <HashButton hash={o.public_key} type={HashType.OTHERS} />
           </SignatureFieldRow>
@@ -482,11 +483,7 @@ function AccountSignatureRows({sig}: {sig: unknown}): React.ReactNode {
           ) : null}
           <SignatureFieldRow
             labelKey="signature.signature"
-            descriptionKey={
-              isSlhDsaSha2_128s(innerSigType)
-                ? "signature.slhDsaSigDesc"
-                : undefined
-            }
+            descriptionKey={getPqSignatureDescriptionKey(innerSigType)}
           >
             <HashButton hash={o.signature} type={HashType.OTHERS} />
           </SignatureFieldRow>

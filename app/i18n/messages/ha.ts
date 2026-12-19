@@ -824,6 +824,8 @@ export const ha = {
       chipWithScheme: "Bayan-Kwantam · {schemes}",
       title: "Sa Hannu na Bayan-Kwantam",
       description:
+        "An sanya hannu da sa hannu na bayan-kwantam (mai juriya ga kwantam) ({schemes}) wanda aka tsara don karewa daga hare-haren kwamfutocin kwantam.",
+      descriptionAip137:
         "An sanya hannu da sa hannu na bayan-kwantam (mai juriya ga kwantam) ({schemes}) wanda aka tsara don karewa daga hare-haren kwamfutocin kwantam (AIP-137).",
       partialNote: "Masu sanya hannu na bayan-kwantam: {roles}.",
       learnMoreAip137: "Ƙara koyo (AIP-137)",
@@ -2224,10 +2226,14 @@ export const ha = {
     ed25519PubKeyDesc: "Maɓallin jama'a na Ed25519 na bytes 32 (hex).",
     slhDsaPubKeyDesc:
       "Maɓallin jama'a na bayan-kwantam SLH-DSA-SHA2-128s mai baiti 32 (hex).",
+    mlDsa44PubKeyDesc:
+      "Maɓallin jama'a na bayan-kwantam ML-DSA-44 mai baiti 1,312 (hex).",
     secp256k1SigDesc: "Sa hannun ECDSA a kan saƙon sa hannu (hex).",
     ed25519SigDesc: "Sa hannun Ed25519 na bytes 64 a kan saƙon sa hannu (hex).",
     slhDsaSigDesc:
       "Sa hannu na bayan-kwantam SLH-DSA-SHA2-128s mai baiti 7,856 akan saƙon sa hannu (hex).",
+    mlDsa44SigDesc:
+      "Sa hannu na bayan-kwantam ML-DSA-44 mai baiti 2,420 akan saƙon sa hannu (hex).",
     thresholdDesc: "Mafi ƙarancin adadin sa hannun da ake buƙata.",
     bitmapDesc: "Alamar bite na waɗanne maɓalli aka sa hannu.",
     senderDesc: "Mai tabbatarwa na mai sa hannu na farko.",

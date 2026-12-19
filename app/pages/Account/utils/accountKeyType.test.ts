@@ -25,6 +25,10 @@ describe("humanizeInnerKeyType", () => {
       "SLH-DSA-SHA2-128s",
     );
     expect(humanizeInnerKeyType("slh_dsa_sha2_128s")).toBe("SLH-DSA-SHA2-128s");
+    expect(humanizeInnerKeyType("ml_dsa44")).toBe("ML-DSA-44");
+    expect(humanizeInnerKeyType("ml_dsa_44")).toBe("ML-DSA-44");
+    expect(humanizeInnerKeyType("ml_dsa65")).toBe("ML-DSA-65");
+    expect(humanizeInnerKeyType("ml_dsa87")).toBe("ML-DSA-87");
   });
 
   it("falls back to a humanized version of unknown types", () => {
@@ -201,6 +205,43 @@ describe("extractAccountKeyTypeFromSignature", () => {
     const result = extractAccountKeyTypeFromSignature(sig);
     expect(result?.scheme).toBe("Single Key");
     expect(result?.innerType).toBe("SLH-DSA-SHA2-128s");
+  });
+
+  it("classifies ML-DSA-44 SingleKey and MultiKey authenticators (ml_dsa44 and ml_dsa_44)", () => {
+    for (const rawType of ["ml_dsa44", "ml_dsa_44"]) {
+      const single = extractAccountKeyTypeFromSignature({
+        type: "single_sender",
+        public_key: {type: rawType, value: "0xml"},
+        signature: {type: rawType, value: "0xsig"},
+      });
+      expect(single).toEqual({
+        scheme: "Single Key",
+        innerType: "ML-DSA-44",
+        rawType: "single_sender",
+        subKeys: [{type: rawType, display: "ML-DSA-44"}],
+        totalKeys: 1,
+      });
+    }
+
+    const multi = extractAccountKeyTypeFromSignature({
+      type: "single_sender",
+      public_keys: [
+        {type: "ed25519", value: "0xaa"},
+        {type: "ml_dsa44", value: "0xbb"},
+      ],
+      signatures: [],
+      signatures_required: 2,
+    });
+    expect(multi).toEqual({
+      scheme: "MultiKey",
+      rawType: "single_sender",
+      subKeys: [
+        {type: "ed25519", display: "Ed25519"},
+        {type: "ml_dsa44", display: "ML-DSA-44"},
+      ],
+      signaturesRequired: 2,
+      totalKeys: 2,
+    });
   });
 
   it("returns null for unrecognized or missing signature shapes", () => {

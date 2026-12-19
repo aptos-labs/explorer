@@ -812,6 +812,8 @@ export const am = {
       chipWithScheme: "ድህረ-ኳንተም · {schemes}",
       title: "ድህረ-ኳንተም ፊርማ",
       description:
+        "የኳንተም ኮምፒውተር ጥቃቶችን ለመቋቋም በተዘጋጀ ድህረ-ኳንተም (ኳንተም-ተቋቋሚ) ፊርማ ({schemes}) የተፈረመ።",
+      descriptionAip137:
         "የኳንተም ኮምፒውተር ጥቃቶችን ለመቋቋም በተዘጋጀ ድህረ-ኳንተም (ኳንተም-ተቋቋሚ) ፊርማ ({schemes}) የተፈረመ (AIP-137)።",
       partialNote: "ድህረ-ኳንተም ፈራሚ(ዎች)፦ {roles}።",
       learnMoreAip137: "ተጨማሪ ይወቁ (AIP-137)",
@@ -2104,10 +2106,12 @@ export const am = {
     secp256k1PubKeyDesc: "ያልታመቀ secp256k1 የህዝብ ቁልፍ (ሄክስ)።",
     ed25519PubKeyDesc: "32-ባይት Ed25519 የህዝብ ቁልፍ (ሄክስ)።",
     slhDsaPubKeyDesc: "ባለ 32-ባይት ድህረ-ኳንተም SLH-DSA-SHA2-128s የህዝብ ቁልፍ (hex)።",
+    mlDsa44PubKeyDesc: "ባለ 1,312-ባይት ድህረ-ኳንተም ML-DSA-44 የህዝብ ቁልፍ (hex)።",
     secp256k1SigDesc: "በመፈረሚያ መልዕክት ላይ ECDSA ፊርማ (ሄክስ)።",
     ed25519SigDesc: "በመፈረሚያ መልዕክት ላይ 64-ባይት Ed25519 ፊርማ (ሄክስ)።",
     slhDsaSigDesc:
       "በፊርማ መልዕክቱ ላይ ባለ 7,856-ባይት ድህረ-ኳንተም SLH-DSA-SHA2-128s ፊርማ (hex)።",
+    mlDsa44SigDesc: "በፊርማ መልዕክቱ ላይ ባለ 2,420-ባይት ድህረ-ኳንተም ML-DSA-44 ፊርማ (hex)።",
     thresholdDesc: "የሚያስፈልጉ ዝቅተኛ ፊርማዎች ብዛት።",
     bitmapDesc: "የትኞቹ ቁልፎች እንደፈረሙ ቢትማስክ።",
     senderDesc: "ዋና ፈራሚ አረጋጋጭ።",

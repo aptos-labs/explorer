@@ -41,9 +41,14 @@ function formatSignerRoles(
   return roles.map((role) => formatSignerRole(role, t)).join(", ");
 }
 
+function includesSlhDsaAip137(info: PostQuantumSignatureInfo): boolean {
+  return info.schemes.includes("SLH-DSA-SHA2-128s");
+}
+
 function PostQuantumTooltipContent({info}: {info: PostQuantumSignatureInfo}) {
   const {t} = useTranslation();
   const schemes = info.schemes.join(", ");
+  const showAip137 = includesSlhDsaAip137(info);
 
   return (
     <Stack spacing={0.5} sx={{maxWidth: 300}}>
@@ -57,7 +62,12 @@ function PostQuantumTooltipContent({info}: {info: PostQuantumSignatureInfo}) {
         </Typography>
       </Stack>
       <Typography variant="body2" sx={{whiteSpace: "normal", color: "inherit"}}>
-        {t("txn.postQuantum.description", {schemes})}
+        {t(
+          showAip137
+            ? "txn.postQuantum.descriptionAip137"
+            : "txn.postQuantum.description",
+          {schemes},
+        )}
       </Typography>
       {!info.allSignersPostQuantum && info.signerRoles.length > 0 ? (
         <Typography
@@ -69,22 +79,24 @@ function PostQuantumTooltipContent({info}: {info: PostQuantumSignatureInfo}) {
           })}
         </Typography>
       ) : null}
-      <Link
-        href={AIP_137_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        color="inherit"
-        underline="always"
-        onClick={(e) => e.stopPropagation()}
-        sx={{
-          display: "inline-block",
-          mt: 0.25,
-          fontWeight: 600,
-          alignSelf: "flex-start",
-        }}
-      >
-        {t("txn.postQuantum.learnMoreAip137")}
-      </Link>
+      {showAip137 ? (
+        <Link
+          href={AIP_137_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          color="inherit"
+          underline="always"
+          onClick={(e) => e.stopPropagation()}
+          sx={{
+            display: "inline-block",
+            mt: 0.25,
+            fontWeight: 600,
+            alignSelf: "flex-start",
+          }}
+        >
+          {t("txn.postQuantum.learnMoreAip137")}
+        </Link>
+      ) : null}
     </Stack>
   );
 }
@@ -216,6 +228,7 @@ export function PostQuantumSignatureBanner({
   const accent = semanticColors.status.success;
   const isDark = theme.palette.mode === "dark";
   const schemes = info.schemes.join(", ");
+  const showAip137 = includesSlhDsaAip137(info);
 
   return (
     <Box
@@ -261,15 +274,25 @@ export function PostQuantumSignatureBanner({
           ))}
         </Stack>
         <Typography variant="body2" sx={{color: "text.primary"}}>
-          {t("txn.postQuantum.description", {schemes})}{" "}
-          <Link
-            href={AIP_137_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{fontWeight: 600, whiteSpace: "nowrap"}}
-          >
-            {t("txn.postQuantum.learnMoreAip137")}
-          </Link>
+          {t(
+            showAip137
+              ? "txn.postQuantum.descriptionAip137"
+              : "txn.postQuantum.description",
+            {schemes},
+          )}
+          {showAip137 ? (
+            <>
+              {" "}
+              <Link
+                href={AIP_137_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{fontWeight: 600, whiteSpace: "nowrap"}}
+              >
+                {t("txn.postQuantum.learnMoreAip137")}
+              </Link>
+            </>
+          ) : null}
         </Typography>
         {!info.allSignersPostQuantum && info.signerRoles.length > 0 ? (
           <Typography variant="caption" sx={{color: "text.secondary"}}>

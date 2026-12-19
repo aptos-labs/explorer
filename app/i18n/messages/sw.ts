@@ -824,6 +824,8 @@ export const sw = {
       chipWithScheme: "Baada ya Kwantamu · {schemes}",
       title: "Sahihi ya Baada ya Kwantamu",
       description:
+        "Imesainiwa kwa sahihi ya baada ya kwantamu (inayostahimili kwantamu) ({schemes}) iliyoundwa kupinga mashambulizi ya kompyuta za kwantamu.",
+      descriptionAip137:
         "Imesainiwa kwa sahihi ya baada ya kwantamu (inayostahimili kwantamu) ({schemes}) iliyoundwa kupinga mashambulizi ya kompyuta za kwantamu (AIP-137).",
       partialNote: "Wasaini wa baada ya kwantamu: {roles}.",
       learnMoreAip137: "Jifunze zaidi (AIP-137)",
@@ -2231,12 +2233,16 @@ export const sw = {
     ed25519PubKeyDesc: "Funguo ya umma ya Ed25519 ya baiti 32 (heksadesimali).",
     slhDsaPubKeyDesc:
       "Ufunguo wa umma wa baada ya kwantamu wa SLH-DSA-SHA2-128s wa baiti 32 (hex).",
+    mlDsa44PubKeyDesc:
+      "Ufunguo wa umma wa baada ya kwantamu wa ML-DSA-44 wa baiti 1,312 (hex).",
     secp256k1SigDesc:
       "Sahihi ya ECDSA juu ya ujumbe wa kutia saini (heksadesimali).",
     ed25519SigDesc:
       "Sahihi ya Ed25519 ya baiti 64 juu ya ujumbe wa kutia saini (heksadesimali).",
     slhDsaSigDesc:
       "Sahihi ya baada ya kwantamu ya SLH-DSA-SHA2-128s ya baiti 7,856 juu ya ujumbe wa kusaini (hex).",
+    mlDsa44SigDesc:
+      "Sahihi ya baada ya kwantamu ya ML-DSA-44 ya baiti 2,420 juu ya ujumbe wa kusaini (hex).",
     thresholdDesc: "Idadi ya chini ya sahihi zinazohitajika.",
     bitmapDesc: "Kinyago cha biti cha funguo gani zilitia saini.",
     senderDesc: "Kithibitishaji cha mtiasaini mkuu.",

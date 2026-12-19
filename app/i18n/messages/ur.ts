@@ -822,6 +822,8 @@ export const ur = {
       chipWithScheme: "پوسٹ کوانٹم · {schemes}",
       title: "پوسٹ کوانٹم دستخط",
       description:
+        "کوانٹم کمپیوٹر حملوں کے خلاف مزاحمت کے لیے تیار کردہ پوسٹ کوانٹم (کوانٹم مزاحم) دستخط ({schemes}) کے ساتھ دستخط شدہ۔",
+      descriptionAip137:
         "کوانٹم کمپیوٹر حملوں کے خلاف مزاحمت کے لیے تیار کردہ پوسٹ کوانٹم (کوانٹم مزاحم) دستخط ({schemes}) کے ساتھ دستخط شدہ (AIP-137)۔",
       partialNote: "پوسٹ کوانٹم دستخط کنندگان: {roles}۔",
       learnMoreAip137: "مزید جانیں (AIP-137)",
@@ -2170,10 +2172,13 @@ export const ur = {
     secp256k1PubKeyDesc: "غیر کمپریسڈ secp256k1 پبلک کلید (hex)۔",
     ed25519PubKeyDesc: "32-بائٹ Ed25519 پبلک کلید (hex)۔",
     slhDsaPubKeyDesc: "32 بائٹ پوسٹ کوانٹم SLH-DSA-SHA2-128s پبلک کلید (hex)۔",
+    mlDsa44PubKeyDesc: "1,312 بائٹ پوسٹ کوانٹم ML-DSA-44 پبلک کلید (hex)۔",
     secp256k1SigDesc: "سائننگ میسج پر ECDSA دستخط (hex)۔",
     ed25519SigDesc: "سائننگ میسج پر 64-بائٹ Ed25519 دستخط (hex)۔",
     slhDsaSigDesc:
       "دستخطی پیغام پر 7,856 بائٹ پوسٹ کوانٹم SLH-DSA-SHA2-128s دستخط (hex)۔",
+    mlDsa44SigDesc:
+      "دستخطی پیغام پر 2,420 بائٹ پوسٹ کوانٹم ML-DSA-44 دستخط (hex)۔",
     thresholdDesc: "مطلوبہ کم از کم دستخط۔",
     bitmapDesc: "کن کلیدوں نے دستخط کیے اس کا بٹ ماسک۔",
     senderDesc: "بنیادی دستخط کنندہ تصدیق کار۔",
