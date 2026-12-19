@@ -812,6 +812,8 @@ export const am = {
       chipWithScheme: "ድህረ-ኳንተም · {schemes}",
       title: "ድህረ-ኳንተም ፊርማ",
       description:
+        "የኳንተም ኮምፒውተር ጥቃቶችን ለመቋቋም በተዘጋጀ ድህረ-ኳንተም (ኳንተም-ተቋቋሚ) ፊርማ ({schemes}) የተፈረመ።",
+      descriptionAip137:
         "የኳንተም ኮምፒውተር ጥቃቶችን ለመቋቋም በተዘጋጀ ድህረ-ኳንተም (ኳንተም-ተቋቋሚ) ፊርማ ({schemes}) የተፈረመ (AIP-137)።",
       partialNote: "ድህረ-ኳንተም ፈራሚ(ዎች)፦ {roles}።",
       learnMoreAip137: "ተጨማሪ ይወቁ (AIP-137)",

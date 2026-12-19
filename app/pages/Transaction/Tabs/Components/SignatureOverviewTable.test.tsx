@@ -230,6 +230,10 @@ describe("SignatureOverviewTable — FEAT-TXN-002", () => {
     const banner = getByTestId("pq-signature-banner");
     expect(banner.textContent).toContain("Post-Quantum Signature");
     expect(banner.textContent).toContain("SLH-DSA-SHA2-128s");
+    expect(banner.textContent).toContain("AIP-137");
+    expect(banner.querySelector("a")?.getAttribute("href")).toContain(
+      "aip-137",
+    );
 
     const text = container.textContent ?? "";
     expect(text).toContain("SLH-DSA-SHA2-128s");
@@ -259,6 +263,8 @@ describe("SignatureOverviewTable — FEAT-TXN-002", () => {
     const banner = getByTestId("pq-signature-banner");
     expect(banner.textContent).toContain("Post-Quantum Signature");
     expect(banner.textContent).toContain("ML-DSA-44");
+    expect(banner.textContent).not.toContain("AIP-137");
+    expect(banner.querySelector("a")).toBeNull();
 
     const text = container.textContent ?? "";
     expect(text).toContain("ML-DSA-44");
@@ -290,6 +296,8 @@ describe("SignatureOverviewTable — FEAT-TXN-002", () => {
     const banner = getByTestId("pq-signature-banner");
     expect(banner.textContent).toContain("Post-Quantum Signature");
     expect(banner.textContent).toContain("ML-DSA-44");
+    expect(banner.textContent).not.toContain("AIP-137");
+    expect(banner.querySelector("a")).toBeNull();
 
     const text = container.textContent ?? "";
     expect(text).toContain("1,312-byte post-quantum ML-DSA-44 public key");

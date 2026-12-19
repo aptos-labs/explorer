@@ -823,6 +823,8 @@ export const tr = {
       chipWithScheme: "Kuantum Sonrası · {schemes}",
       title: "Kuantum Sonrası İmza",
       description:
+        "Kuantum bilgisayar saldırılarına dayanacak şekilde tasarlanmış kuantum sonrası (kuantuma dayanıklı) imza ({schemes}) ile imzalandı.",
+      descriptionAip137:
         "Kuantum bilgisayar saldırılarına dayanacak şekilde tasarlanmış kuantum sonrası (kuantuma dayanıklı) imza ({schemes}) ile imzalandı (AIP-137).",
       partialNote: "Kuantum sonrası imzalayan(lar): {roles}.",
       learnMoreAip137: "Daha fazla bilgi (AIP-137)",

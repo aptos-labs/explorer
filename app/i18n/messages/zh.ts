@@ -809,6 +809,8 @@ export const zh = {
       chipWithScheme: "后量子 · {schemes}",
       title: "后量子签名",
       description:
+        "使用后量子（抗量子）签名（{schemes}）签署，旨在抵御量子计算机攻击。",
+      descriptionAip137:
         "使用后量子（抗量子）签名（{schemes}）签署，旨在抵御量子计算机攻击（AIP-137）。",
       partialNote: "后量子签名者：{roles}。",
       learnMoreAip137: "了解更多（AIP-137）",

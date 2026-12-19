@@ -821,6 +821,8 @@ export const ja = {
       chipWithScheme: "耐量子 · {schemes}",
       title: "耐量子（ポスト量子）署名",
       description:
+        "量子コンピュータによる攻撃に耐えるよう設計された耐量子署名（{schemes}）で署名されています。",
+      descriptionAip137:
         "量子コンピュータによる攻撃に耐えるよう設計された耐量子署名（{schemes}）で署名されています（AIP-137）。",
       partialNote: "耐量子署名者: {roles}。",
       learnMoreAip137: "詳しく見る（AIP-137）",

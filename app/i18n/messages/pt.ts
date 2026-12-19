@@ -825,6 +825,8 @@ export const pt = {
       chipWithScheme: "Pós-quântica · {schemes}",
       title: "Assinatura pós-quântica",
       description:
+        "Assinada com uma assinatura pós-quântica (resistente à computação quântica) ({schemes}) projetada para resistir a ataques de computadores quânticos.",
+      descriptionAip137:
         "Assinada com uma assinatura pós-quântica (resistente à computação quântica) ({schemes}) projetada para resistir a ataques de computadores quânticos (AIP-137).",
       partialNote: "Signatário(s) pós-quântico(s): {roles}.",
       learnMoreAip137: "Saiba mais (AIP-137)",

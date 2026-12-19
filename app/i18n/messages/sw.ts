@@ -824,6 +824,8 @@ export const sw = {
       chipWithScheme: "Baada ya Kwantamu · {schemes}",
       title: "Sahihi ya Baada ya Kwantamu",
       description:
+        "Imesainiwa kwa sahihi ya baada ya kwantamu (inayostahimili kwantamu) ({schemes}) iliyoundwa kupinga mashambulizi ya kompyuta za kwantamu.",
+      descriptionAip137:
         "Imesainiwa kwa sahihi ya baada ya kwantamu (inayostahimili kwantamu) ({schemes}) iliyoundwa kupinga mashambulizi ya kompyuta za kwantamu (AIP-137).",
       partialNote: "Wasaini wa baada ya kwantamu: {roles}.",
       learnMoreAip137: "Jifunze zaidi (AIP-137)",

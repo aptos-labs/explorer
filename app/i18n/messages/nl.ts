@@ -825,6 +825,8 @@ export const nl = {
       chipWithScheme: "Post-kwantum · {schemes}",
       title: "Post-kwantumhandtekening",
       description:
+        "Ondertekend met een post-kwantum (kwantumbestendige) handtekening ({schemes}) die is ontworpen om aanvallen van kwantumcomputers te weerstaan.",
+      descriptionAip137:
         "Ondertekend met een post-kwantum (kwantumbestendige) handtekening ({schemes}) die is ontworpen om aanvallen van kwantumcomputers te weerstaan (AIP-137).",
       partialNote: "Post-kwantumondertekenaar(s): {roles}.",
       learnMoreAip137: "Meer informatie (AIP-137)",

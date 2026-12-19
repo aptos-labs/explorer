@@ -827,6 +827,8 @@ export const fil = {
       chipWithScheme: "Post-Quantum · {schemes}",
       title: "Post-Quantum na Lagda",
       description:
+        "Nilagdaan gamit ang post-quantum (quantum-resistant) na lagda ({schemes}) na idinisenyo upang labanan ang mga pag-atake ng quantum computer.",
+      descriptionAip137:
         "Nilagdaan gamit ang post-quantum (quantum-resistant) na lagda ({schemes}) na idinisenyo upang labanan ang mga pag-atake ng quantum computer (AIP-137).",
       partialNote: "Mga post-quantum na lumagda: {roles}.",
       learnMoreAip137: "Matuto pa (AIP-137)",

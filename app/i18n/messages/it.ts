@@ -827,6 +827,8 @@ export const it = {
       chipWithScheme: "Post-quantistica · {schemes}",
       title: "Firma post-quantistica",
       description:
+        "Firmata con una firma post-quantistica (resistente ai computer quantistici) ({schemes}) progettata per resistere agli attacchi quantistici.",
+      descriptionAip137:
         "Firmata con una firma post-quantistica (resistente ai computer quantistici) ({schemes}) progettata per resistere agli attacchi quantistici (AIP-137).",
       partialNote: "Firmatario/i post-quantistico/i: {roles}.",
       learnMoreAip137: "Scopri di più (AIP-137)",

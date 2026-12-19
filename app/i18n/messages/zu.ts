@@ -828,6 +828,8 @@ export const zu = {
       chipWithScheme: "Ngemva Kwe-Quantum · {schemes}",
       title: "Isiginesha Yangemva Kwe-Quantum",
       description:
+        "Isayinwe ngesiginesha yangemva kwe-quantum (emelana ne-quantum) ({schemes}) eyaklanyelwa ukumelana nokuhlasela kwamakhompyutha e-quantum.",
+      descriptionAip137:
         "Isayinwe ngesiginesha yangemva kwe-quantum (emelana ne-quantum) ({schemes}) eyaklanyelwa ukumelana nokuhlasela kwamakhompyutha e-quantum (AIP-137).",
       partialNote: "Abasayini bangemva kwe-quantum: {roles}.",
       learnMoreAip137: "Funda kabanzi (AIP-137)",

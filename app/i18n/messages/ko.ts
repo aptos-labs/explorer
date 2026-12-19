@@ -818,6 +818,8 @@ export const ko = {
       chipWithScheme: "양자 내성 · {schemes}",
       title: "양자 내성(Post-Quantum) 서명",
       description:
+        "양자 컴퓨터 공격에 견디도록 설계된 양자 내성 서명({schemes})으로 서명되었습니다.",
+      descriptionAip137:
         "양자 컴퓨터 공격에 견디도록 설계된 양자 내성 서명({schemes})으로 서명되었습니다(AIP-137).",
       partialNote: "양자 내성 서명자: {roles}.",
       learnMoreAip137: "자세히 보기 (AIP-137)",

@@ -824,6 +824,8 @@ export const ha = {
       chipWithScheme: "Bayan-Kwantam · {schemes}",
       title: "Sa Hannu na Bayan-Kwantam",
       description:
+        "An sanya hannu da sa hannu na bayan-kwantam (mai juriya ga kwantam) ({schemes}) wanda aka tsara don karewa daga hare-haren kwamfutocin kwantam.",
+      descriptionAip137:
         "An sanya hannu da sa hannu na bayan-kwantam (mai juriya ga kwantam) ({schemes}) wanda aka tsara don karewa daga hare-haren kwamfutocin kwantam (AIP-137).",
       partialNote: "Masu sanya hannu na bayan-kwantam: {roles}.",
       learnMoreAip137: "Ƙara koyo (AIP-137)",

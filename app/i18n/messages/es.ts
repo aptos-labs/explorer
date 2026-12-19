@@ -827,6 +827,8 @@ export const es = {
       chipWithScheme: "Poscuántica · {schemes}",
       title: "Firma poscuántica",
       description:
+        "Firmada con una firma poscuántica (resistente a la computación cuántica) ({schemes}) diseñada para resistir ataques de computadoras cuánticas.",
+      descriptionAip137:
         "Firmada con una firma poscuántica (resistente a la computación cuántica) ({schemes}) diseñada para resistir ataques de computadoras cuánticas (AIP-137).",
       partialNote: "Firmante(s) poscuántico(s): {roles}.",
       learnMoreAip137: "Más información (AIP-137)",

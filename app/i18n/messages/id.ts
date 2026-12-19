@@ -824,6 +824,8 @@ export const id = {
       chipWithScheme: "Pasca-Kuantum · {schemes}",
       title: "Tanda Tangan Pasca-Kuantum",
       description:
+        "Ditandatangani dengan tanda tangan pasca-kuantum (tahan kuantum) ({schemes}) yang dirancang untuk menahan serangan komputer kuantum.",
+      descriptionAip137:
         "Ditandatangani dengan tanda tangan pasca-kuantum (tahan kuantum) ({schemes}) yang dirancang untuk menahan serangan komputer kuantum (AIP-137).",
       partialNote: "Penanda tangan pasca-kuantum: {roles}.",
       learnMoreAip137: "Pelajari lebih lanjut (AIP-137)",

@@ -819,6 +819,8 @@ export const vi = {
       chipWithScheme: "Hậu lượng tử · {schemes}",
       title: "Chữ ký hậu lượng tử",
       description:
+        "Được ký bằng chữ ký hậu lượng tử (chống lượng tử) ({schemes}) được thiết kế để chống lại các cuộc tấn công từ máy tính lượng tử.",
+      descriptionAip137:
         "Được ký bằng chữ ký hậu lượng tử (chống lượng tử) ({schemes}) được thiết kế để chống lại các cuộc tấn công từ máy tính lượng tử (AIP-137).",
       partialNote: "Người ký hậu lượng tử: {roles}.",
       learnMoreAip137: "Tìm hiểu thêm (AIP-137)",

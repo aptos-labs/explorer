@@ -13,6 +13,8 @@ export const txn = {
     chipWithScheme: "Post-Quantum · {schemes}",
     title: "Post-Quantum Signature",
     description:
+      "Signed with a post-quantum (quantum-resistant) signature ({schemes}) designed to resist quantum computer attacks.",
+    descriptionAip137:
       "Signed with a post-quantum (quantum-resistant) signature ({schemes}) designed to resist quantum computer attacks (AIP-137).",
     partialNote: "Post-quantum signer(s): {roles}.",
     learnMoreAip137: "Learn more (AIP-137)",

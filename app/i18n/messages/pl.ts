@@ -824,6 +824,8 @@ export const pl = {
       chipWithScheme: "Postkwantowy · {schemes}",
       title: "Podpis postkwantowy",
       description:
+        "Podpisano podpisem postkwantowym (odpornym na komputery kwantowe) ({schemes}), zaprojektowanym z myślą o odporności na ataki kwantowe.",
+      descriptionAip137:
         "Podpisano podpisem postkwantowym (odpornym na komputery kwantowe) ({schemes}), zaprojektowanym z myślą o odporności na ataki kwantowe (AIP-137).",
       partialNote: "Podpisujący postkwantowo: {roles}.",
       learnMoreAip137: "Dowiedz się więcej (AIP-137)",
