@@ -28,6 +28,6 @@ export const fontFamilySerif = `${FONT_SERIF_PRIMARY},Georgia,"Times New Roman",
 /** Monospace (maps to Akkurat Mono in brand guidelines). */
 export const fontFamilyMono = `${FONT_MONO_PRIMARY},ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace`;
 
-/** Google Fonts — weights used across the explorer. */
+/** Google Fonts — weights used across the explorer (incl. light 300/italic serif for editorial headings). */
 export const googleFontsStylesheetHref =
-  "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700&display=swap";
+  "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap";

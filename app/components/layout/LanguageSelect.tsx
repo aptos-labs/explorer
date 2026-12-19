@@ -12,6 +12,7 @@ import {
   Select,
   type SelectChangeEvent,
   Tooltip,
+  useTheme,
 } from "@mui/material";
 import type {MouseEvent} from "react";
 import {useState} from "react";
@@ -28,6 +29,8 @@ import {
   useTranslation,
 } from "../../i18n";
 import {useExplorerSettings} from "../../settings";
+import {getHeaderControlSx} from "../../themes/tokens";
+import {fontFamilyMono} from "../../themes/typography";
 
 function NameWithCode({name, code}: {name: string; code: string}) {
   return (
@@ -224,6 +227,7 @@ export default function LanguageSelect({
 }: {
   variant?: "header" | "settings";
 }) {
+  const theme = useTheme();
   const {t, locale} = useTranslation();
   const {localePreference, persistLocalePreference} =
     usePersistLocalePreference();
@@ -299,18 +303,19 @@ export default function LanguageSelect({
           aria-expanded={anchorEl ? "true" : undefined}
           startIcon={<LanguageOutlinedIcon fontSize="small" />}
           sx={{
-            color: "inherit",
+            ...getHeaderControlSx(theme),
             flexShrink: 0,
             minWidth: 0,
-            minHeight: {xs: 40, lg: 36},
+            height: 34,
             px: {xs: 0.75, lg: 1},
             touchAction: "manipulation",
-            textTransform: "none",
-            fontWeight: 700,
-            fontSize: "0.8125rem",
-            letterSpacing: "0.02em",
+            textTransform: "uppercase",
+            fontFamily: fontFamilyMono,
+            fontWeight: 500,
+            fontSize: "0.75rem",
+            letterSpacing: "0.05em",
             "& .MuiButton-startIcon": {mx: 0, mr: 0.5},
-            "& .MuiButton-startIcon > svg": {fontSize: "1.15rem"},
+            "& .MuiButton-startIcon > svg": {fontSize: "1rem"},
           }}
         >
           {shortLabel}

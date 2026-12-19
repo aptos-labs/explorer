@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import {Link} from "../../routing";
-import {tabularNums} from "../../themes/tokens";
+import {monoKicker, tabularNums} from "../../themes/tokens";
 import StyledTooltip from "../StyledTooltip";
 import Surface from "./Surface";
 
@@ -30,18 +30,35 @@ export default function StatTile({label, value, to, tooltip}: StatTileProps) {
 
   const content = (
     <>
+      {value === null ? (
+        <Skeleton variant="text" width="75%" height={34} />
+      ) : (
+        <Typography
+          variant="h5"
+          component="div"
+          sx={{
+            ...tabularNums,
+            fontWeight: 400,
+            fontSize: {xs: "1.15rem", sm: "1.35rem"},
+            letterSpacing: "-0.02em",
+            lineHeight: 1.25,
+            mb: 0.75,
+          }}
+        >
+          {value}
+        </Typography>
+      )}
       <Stack
         direction="row"
         spacing={0.5}
-        sx={{alignItems: "center", justifyContent: "space-between", mb: 0.5}}
+        sx={{alignItems: "center", justifyContent: "space-between"}}
       >
         <Typography
           variant="caption"
           sx={{
+            ...monoKicker,
             display: "block",
             color: "text.secondary",
-            fontWeight: 500,
-            letterSpacing: "0.02em",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -67,22 +84,6 @@ export default function StatTile({label, value, to, tooltip}: StatTileProps) {
           </StyledTooltip>
         )}
       </Stack>
-      {value === null ? (
-        <Skeleton variant="text" width="70%" height={28} />
-      ) : (
-        <Typography
-          variant="h6"
-          component="div"
-          sx={{
-            ...tabularNums,
-            fontWeight: 600,
-            fontSize: {xs: "1.05rem", sm: "1.15rem"},
-            lineHeight: 1.3,
-          }}
-        >
-          {value}
-        </Typography>
-      )}
     </>
   );
 
@@ -91,7 +92,7 @@ export default function StatTile({label, value, to, tooltip}: StatTileProps) {
       <Surface
         variant="interactive"
         padding="none"
-        sx={{px: 2.25, py: 1.75, height: "100%"}}
+        sx={{px: 2.25, py: 2, height: "100%"}}
       >
         <Box
           component={Link}
@@ -110,7 +111,7 @@ export default function StatTile({label, value, to, tooltip}: StatTileProps) {
   }
 
   return (
-    <Surface padding="none" sx={{px: 2.25, py: 1.75, height: "100%"}}>
+    <Surface padding="none" sx={{px: 2.25, py: 2, height: "100%"}}>
       {content}
     </Surface>
   );

@@ -1,5 +1,5 @@
 import {Box, type BoxProps, useTheme} from "@mui/material";
-import {getSubtleSurfaceBg, radii} from "../../themes/tokens";
+import {getSubtleSurfaceBg, monoKicker, radii} from "../../themes/tokens";
 import Surface from "./Surface";
 
 export interface DataTableShellProps extends BoxProps {
@@ -35,12 +35,11 @@ export default function DataTableShell({
       borderBottom: `1px solid ${theme.palette.divider}`,
     },
     "& thead th": {
-      paddingTop: "0.7rem",
-      paddingBottom: "0.7rem",
-      fontSize: "0.75rem",
-      fontWeight: 600,
-      letterSpacing: "0.03em",
-      textTransform: "uppercase",
+      ...monoKicker,
+      paddingTop: "0.75rem",
+      paddingBottom: "0.75rem",
+      paddingLeft: "0.75rem",
+      paddingRight: "0.75rem",
       color: theme.palette.text.secondary,
       borderRadius: "0 !important",
     },
@@ -63,6 +62,8 @@ export default function DataTableShell({
       borderRadius: "0 !important",
       paddingTop: "0.75rem",
       paddingBottom: "0.75rem",
+      paddingLeft: "0.75rem",
+      paddingRight: "0.75rem",
     },
   };
 

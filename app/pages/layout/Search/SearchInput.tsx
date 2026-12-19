@@ -126,6 +126,12 @@ export default function SearchInput({
         placeholder={t("search.placeholder")}
         helperText={<SearchHelperText />}
         fullWidth
+        sx={{
+          "& .MuiOutlinedInput-root": {
+            borderRadius: `${radii.md}px`,
+            backgroundColor: "background.paper",
+          },
+        }}
       />
     </form>
   );

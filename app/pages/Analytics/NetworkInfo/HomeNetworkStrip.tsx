@@ -41,9 +41,9 @@ export default function HomeNetworkStrip() {
   return (
     <Box
       aria-label={t("pages.analytics.title")}
-      sx={{maxWidth: 980, mx: "auto", mb: 4}}
+      sx={{maxWidth: 860, mx: "auto", mb: 4}}
     >
-      <Grid container spacing={2}>
+      <Grid container spacing={1.5}>
         <Grid size={{xs: 6, md: 3}}>
           <StatTile
             label={t("chrome.nav.transactions")}

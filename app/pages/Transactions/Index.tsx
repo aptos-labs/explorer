@@ -70,7 +70,12 @@ export default function TransactionsPage() {
             : t("pages.transactions.user")}
         </Typography>
         {isGraphqlClientSupported && (
-          <Button onClick={toggleUserTxnOnly} variant="text">
+          <Button
+            onClick={toggleUserTxnOnly}
+            variant="outlined"
+            size="small"
+            sx={{px: 1.75, py: 0.65, fontSize: "0.8125rem"}}
+          >
             {allTxnOnly
               ? t("pages.transactions.viewUser")
               : t("pages.transactions.viewAll")}
