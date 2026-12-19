@@ -1,11 +1,15 @@
 import {createTheme} from "@mui/material/styles";
 import {describe, expect, it} from "vitest";
+import {brandColors} from "./colors/aptosBrandColors";
 import getDesignTokens from "./theme";
 import {
   type BadgeTone,
   getBadgeToneColors,
+  getHeaderControlSx,
+  getHeroGridSx,
   getSubtleSurfaceBg,
   getSurfaceSx,
+  monoKicker,
   radii,
   tabularNums,
 } from "./tokens";
@@ -18,9 +22,11 @@ describe("design tokens", () => {
     expect(radii.md).toBeLessThan(radii.pill);
   });
 
-  it("configures tabular numerals with IBM Plex Mono", () => {
+  it("configures tabular numerals and mono kickers with IBM Plex Mono", () => {
     expect(tabularNums.fontFamily).toBe(fontFamilyMono);
     expect(tabularNums.fontVariantNumeric).toBe("tabular-nums");
+    expect(monoKicker.fontFamily).toBe(fontFamilyMono);
+    expect(monoKicker.textTransform).toBe("uppercase");
   });
 
   for (const mode of ["dark", "light"] as const) {
@@ -34,6 +40,47 @@ describe("design tokens", () => {
       expect(defaultSurface.border).toContain("1px solid");
       expect(subtleSurface.backgroundColor).toBe(getSubtleSurfaceBg(mode));
       expect(interactiveSurface).toHaveProperty("&:hover");
+    });
+
+    it(`builds hero grid and framed header control styles in ${mode} mode`, () => {
+      const theme = createTheme(getDesignTokens(mode));
+      const heroGrid = getHeroGridSx(theme);
+      const headerControl = getHeaderControlSx(theme);
+
+      expect(heroGrid.backgroundSize).toBe("64px 64px");
+      expect(heroGrid.maskImage).toContain("radial-gradient");
+      expect(headerControl.borderRadius).toBe(`${radii.sm}px`);
+      expect(headerControl.backgroundColor).toBe(getSubtleSurfaceBg(mode));
+      expect(headerControl).toHaveProperty("&:hover");
+    });
+
+    it(`resolves primary and outlined button theme styles in ${mode} mode`, () => {
+      const theme = createTheme(getDesignTokens(mode));
+      const outlinedOverride = theme.components?.MuiButton?.styleOverrides
+        ?.outlined as
+        | ((args: {theme: typeof theme}) => {
+            borderColor?: string;
+          })
+        | undefined;
+      expect(outlinedOverride?.({theme}).borderColor).toBe(
+        theme.palette.divider,
+      );
+
+      const primaryVariant = theme.components?.MuiButton?.variants?.find(
+        (v) =>
+          typeof v.props === "object" &&
+          v.props !== null &&
+          "variant" in v.props &&
+          v.props.variant === "primary",
+      );
+      const primaryStyle =
+        typeof primaryVariant?.style === "function"
+          ? primaryVariant.style({theme})
+          : primaryVariant?.style;
+      expect(primaryStyle).toMatchObject({
+        backgroundColor:
+          mode === "dark" ? theme.palette.primary.main : brandColors.black,
+      });
     });
 
     it(`returns distinct badge tone palettes in ${mode} mode`, () => {
