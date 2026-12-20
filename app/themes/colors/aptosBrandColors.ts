@@ -21,24 +21,31 @@ export const brandColors = {
 } as const;
 
 /**
- * Light-mode surfaces: neutral grey canvas with white cards (traditional app chrome),
- * instead of bright cream-on-bright-warm-white. Keeps brand accents via semantic tokens.
+ * Light-mode surfaces: warm Aptos ivory canvas (`#F9F9F0`) paired with crisp
+ * elevated paper cards (`#FFFFFF`) and subtle stone-ivory insets (`#F2EFE0`) so
+ * the editorial brand warmth carries through without fatiguing dense data tables.
  */
 export const lightSurfaces = {
   /** Page / app background */
-  canvas: "#ECEEF2",
+  canvas: "#F9F9F0",
   /** Cards, panels, modals */
   raised: "#FFFFFF",
-  /** Filled inputs at rest (subtle vs. {@link lightSurfaces.raised}) */
-  field: "#F3F5F7",
-  /** Filled inputs on hover */
-  fieldHover: "#E8EBEF",
+  /** Filled inputs and table header bands at rest */
+  field: "#F2EFE0",
+  /** Filled inputs and subtle surfaces on hover */
+  fieldHover: "#E8E4CE",
 } as const;
 
 const lightBorders = {
-  /** Dividers and outlines on neutral surfaces */
-  main: "#C5CAD4",
-  subtle: "#D9DDE5",
+  /** Strong dividers and interactive outlines on warm ivory surfaces */
+  main: alpha(brandColors.black, 0.26),
+  subtle: alpha(brandColors.black, 0.14),
+} as const;
+
+const darkBorders = {
+  /** Strong dividers and interactive outlines on obsidian surfaces */
+  main: alpha(brandColors.white, 0.26),
+  subtle: alpha(brandColors.white, 0.14),
 } as const;
 
 /**
@@ -49,25 +56,29 @@ const lightBorders = {
  */
 const a11y = {
   light: {
-    /** Links, primary actions, info — was #5A9BC8 (~2.85:1 on white) */
-    interactiveBlue: "#34648F",
-    interactiveBlueHover: "#2E5C85",
-    /** Success / secondary text & filled buttons — was #7BC47F (~2:1 as text) */
-    successGreen: "#256B2E",
+    /** Editorial petrol blue for links, primary actions, and info */
+    interactiveBlue: "#1F5478",
+    interactiveBlueHover: "#163F5B",
+    /** Deep emerald for success text and positive indicators */
+    successGreen: "#165928",
     /** Error text on light bg — brand coral stays for fills / dark mode */
     errorText: "#B84722",
     /** Warning text (distinct from error on light surfaces) */
-    warningText: "#9D5A16",
-    /** Muted / disabled copy on white & creme */
-    disabledText: "#6A6252",
-    /** JSON keys on creme paper */
+    warningText: "#9A4D12",
+    /** Secondary editorial stone ink on ivory & white */
+    secondaryText: "#4E4B41",
+    /** Muted / disabled copy on ivory & white */
+    disabledText: "#615B4D",
+    /** JSON keys on paper */
     jsonKey: "#A84318",
     /** Null / brackets in JSON on tinted code panels */
-    codeMutedBlue: "#45647A",
+    codeMutedBlue: "#3E5D73",
   },
   dark: {
-    /** Disabled on near-black / ink — was graphite (~1.4:1) */
-    disabledText: "#8C8680",
+    /** Secondary warm ivory-stone copy with clear hierarchy below #F9F9F0 */
+    secondaryText: "#C8C2B0",
+    /** Muted / disabled tan on near-black / ink (≥4.5:1) */
+    disabledText: brandColors.tan,
     codeMutedBlue: "#7BA3B8",
   },
 } as const;
@@ -92,15 +103,15 @@ export const getSemanticColors = (mode: PaletteMode) => {
 
     // Text colors
     text: {
-      primary: isDark ? brandColors.white : brandColors.ink,
-      secondary: isDark ? brandColors.creme : brandColors.graphite,
+      primary: isDark ? brandColors.white : brandColors.black,
+      secondary: isDark ? a11y.dark.secondaryText : a11y.light.secondaryText,
       disabled: isDark ? a11y.dark.disabledText : a11y.light.disabledText,
     },
 
-    // Border and line colors
+    // Border and line colors — translucent warm hairlines across layered surfaces
     border: {
-      main: isDark ? brandColors.coal : lightBorders.main,
-      light: isDark ? brandColors.graphite : lightBorders.subtle,
+      main: isDark ? darkBorders.main : lightBorders.main,
+      light: isDark ? darkBorders.subtle : lightBorders.subtle,
       dark: isDark ? brandColors.ink : brandColors.graphite,
     },
 

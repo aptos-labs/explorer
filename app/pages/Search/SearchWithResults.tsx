@@ -484,7 +484,12 @@ export default function SearchWithResults({
             sx: {fontSize: SEARCH_INPUT_FONT_SIZE},
           },
         }}
-        sx={{"& .MuiOutlinedInput-root": {borderRadius: `${radii.md}px`}}}
+        sx={{
+          "& .MuiOutlinedInput-root": {
+            borderRadius: `${radii.md}px`,
+            backgroundColor: "background.paper",
+          },
+        }}
       />
       {/* Recent searches (shown when idle with saved history for this network) */}
       {!query.trim() && recentSearches.length > 0 && (

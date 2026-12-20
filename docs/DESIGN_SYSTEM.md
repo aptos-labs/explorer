@@ -4,26 +4,29 @@ Canonical UI tokens and reusable primitives for the Aptos Explorer. Built on top
 
 ## Visual Language — Architectural & Crisp
 
-- **Flat layered surfaces**: Static cards and content containers use `1px solid theme.palette.divider` hairline borders with `boxShadow: "none"`. Only floating overlays (dialogs, popovers, drawers) carry elevation shadows alongside a crisp `1px` border.
+- **Flat layered surfaces**: Static cards and content containers use `1px solid theme.palette.divider` translucent hairline borders with `boxShadow: "none"`. Only floating overlays (dialogs, popovers, drawers) carry elevation shadows alongside a crisp `1px` border.
 - **Aptos palette**:
-  - **Dark canvas**: `#0F0E0B` (`brandColors.black`), **surface**: `#21201C` (`brandColors.coal`), **subtle inset**: `#171612` (`brandColors.ink`), **hairline border**: `#2F2D28` (`brandColors.graphite`), **primary accent**: `#BADBEE` (`brandColors.babyBlue`).
-  - **Light canvas**: `#EFECCA` / `lightSurfaces.canvas`, **surface**: `lightSurfaces.card`, **subtle inset**: `lightSurfaces.field`, **primary accent**: `lightPalette.primary`.
+  - **Dark canvas**: `#0F0E0B` (`brandColors.black`), **paper surface**: `#171612` (`brandColors.ink`), **elevated surface**: `#21201C` (`brandColors.coal`), **hairline border**: `rgba(249, 249, 240, 0.14)` (`0.26` strong), **primary accent**: `#BADBEE` (`brandColors.babyBlue`).
+  - **Light canvas**: `#F9F9F0` (`lightSurfaces.canvas`), **paper surface**: `#FFFFFF` (`lightSurfaces.raised`), **subtle inset**: `#F2EFE0` (`lightSurfaces.field`), **hairline border**: `rgba(15, 14, 11, 0.14)` (`0.26` strong), **primary accent**: `#1F5478` (`a11y.light.interactiveBlue`), **primary CTA fill**: `#0F0E0B` (`brandColors.black`).
   - Contrast pairs are verified by `app/themes/colors/aptosBrandColors.a11y.test.ts`.
 - **Typography**:
-  - Display headings (`h1`–`h3`): `IBM Plex Serif` (`fontFamilySerif`)
+  - Display headings (`h1`–`h3`): light `300`-weight `IBM Plex Serif` (`fontFamilySerif`) with tight tracking (`-0.02em` to `-0.03em`)
   - UI copy & controls: `IBM Plex Sans` (`fontFamilySans`)
-  - On-chain identifiers, hashes, code, and tabular numbers: `IBM Plex Mono` (`fontFamilyMono` + `tabularNums`)
+  - On-chain identifiers, hashes, code, uppercase kickers, table headers, and tabular numbers: `IBM Plex Mono` (`fontFamilyMono` + `tabularNums` / `monoKicker`)
 
 ## Design Tokens (`app/themes/tokens.ts`)
 
 | Token | Values | Use for |
 | --- | --- | --- |
-| `radii.xs` | `4px` | Inline code, micro indicators |
-| `radii.sm` | `6px` | Buttons, inputs, filter chips, menu items |
-| `radii.md` | `8px` | Surfaces, cards, tables, dialogs, popovers (`theme.shape.borderRadius`) |
+| `radii.xs` | `2px` | Inline code, micro indicators, segmented pills |
+| `radii.sm` | `4px` | Buttons, inputs, filter chips, framed header controls, menu items |
+| `radii.md` | `6px` | Surfaces, cards, tables, dialogs, popovers (`theme.shape.borderRadius`) |
 | `radii.pill` | `9999px` | Status badges, hash pills, network pill |
 | `surfacePadding` | `none (0)`, `sm (1.5)`, `md (2.5)`, `lg (3.5)` | Standardized container padding |
 | `tabularNums` | `IBM Plex Mono` + `tabular-nums` | Ledger versions, block heights, balances, gas, TPS |
+| `monoKicker` | `IBM Plex Mono` `11px` uppercase (`0.08em` tracking) | Stat labels, table column headers, section eyebrows |
+| `getHeroGridSx` | `64px` hairline grid + radial fade mask | Subtle architectural hero backdrop |
+| `getHeaderControlSx` | `4px` bordered subtle toolbar frame | Uniform header utility controls (theme, guide, settings, language) |
 | `getSurfaceSx` | `"default" \| "subtle" \| "interactive"` | Flat 1px hairline surfaces |
 | `getBadgeToneColors` | `"success" \| "error" \| "warning" \| "info" \| "neutral"` | Semantic status pills |
 

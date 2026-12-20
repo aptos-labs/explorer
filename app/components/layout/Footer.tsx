@@ -106,13 +106,13 @@ export default function Footer() {
   };
 
   const footerLinkSx = {
-    color: "inherit",
+    color: theme.palette.text.secondary,
     fontSize: "0.8rem",
     fontFamily: theme.typography.fontFamily,
     textDecoration: "none",
-    transition: "opacity 0.2s ease",
+    transition: "color 150ms ease",
     "&:hover": {
-      opacity: 0.8,
+      color: theme.palette.text.primary,
       textDecoration: "none",
     },
   };

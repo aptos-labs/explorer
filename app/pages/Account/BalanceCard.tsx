@@ -20,6 +20,7 @@ import {BalanceCardSkeleton} from "../../components/PageLoadSkeletons";
 import StyledTooltip from "../../components/StyledTooltip";
 import {useNetworkName} from "../../global-config/GlobalConfig";
 import {useTranslation} from "../../i18n";
+import {monoKicker, tabularNums} from "../../themes/tokens";
 
 type BalanceCardProps = {
   address: string;
@@ -82,37 +83,14 @@ export default function BalanceCard({address}: BalanceCardProps) {
   return balance.data ? (
     <Card sx={{height: "auto"}}>
       <Stack
-        spacing={1.5}
+        spacing={1.25}
         sx={{
-          marginY: 1,
+          marginY: 0.25,
         }}
       >
-        {/* APT balance */}
-        <Typography
-          sx={{
-            fontSize: 17,
-            fontWeight: 700,
-          }}
-        >
-          {`${getFormattedBalanceStr(balance.data, undefined, undefined, locale)} APT`}
-        </Typography>
-
-        {/* USD value */}
-        {networkName === "mainnet" && balanceUSD !== null && (
-          <Typography
-            color={theme.palette.text.secondary}
-            sx={{
-              fontSize: 14,
-            }}
-          >
-            ${formatNumber(balanceUSD, {maximumFractionDigits: 2})}{" "}
-            {t("common.usd")}
-          </Typography>
-        )}
-
         <Stack
           direction="row"
-          spacing={1}
+          spacing={0.75}
           sx={{
             alignItems: "center",
           }}
@@ -120,7 +98,7 @@ export default function BalanceCard({address}: BalanceCardProps) {
           <Typography
             color={theme.palette.text.secondary}
             sx={{
-              fontSize: 12,
+              ...monoKicker,
             }}
           >
             {t("accountUi.balance")}
@@ -142,16 +120,45 @@ export default function BalanceCard({address}: BalanceCardProps) {
               aria-label={t("common.learnMore")}
               sx={{p: 0.25, color: theme.palette.text.secondary}}
             >
-              <InfoOutlinedIcon sx={{fontSize: 15}} />
+              <InfoOutlinedIcon sx={{fontSize: 14}} />
             </IconButton>
           </StyledTooltip>
         </Stack>
+
+        {/* APT balance */}
+        <Typography
+          sx={{
+            ...tabularNums,
+            fontSize: "1.25rem",
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
+            lineHeight: 1.2,
+          }}
+        >
+          {`${getFormattedBalanceStr(balance.data, undefined, undefined, locale)} APT`}
+        </Typography>
+
+        {/* USD value */}
+        {networkName === "mainnet" && balanceUSD !== null && (
+          <Typography
+            color={theme.palette.text.secondary}
+            sx={{
+              ...tabularNums,
+              fontSize: "0.8125rem",
+            }}
+          >
+            ${formatNumber(balanceUSD, {maximumFractionDigits: 2})}{" "}
+            {t("common.usd")}
+          </Typography>
+        )}
 
         <Stack
           direction="row"
           spacing={1}
           sx={{
             alignItems: "center",
+            pt: 1,
+            borderTop: `1px solid ${theme.palette.divider}`,
           }}
         >
           <Typography

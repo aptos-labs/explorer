@@ -225,6 +225,7 @@ function RootComponent() {
                                 flexDirection: "column",
                                 minWidth: 0,
                                 maxWidth: "100%",
+                                overflowX: "clip",
                               }}
                             >
                               <SkipToContent />

@@ -1,5 +1,6 @@
 import {Box, Paper, Stack, Typography, useTheme} from "@mui/material";
 import {useKnownAddressBranding} from "../../../data/hooks";
+import {getSubtleSurfaceBg, radii} from "../../../themes/tokens";
 
 type KnownAddressBrandingBannerProps = {
   address: string;
@@ -24,13 +25,10 @@ export function KnownAddressBrandingBanner({
       sx={{
         p: 2,
         mb: 2,
-        borderRadius: 2,
+        borderRadius: `${radii.md}px`,
         border: 1,
         borderColor: "divider",
-        backgroundColor:
-          theme.palette.mode === "dark"
-            ? theme.palette.neutralShade.lighter
-            : theme.palette.background.paper,
+        backgroundColor: theme.palette.background.paper,
       }}
     >
       <Stack
@@ -42,15 +40,13 @@ export function KnownAddressBrandingBanner({
       >
         <Box
           sx={{
-            width: 80,
-            height: 80,
+            width: 72,
+            height: 72,
             flexShrink: 0,
-            borderRadius: 2,
+            borderRadius: `${radii.sm}px`,
+            border: `1px solid ${theme.palette.divider}`,
             overflow: "hidden",
-            bgcolor:
-              theme.palette.mode === "dark"
-                ? theme.palette.action.hover
-                : theme.palette.neutralShade.darker,
+            bgcolor: getSubtleSurfaceBg(theme.palette.mode),
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

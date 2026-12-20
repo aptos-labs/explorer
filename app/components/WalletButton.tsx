@@ -1,9 +1,10 @@
 import {AccountBalanceWalletOutlined as AccountBalanceWalletOutlinedIcon} from "@mui/icons-material";
-import {Avatar, Button, Typography} from "@mui/material";
+import {Avatar, Button, Typography, useTheme} from "@mui/material";
 import type React from "react";
 import {type JSX, useState} from "react";
 import {useWallet} from "../context/wallet-adapter";
 import {useTranslation} from "../i18n";
+import {getSubtleSurfaceBg, radii} from "../themes/tokens";
 import WalletMenu from "./WalletMenu";
 
 function truncateAddress(address?: string) {
@@ -20,6 +21,7 @@ export default function WalletButton({
   handleModalOpen,
   handleNavigate,
 }: WalletButtonProps): JSX.Element {
+  const theme = useTheme();
   const {connected, account, wallet} = useWallet();
   const {t} = useTranslation();
 
@@ -42,23 +44,39 @@ export default function WalletButton({
   return (
     <>
       <Button
-        size="large"
-        variant="contained"
+        size="small"
+        variant="outlined"
         onClick={connected ? handleClick : onConnectWalletClick}
         className="wallet-button"
-        sx={{borderRadius: "10px"}}
+        sx={{
+          height: 34,
+          px: 1.5,
+          borderRadius: `${radii.sm}px`,
+          border: `1px solid ${theme.palette.lineShade.main}`,
+          backgroundColor: getSubtleSurfaceBg(theme.palette.mode),
+          color: theme.palette.text.primary,
+          fontSize: "0.8125rem",
+          fontWeight: 500,
+          textTransform: "none",
+          "&:hover": {
+            borderColor: theme.palette.primary.main,
+            backgroundColor: theme.palette.action.hover,
+          },
+        }}
       >
         {connected ? (
           <>
             <Avatar
               alt={wallet?.name}
               src={wallet?.icon}
-              sx={{width: 24, height: 24}}
+              sx={{width: 18, height: 18}}
             />
             <Typography
               noWrap
               sx={{
-                ml: 2,
+                ml: 1,
+                fontSize: "0.8125rem",
+                fontWeight: 500,
               }}
             >
               {account?.ansName ||
@@ -68,8 +86,12 @@ export default function WalletButton({
           </>
         ) : (
           <>
-            <AccountBalanceWalletOutlinedIcon sx={{marginRight: 1}} />
-            <Typography noWrap>{t("wallet.connect")}</Typography>
+            <AccountBalanceWalletOutlinedIcon
+              sx={{marginRight: 0.75, fontSize: 16}}
+            />
+            <Typography noWrap sx={{fontSize: "0.8125rem", fontWeight: 500}}>
+              {t("wallet.connect")}
+            </Typography>
           </>
         )}
       </Button>

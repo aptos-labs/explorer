@@ -26,13 +26,27 @@ function NavButton({
       title={title}
       aria-current={isActive ? "page" : undefined}
       sx={{
-        color: isActive ? "text.primary" : "inherit",
-        fontSize: {lg: "0.9375rem", xl: "1rem"},
-        fontWeight: isActive ? 700 : undefined,
+        color: isActive ? "text.primary" : "text.secondary",
+        fontSize: "0.875rem",
+        fontWeight: isActive ? 500 : 400,
         minWidth: 0,
-        px: {lg: 0.75, xl: 1.25},
+        px: {lg: 0.85, xl: 1.15},
+        py: 0.75,
         whiteSpace: "nowrap",
         textDecoration: "none",
+        position: "relative",
+        "&::after": isActive
+          ? {
+              content: '""',
+              position: "absolute",
+              left: 8,
+              right: 8,
+              bottom: 0,
+              height: "2px",
+              backgroundColor: "primary.main",
+              borderRadius: "1px",
+            }
+          : undefined,
       }}
     >
       {label}
@@ -51,11 +65,10 @@ export default function Nav() {
       sx={{
         display: "flex",
         alignItems: "center",
-        // Keep the lg+ toolbar's min-content under the viewport width. The
-        // previous xl gap (64px) made the document ~1700px wide at 1536px.
-        gap: {lg: 0.75, xl: 2},
+        gap: {lg: 0.5, xl: 1.25},
         flexShrink: 0,
         minWidth: 0,
+        mr: {lg: 1.5, xl: 2.5},
       }}
     >
       <NavButton

@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Editorial architectural UI restyling (FEAT-THEME-001 / FEAT-CHROME-001)**:
+  - Refined typography and design tokens (`app/themes/typography.ts`, `aptosBrandColors.ts`, `tokens.ts`, `theme.ts`): loaded `IBM Plex Serif` weight `300` (regular & italic) for light editorial display headings (`h1`–`h3`), switched buttons to sentence-case `500`, tightened architectural radii (`2px / 4px / 6px / 9999px`), adopted translucent warm hairlines across layered surfaces, and moved light mode to a hybrid warm editorial palette (`#F9F9F0` ivory canvas, `#FFFFFF` data surfaces, `#F2EFE0` warm stone insets, `#0F0E0B` obsidian primary CTA, `#1F5478` petrol accent) while keeping all semantic contrast pairs WCAG 2.1 AA (`≥4.5:1`).
+  - Unified header chrome (`Header`, `Nav`, `NetworkSelect`, `LanguageSelect`, `ColorModeToggleButton`, `WalletButton`, `Footer`) with a persistent sticky `1px` bottom hairline, visible `Aptos Explorer` wordmark from `sm+` (with automatic `useCompactHeader` overflow fallback), uniformly framed `34px` bordered toolbar controls, and a restrained outlined `Connect Wallet` button.
+  - Upgraded the landing hero (`app/routes/index.tsx`, `HomeNetworkStrip`, `StatTile`, `SearchWithResults`) with a subtle masked `64px` architectural grid backdrop, a live mono network eyebrow pill, elevated search bar framing, and tabular-mono KPI tiles paired with uppercase mono kickers.
+  - Standardized table headers on `monoKicker` (`11px` uppercase `IBM Plex Mono`) across `DataTableShell` and `GeneralTableHeaderCell`, tightened cell horizontal padding and `TransactionsTable` function truncation so all 7 columns fit at `1440px` without clipping, and refreshed `StyledTab` and Account `BalanceCard`.
 - **Design-system drift guardrails, secondary-page adoption, and Balance Change i18n**:
   - Added `app/utils/designSystemDrift.test.ts` to enforce zero bare `monospace`/`sans-serif` or legacy `apparat` fonts, zero unexpected `window.location.reload()` calls, zero nested `<Button>` inside `<Link>`, and permanent retirement of `src/`.
   - Adopted `DataTableShell` and `Surface` across `Releases/AIPsTab` (adding `aria-pressed` on status filter chips), `Deployments/FeatureFlagsTable`, `Verification`, and `RunScript`.

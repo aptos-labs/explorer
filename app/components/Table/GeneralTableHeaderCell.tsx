@@ -10,6 +10,7 @@ import {
 import type {Theme} from "@mui/material/styles";
 import type React from "react";
 import {type TranslateVars, useTranslation} from "../../i18n";
+import {monoKicker} from "../../themes/tokens";
 
 interface GeneralTableHeaderCellProps {
   header?: React.ReactNode;
@@ -53,10 +54,7 @@ export default function GeneralTableHeaderCell({
     <Typography
       variant="subtitle1"
       sx={{
-        fontSize: "0.78rem",
-        fontWeight: 600,
-        letterSpacing: "0.03em",
-        textTransform: "uppercase",
+        ...monoKicker,
         lineHeight: "inherit",
       }}
     >

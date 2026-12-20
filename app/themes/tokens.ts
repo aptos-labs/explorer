@@ -15,12 +15,12 @@ import {fontFamilyMono} from "./typography";
  * tabular-data font styles.
  */
 export const radii = {
-  /** Inline code, micro indicators (4px). */
-  xs: 4,
-  /** Buttons, inputs, chips, menu items (6px). */
-  sm: 6,
-  /** Cards, surfaces, tables, dialogs, popovers (8px). */
-  md: 8,
+  /** Inline code, micro indicators, segmented pills (2px). */
+  xs: 2,
+  /** Buttons, inputs, chips, framed header controls, menu items (4px). */
+  sm: 4,
+  /** Cards, surfaces, tables, dialogs, popovers (6px). */
+  md: 6,
   /** Full pill shape for status badges, hash pills, network pill. */
   pill: 9999,
 } as const;
@@ -44,6 +44,55 @@ export const tabularNums = {
   fontFamily: fontFamilyMono,
   fontVariantNumeric: "tabular-nums",
 } as const;
+
+/**
+ * Editorial uppercase monospace kicker / eyebrow label used for stat captions,
+ * table column headers, and section eyebrows.
+ */
+export const monoKicker = {
+  fontFamily: fontFamilyMono,
+  fontSize: "0.6875rem",
+  fontWeight: 500,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase" as const,
+  lineHeight: 1.25,
+} as const;
+
+/**
+ * Subtle architectural 64px hero grid backdrop fading smoothly into the canvas.
+ */
+export function getHeroGridSx(theme: Theme) {
+  const lineColor =
+    theme.palette.mode === "dark"
+      ? alpha(brandColors.white, 0.065)
+      : alpha(brandColors.black, 0.065);
+  return {
+    backgroundImage: `linear-gradient(to right, ${lineColor} 1px, transparent 1px), linear-gradient(to bottom, ${lineColor} 1px, transparent 1px)`,
+    backgroundSize: "64px 64px",
+    WebkitMaskImage:
+      "radial-gradient(85% 70% at 50% 0%, #000 30%, transparent 100%)",
+    maskImage: "radial-gradient(85% 70% at 50% 0%, #000 30%, transparent 100%)",
+  };
+}
+
+/**
+ * Unified framed toolbar control styling for header utility buttons and selectors.
+ */
+export function getHeaderControlSx(theme: Theme) {
+  return {
+    borderRadius: `${radii.sm}px`,
+    border: `1px solid ${theme.palette.divider}`,
+    backgroundColor: getSubtleSurfaceBg(theme.palette.mode),
+    color: theme.palette.text.secondary,
+    transition:
+      "border-color 150ms ease, color 150ms ease, background-color 150ms ease",
+    "&:hover": {
+      borderColor: theme.palette.lineShade.main,
+      color: theme.palette.text.primary,
+      backgroundColor: theme.palette.action.hover,
+    },
+  };
+}
 
 /**
  * Subtle surface background color for inset panels, table header bands,
@@ -78,7 +127,7 @@ export function getSurfaceSx(theme: Theme, variant: SurfaceVariant) {
       backgroundColor: theme.palette.background.paper,
       transition: "border-color 150ms ease, background-color 150ms ease",
       "&:hover": {
-        borderColor: theme.palette.primary.main,
+        borderColor: theme.palette.lineShade.main,
         backgroundColor: theme.palette.action.hover,
       },
     };

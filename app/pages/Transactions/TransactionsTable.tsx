@@ -215,7 +215,7 @@ function TransactionFunctionCell({transaction}: TransactionCellProps) {
       {"payload" in transaction ? (
         <TransactionFunction
           transaction={transaction}
-          sx={{maxWidth: {xs: 200, md: 300, lg: 400}}}
+          sx={{maxWidth: {xs: 180, md: 220, lg: 260, xl: 340}}}
         />
       ) : (
         isSystemTransaction(transaction) && <SystemCellPlaceholder />

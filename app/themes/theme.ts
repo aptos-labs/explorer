@@ -79,43 +79,47 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
       fontWeightBold: 600,
       h1: {
         fontFamily: fontFamilySerif,
-        fontWeight: "600",
-        letterSpacing: "-0.02em",
+        fontWeight: 300,
+        letterSpacing: "-0.03em",
+        lineHeight: 1.04,
       },
       h2: {
         fontFamily: fontFamilySerif,
-        fontWeight: "600",
-        letterSpacing: "-0.02em",
+        fontWeight: 300,
+        letterSpacing: "-0.025em",
+        lineHeight: 1.1,
       },
       h3: {
         fontFamily: fontFamilySerif,
-        fontWeight: "600",
-        letterSpacing: "-0.015em",
+        fontWeight: 300,
+        letterSpacing: "-0.02em",
+        lineHeight: 1.15,
       },
       h4: {
         fontFamily: fontFamilySans,
-        fontWeight: "600",
+        fontWeight: 500,
         letterSpacing: "-0.015em",
       },
       h5: {
         fontFamily: fontFamilySans,
-        fontWeight: "600",
+        fontWeight: 500,
         letterSpacing: "-0.01em",
       },
       h6: {
         fontFamily: fontFamilySans,
-        fontWeight: "600",
+        fontWeight: 500,
         letterSpacing: "-0.01em",
       },
       stats: {
         fontFamily: fontFamilyMono,
-        fontWeight: "400",
+        fontWeight: 400,
       },
       subtitle1: {
+        fontFamily: fontFamilyMono,
         fontWeight: 500,
         textTransform: "uppercase",
         lineHeight: "1.25",
-        letterSpacing: "0.06em",
+        letterSpacing: "0.08em",
       },
       subtitle2: {
         fontWeight: 400,
@@ -379,15 +383,18 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
           root: ({theme}) => ({
             borderRadius: `${radii.sm}px`,
             "&.Mui-focused": {
-              boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.35)}`,
+              boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.25)}`,
             },
             ".MuiOutlinedInput-notchedOutline": {
+              borderColor: theme.palette.divider,
+            },
+            "&:hover .MuiOutlinedInput-notchedOutline": {
               borderColor: theme.palette.lineShade.main,
             },
-            "&:hover .MuiOutlinedInput-notchedOutline, &.Mui-focused .MuiOutlinedInput-notchedOutline":
-              {
-                borderColor: alpha(theme.palette.primary.main, 0.35),
-              },
+            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+              borderColor: theme.palette.primary.main,
+              borderWidth: "1px",
+            },
           }),
         },
       },
@@ -396,7 +403,7 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
       MuiSelect: {
         styleOverrides: {
           select: {
-            borderRadius: "8px",
+            borderRadius: `${radii.sm}px`,
           },
           outlined: {
             backgroundColor: "transparent",
@@ -470,7 +477,7 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
             paddingBottom: "0",
           },
           root: ({theme}) => ({
-            padding: "0.75rem 1.5rem 0.75rem 1.5rem",
+            padding: "0.7rem 1rem",
             whiteSpace: "nowrap",
             borderStyle: "solid",
             borderWidth: "0 0 0 0",
@@ -508,9 +515,11 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
         styleOverrides: {
           root: ({theme}) => ({
             borderRadius: `${radii.sm}px`,
+            textTransform: "none",
+            letterSpacing: "-0.01em",
             transition:
               "background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease",
-            fontWeight: "500",
+            fontWeight: 500,
             "&:hover": {
               filter: "brightness(0.98)",
             },
@@ -519,34 +528,50 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
               color: theme.palette.text.disabled,
             },
           }),
+          outlined: ({theme}) => ({
+            borderColor: theme.palette.divider,
+            color: theme.palette.text.primary,
+            backgroundColor: theme.palette.background.paper,
+            "&:hover": {
+              borderColor: theme.palette.lineShade.main,
+              backgroundColor: theme.palette.action.hover,
+            },
+          }),
         },
         variants: [
           {
             props: {variant: "primary"},
             style: ({theme}) => ({
-              backgroundColor: theme.palette.primary.main,
+              backgroundColor:
+                theme.palette.mode === "dark"
+                  ? theme.palette.primary.main
+                  : brandColors.black,
               color:
                 theme.palette.mode === "dark"
                   ? brandColors.black
                   : brandColors.white,
-              fontSize: "1.1rem",
-              padding: "12px 34px",
+              fontSize: "0.9375rem",
+              fontWeight: 500,
+              padding: "10px 22px",
               minWidth: "8rem",
               "&:hover": {
-                backgroundColor: alpha(theme.palette.primary.main, 0.9),
+                backgroundColor:
+                  theme.palette.mode === "dark"
+                    ? alpha(theme.palette.primary.main, 0.9)
+                    : alpha(brandColors.black, 0.88),
               },
             }),
           },
           {
             props: {variant: "nav"},
             style: ({theme}) => ({
-              textTransform: "capitalize",
+              textTransform: "none",
               color: theme.palette.text.secondary,
-              fontSize: "1rem",
-              fontWeight: "normal",
+              fontSize: "0.875rem",
+              fontWeight: 400,
               "&:hover": {
                 background: "transparent",
-                opacity: "0.8",
+                color: theme.palette.text.primary,
               },
               "&.active": {},
             }),

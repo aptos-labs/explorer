@@ -25,6 +25,7 @@ import {useIsStandalonePWA} from "../../hooks/useIsStandalonePWA";
 import {useTranslation} from "../../i18n";
 import {useLogEventWithBasic} from "../../pages/Account/hooks/useLogEventWithBasic";
 import {Link, useNavigate} from "../../routing";
+import {getHeaderControlSx} from "../../themes/tokens";
 import {addressFromWallet, sortPetraFirst} from "../../utils";
 import {WalletConnector} from "../WalletConnector";
 import ColorModeToggleButton from "./ColorModeToggleButton";
@@ -152,31 +153,27 @@ export default function Header() {
             inset: 0,
             zIndex: -1,
             pointerEvents: "none",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-            borderBottom: `1px solid ${
-              inView ? "transparent" : theme.palette.divider
-            }`,
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            borderBottom: `1px solid ${theme.palette.divider}`,
+            backgroundColor: alpha(
+              theme.palette.background.default,
+              inView ? (isDark ? 0.92 : 0.92) : isDark ? 0.96 : 0.95,
+            ),
             transition: "background-color 150ms ease, border-color 150ms ease",
-            ...(!inView && {
-              backgroundColor: alpha(
-                theme.palette.background.default,
-                isDark ? 0.88 : 0.86,
-              ),
-            }),
           },
         }}
       >
         <FeatureBar />
-        <Container maxWidth={false} sx={{minWidth: 0, px: {xs: 1, sm: 2}}}>
+        <Container maxWidth="xl" sx={{minWidth: 0, px: {xs: 1.5, sm: 2.5}}}>
           <Toolbar
             ref={toolbarRef}
             sx={{
-              height: {xs: "4rem", md: "4.5rem"},
+              height: {xs: "3.75rem", md: "4rem"},
               color: theme.palette.text.primary,
               minWidth: 0,
               width: "100%",
-              columnGap: {xs: 0.5, lg: 0.5, xl: 1},
+              columnGap: {xs: 0.75, lg: 1},
               flexWrap: "nowrap",
             }}
             disableGutters
@@ -190,7 +187,7 @@ export default function Header() {
               sx={{
                 display: "flex",
                 alignItems: "center",
-                gap: {xs: 1.5, lg: 1, xl: 1.5},
+                gap: 1.25,
                 marginRight: "auto",
                 minWidth: 0,
                 flexShrink: 0,
@@ -201,8 +198,8 @@ export default function Header() {
               <Box
                 aria-hidden="true"
                 sx={{
-                  width: {xs: 40, sm: 48},
-                  height: {xs: 40, sm: 48},
+                  width: {xs: 30, sm: 32},
+                  height: {xs: 30, sm: 32},
                   flexShrink: 0,
                   "& svg": {display: "block", width: "100%", height: "100%"},
                 }}
@@ -220,9 +217,11 @@ export default function Header() {
               <Typography
                 variant="h6"
                 sx={{
-                  fontWeight: 600,
-                  display: {xs: "none", sm: "block", lg: "none", xl: "block"},
-                  fontSize: {sm: "1.1rem", md: "1.25rem"},
+                  fontWeight: 500,
+                  letterSpacing: "-0.02em",
+                  display: {xs: "none", sm: "block"},
+                  fontSize: {sm: "1rem", md: "1.0625rem"},
+                  whiteSpace: "nowrap",
                 }}
               >
                 {t("chrome.appName")}
@@ -284,11 +283,13 @@ export default function Header() {
                     to="/guide"
                     aria-label={t("chrome.openGuide")}
                     sx={{
-                      color: "inherit",
+                      ...getHeaderControlSx(theme),
+                      width: 34,
+                      height: 34,
                       flexShrink: 0,
                     }}
                   >
-                    <HelpOutlineOutlinedIcon fontSize="small" />
+                    <HelpOutlineOutlinedIcon sx={{fontSize: 17}} />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title={t("chrome.openSettings")}>
@@ -297,11 +298,13 @@ export default function Header() {
                     to="/settings"
                     aria-label={t("chrome.openSettings")}
                     sx={{
-                      color: "inherit",
+                      ...getHeaderControlSx(theme),
+                      width: 34,
+                      height: 34,
                       flexShrink: 0,
                     }}
                   >
-                    <SettingsOutlinedIcon fontSize="small" />
+                    <SettingsOutlinedIcon sx={{fontSize: 17}} />
                   </IconButton>
                 </Tooltip>
                 <ColorModeToggleButton />

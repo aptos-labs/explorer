@@ -14,6 +14,8 @@ import {hiddenNetworks, type NetworkName, networks} from "../../constants";
 import {useNetworkSelector} from "../../global-config";
 import {translateNetworkName, useTranslation} from "../../i18n";
 import {useNavigate} from "../../routing";
+import {getSubtleSurfaceBg, radii} from "../../themes/tokens";
+import {fontFamilyMono} from "../../themes/typography";
 
 export function networkStatusPaletteKey(
   networkName: string,
@@ -127,20 +129,33 @@ export default function NetworkSelect() {
             disableRestoreFocus: true,
           }}
           sx={{
+            height: 34,
             color: theme.palette.text.primary,
+            backgroundColor: getSubtleSurfaceBg(theme.palette.mode),
+            borderRadius: `${radii.sm}px`,
+            fontFamily: fontFamilyMono,
+            fontSize: "0.75rem",
+            fontWeight: 500,
+            letterSpacing: "0.04em",
+            textTransform: "uppercase",
             touchAction: "manipulation",
-            "& .MuiSelect-icon": {pointerEvents: "none"},
+            "& .MuiSelect-icon": {
+              pointerEvents: "none",
+              color: theme.palette.text.secondary,
+              fontSize: "1.1rem",
+            },
             "& .MuiOutlinedInput-notchedOutline": {
               borderColor: theme.palette.divider,
             },
             "&:hover .MuiOutlinedInput-notchedOutline": {
-              borderColor: theme.palette.primary.main,
+              borderColor: theme.palette.lineShade.main,
             },
             "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
               borderColor: theme.palette.primary.main,
             },
             "& .MuiSelect-select": {
-              py: 1,
+              py: 0.5,
+              pl: 0.25,
               pr: 3,
               overflow: "hidden",
               textOverflow: "ellipsis",
