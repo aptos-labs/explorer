@@ -13,7 +13,7 @@ const outPath = process.argv[4];
 
 if (!locale || !jsonPath || !outPath) {
   console.error(
-    "Usage: node scripts/i18n-json-to-catalog.mjs <locale> <in.json> <out.ts>",
+    "Usage: node scripts/i18n-json-to-catalog.mjs <locale> <in.json|-> <out.ts>",
   );
   process.exit(1);
 }
@@ -55,7 +55,7 @@ function emit(value, indent) {
   return JSON.stringify(value);
 }
 
-const data = JSON.parse(readFileSync(jsonPath, "utf8"));
+const data = JSON.parse(readFileSync(jsonPath === "-" ? 0 : jsonPath, "utf8"));
 const source = `import type {MessageTree} from "../translate";
 
 export const ${exportName} = ${emit(data, 0)} as const satisfies MessageTree;
