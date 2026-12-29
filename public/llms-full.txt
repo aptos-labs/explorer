@@ -1,6 +1,6 @@
 # Aptos Explorer — Full LLM Reference
 
-> Last updated: 2026-12-16 (rev 39)
+> Last updated: 2026-12-29 (rev 40)
 
 > Comprehensive reference for AI systems interacting with or answering questions about the Aptos Explorer at [explorer.aptoslabs.com](https://explorer.aptoslabs.com).
 
@@ -61,6 +61,7 @@ Each detail page has tabs accessible via path segments:
     - `/account/{address}/modules/code/{moduleName}` — code viewer for one module (published source + client-side WASM decompiled bytecode + disassembly)
     - `/account/{address}/modules/run/{moduleName}/{functionName}` — execute entry functions
     - `/account/{address}/modules/view/{moduleName}/{functionName}` — call read-only view functions
+  - `/account/{address}/analytics` — account analytics with an Etherscan-style daily **Transaction Heatmap** sub-tab (rolling 365-day or calendar year view, activity intensity legend, peak day, active days, and streaks; requires indexer GraphQL)
   - `/account/{address}/multisig` — multisig transaction queue (if account is a multisig)
   - `/account/{address}/info` — sequence number, authentication key, account type
 
@@ -90,7 +91,7 @@ Each detail page has tabs accessible via path segments:
 
 #### Move Objects
 - `/object/{address}` — Move object detail page (objects implementing the Aptos Object model)
-  - Tab paths: `/object/{address}/info`, `/object/{address}/transactions`, `/object/{address}/coins`, `/object/{address}/tokens`, `/object/{address}/resources`, `/object/{address}/modules`
+  - Tab paths: `/object/{address}/info`, `/object/{address}/transactions`, `/object/{address}/coins`, `/object/{address}/tokens`, `/object/{address}/resources`, `/object/{address}/modules`, `/object/{address}/analytics`
   - Modules sub-tabs:
     - `/object/{address}/modules/packages`
     - `/object/{address}/modules/code/{moduleName}`

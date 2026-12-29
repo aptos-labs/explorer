@@ -1,4 +1,5 @@
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import ExtensionIcon from "@mui/icons-material/Extension";
@@ -20,6 +21,7 @@ import {useTranslation} from "../../i18n";
 import {useNavigate} from "../../routing";
 import {assertNever} from "../../utils";
 import {accountPagePath} from "./Index";
+import AnalyticsTab from "./Tabs/AnalyticsTab";
 import CoinsTab from "./Tabs/CoinsTab";
 import InfoTab from "./Tabs/InfoTab";
 import ModulesTab from "./Tabs/ModulesTab";
@@ -37,6 +39,7 @@ const TabComponents = Object.freeze({
   multisig: MultisigTab,
   resources: ResourcesTab,
   modules: ModulesTab,
+  analytics: AnalyticsTab,
   info: InfoTab,
 });
 
@@ -56,6 +59,8 @@ function getTabLabel(value: TabValue, t: (key: string) => string): string {
       return t("tabs.account.resources");
     case "modules":
       return t("tabs.account.modules");
+    case "analytics":
+      return t("tabs.account.analytics");
     case "info":
       return t("tabs.account.info");
     default:
@@ -77,6 +82,8 @@ function getTabIcon(value: TabValue) {
       return <DynamicFeedIcon fontSize="small" />;
     case "modules":
       return <ExtensionIcon fontSize="small" />;
+    case "analytics":
+      return <BarChartOutlinedIcon fontSize="small" />;
     case "info":
       return <DescriptionOutlinedIcon fontSize="small" />;
     default:

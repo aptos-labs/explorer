@@ -579,6 +579,7 @@ export const uk = {
       multisig: "Мультипідпис",
       resources: "Ресурси",
       modules: "Модулі",
+      analytics: "Аналітика",
       info: "Відомості",
     },
     block: {
@@ -2376,5 +2377,65 @@ export const uk = {
     eventCounters: "Лічильники подій",
     rawData: "Сирі дані мультипідпису",
     noResource: "Цей акаунт не має ресурсу мультипідпису.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Теплова карта транзакцій",
+    },
+    subTabsAriaLabel: "Розділи аналітики облікового запису",
+    heatmap: {
+      title: "Теплова карта транзакцій",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Виберіть часовий діапазон",
+      rolling365: "Останні 365 днів",
+      gridAriaLabel: "Теплова карта щоденної активності транзакцій",
+      kpi: {
+        transactions: "Транзакції",
+        transactionsTooltip:
+          "Транзакції, зафіксовані у вибраному вікні із завантаженої вибірки історії акаунта.",
+        activeDays: "Активні дні",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Календарні дні з принаймні однією транзакцією у вибраному періоді.",
+        peakDay: "Піковий день",
+        peakDayTooltip:
+          "Найбільша кількість транзакцій за один день у вибраному періоді ({date}).",
+        peakDayEmptyTooltip: "Немає транзакцій у вибраному періоді.",
+        longestStreak: "Найдовша серія",
+        streakDaysOne: "{count} день",
+        streakDaysMany: "{count} дн.",
+        streakTooltip:
+          "Найдовша послідовність активних днів у цьому періоді. Поточна серія: {current}.",
+      },
+      cell: {
+        noTxns: "Немає транзакцій",
+        oneTxn: "{count} транзакція",
+        manyTxns: "{count} транз.",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Менше",
+        more: "Більше",
+        levelZero: "0 транзакцій",
+        levelSingle: "{count} транз.",
+        levelRange: "{min}–{max} транз.",
+      },
+      inspectHint:
+        "Наведіть курсор або сфокусуйтеся на дні, щоб переглянути кількість транзакцій",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Показано останні {count} транзакцій ({start} – {end}). Раніша активність поза цією вибіркою не врахована.",
+      partialErrorNotice:
+        "Показано {count} останніх транзакцій ({start} – {end}). Зараз не вдалося завантажити додаткову історію.",
+      emptyTitle: "Немає транзакційної активності",
+      emptyDescription:
+        "Цей акаунт не має проіндексованих користувацьких транзакцій для відображення на тепловій карті.",
+      unsupportedTitle: "Індексатор недоступний у цій мережі",
+      unsupportedDescription:
+        "Для аналітики акаунта потрібен Aptos Indexer GraphQL API, який не увімкнено в цій мережі.",
+      errorTitle: "Не вдалося завантажити теплову карту",
+      errorDescription:
+        "Запит до індексатора не вдався або перевищив ліміт. Спробуйте ще раз за хвилину.",
+    },
   },
 } as const satisfies MessageTree;

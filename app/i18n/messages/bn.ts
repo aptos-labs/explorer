@@ -573,6 +573,7 @@ export const bn = {
       multisig: "মাল্টিসিগ",
       resources: "রিসোর্স",
       modules: "মডিউল",
+      analytics: "বিশ্লেষণ",
       info: "তথ্য",
     },
     block: {
@@ -2300,5 +2301,63 @@ export const bn = {
     eventCounters: "ইভেন্ট কাউন্টার",
     rawData: "কাঁচা মাল্টিসিগ ডেটা",
     noResource: "এই অ্যাকাউন্টের মাল্টিসিগ রিসোর্স নেই।",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "লেনদেন হিটম্যাপ",
+    },
+    subTabsAriaLabel: "অ্যাকাউন্ট বিশ্লেষণ বিভাগ",
+    heatmap: {
+      title: "লেনদেন হিটম্যাপ",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "সময়সীমা নির্বাচন করুন",
+      rolling365: "গত ৩৬৫ দিন",
+      gridAriaLabel: "দৈনিক লেনদেন কার্যকলাপ হিটম্যাপ",
+      kpi: {
+        transactions: "লেনদেন",
+        transactionsTooltip:
+          "নমুনাকৃত অ্যাকাউন্ট ইতিহাস থেকে নির্বাচিত সময়সীমায় নথিভুক্ত লেনদেন।",
+        activeDays: "সক্রিয় দিন",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "নির্বাচিত সময়সীমায় কমপক্ষে একটি লেনদেন হওয়া ক্যালেন্ডার দিন।",
+        peakDay: "সর্বোচ্চ দিন",
+        peakDayTooltip: "নির্বাচিত সময়সীমায় একদিনে সর্বোচ্চ লেনদেনের সংখ্যা ({date})।",
+        peakDayEmptyTooltip: "নির্বাচিত সময়সীমায় কোনো লেনদেন নেই।",
+        longestStreak: "দীর্ঘতম ধারাবাহিকতা",
+        streakDaysOne: "{count} দিন",
+        streakDaysMany: "{count} দিন",
+        streakTooltip:
+          "এই সময়সীমায় টানা সক্রিয় দিনের দীর্ঘতম ধারা। বর্তমান ধারা: {current}।",
+      },
+      cell: {
+        noTxns: "কোনো লেনদেন নেই",
+        oneTxn: "{count}টি লেনদেন",
+        manyTxns: "{count}টি লেনদেন",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "কম",
+        more: "বেশি",
+        levelZero: "0টি লেনদেন",
+        levelSingle: "{count}টি লেনদেন",
+        levelRange: "{min}–{max}টি লেনদেন",
+      },
+      inspectHint: "লেনদেনের সংখ্যা দেখতে যেকোনো দিনে হোভার বা ফোকাস করুন",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "সর্বশেষ {count}টি লেনদেন দেখানো হচ্ছে ({start} – {end})। এই নমুনার বাইরের পুরোনো কার্যকলাপ অন্তর্ভুক্ত নয়।",
+      partialErrorNotice:
+        "{count}টি সাম্প্রতিক লেনদেন দেখানো হচ্ছে ({start} – {end})। এই মুহূর্তে অতিরিক্ত ইতিহাস লোড করা যায়নি।",
+      emptyTitle: "কোনো লেনদেন কার্যকলাপ নেই",
+      emptyDescription:
+        "হিটম্যাপে দেখানোর জন্য এই অ্যাকাউন্টে কোনো ইনডেক্সকৃত ব্যবহারকারী লেনদেন নেই।",
+      unsupportedTitle: "এই নেটওয়ার্কে ইনডেক্সার অনুপলব্ধ",
+      unsupportedDescription:
+        "অ্যাকাউন্ট বিশ্লেষণের জন্য Aptos Indexer GraphQL API প্রয়োজন, যা এই নেটওয়ার্কে সক্রিয় নয়।",
+      errorTitle: "লেনদেন হিটম্যাপ লোড করা যায়নি",
+      errorDescription:
+        "ইনডেক্সার অনুরোধ ব্যর্থ হয়েছে বা রেট-লিমিটেড হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    },
   },
 } as const satisfies MessageTree;

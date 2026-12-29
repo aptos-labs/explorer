@@ -17,6 +17,7 @@ export const tabs = {
     multisig: "Multisig",
     resources: "Resources",
     modules: "Modules",
+    analytics: "Analytics",
     info: "Info",
   },
   block: {

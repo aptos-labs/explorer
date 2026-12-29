@@ -575,6 +575,7 @@ export const hi = {
       multisig: "मल्टीसिग",
       resources: "संसाधन",
       modules: "मॉड्यूल",
+      analytics: "विश्लेषण",
       info: "जानकारी",
     },
     block: {
@@ -2302,5 +2303,61 @@ export const hi = {
     eventCounters: "इवेंट काउंटर",
     rawData: "कच्चा मल्टीसिग डेटा",
     noResource: "इस खाते के पास मल्टीसिग संसाधन नहीं है।",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "लेन-देन हीटमैप",
+    },
+    subTabsAriaLabel: "खाता विश्लेषण अनुभाग",
+    heatmap: {
+      title: "लेन-देन हीटमैप",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "समय अवधि चुनें",
+      rolling365: "पिछले 365 दिन",
+      gridAriaLabel: "दैनिक लेन-देन गतिविधि हीटमैप",
+      kpi: {
+        transactions: "लेन-देन",
+        transactionsTooltip: "खाते के नमूना इतिहास से चयनित अवधि में दर्ज लेन-देन।",
+        activeDays: "सक्रिय दिन",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip: "चयनित अवधि में कम से कम एक लेन-देन वाले कैलेंडर दिन।",
+        peakDay: "शीर्ष दिन",
+        peakDayTooltip: "चयनित अवधि में एक दिन में सर्वाधिक लेन-देन की संख्या ({date})।",
+        peakDayEmptyTooltip: "चयनित अवधि में कोई लेन-देन नहीं।",
+        longestStreak: "सबसे लंबी स्ट्रीक",
+        streakDaysOne: "{count} दिन",
+        streakDaysMany: "{count} दिन",
+        streakTooltip:
+          "इस अवधि में लगातार सक्रिय दिनों की सबसे लंबी श्रृंखला। वर्तमान स्ट्रीक: {current}।",
+      },
+      cell: {
+        noTxns: "कोई लेन-देन नहीं",
+        oneTxn: "{count} लेन-देन",
+        manyTxns: "{count} लेन-देन",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "कम",
+        more: "अधिक",
+        levelZero: "0 लेन-देन",
+        levelSingle: "{count} लेन-देन",
+        levelRange: "{min}–{max} लेन-देन",
+      },
+      inspectHint: "लेन-देन संख्या देखने के लिए किसी दिन पर होवर या फ़ोकस करें",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "सबसे हाल के {count} लेन-देन दिखाए जा रहे हैं ({start} – {end})। इस नमूने से पुरानी गतिविधि शामिल नहीं है।",
+      partialErrorNotice:
+        "{count} हालिया लेन-देन दिखाए जा रहे हैं ({start} – {end})। अभी अतिरिक्त इतिहास लोड नहीं किया जा सका।",
+      emptyTitle: "कोई लेन-देन गतिविधि नहीं",
+      emptyDescription:
+        "इस खाते में हीटमैप पर दिखाने के लिए कोई इंडेक्स किया गया उपयोगकर्ता लेन-देन नहीं है।",
+      unsupportedTitle: "इस नेटवर्क पर इंडेक्सर उपलब्ध नहीं है",
+      unsupportedDescription:
+        "खाता विश्लेषण के लिए Aptos Indexer GraphQL API आवश्यक है, जो इस नेटवर्क के लिए सक्षम नहीं है।",
+      errorTitle: "लेन-देन हीटमैप लोड करने में असमर्थ",
+      errorDescription:
+        "इंडेक्सर अनुरोध विफल रहा या दर-सीमित हो गया। कुछ क्षण बाद पुनः प्रयास करें।",
+    },
   },
 } as const satisfies MessageTree;

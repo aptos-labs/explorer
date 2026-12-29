@@ -1,4 +1,5 @@
 import type {MessageTree} from "../translate";
+import {accountAnalytics} from "./en/accountAnalytics";
 import {
   common,
   copyHints,
@@ -442,6 +443,7 @@ export const en = {
   trace,
   decibel,
   multisig,
+  accountAnalytics,
 } as const satisfies MessageTree;
 
 type DeepStringLeaves<T> = T extends string

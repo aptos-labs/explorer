@@ -572,6 +572,7 @@ export const ar = {
       multisig: "متعدد التوقيعات",
       resources: "الموارد",
       modules: "الوحدات",
+      analytics: "التحليلات",
       info: "معلومات",
     },
     block: {
@@ -2314,5 +2315,64 @@ export const ar = {
     eventCounters: "عدادات الأحداث",
     rawData: "بيانات التوقيع المتعدد الخام",
     noResource: "لا يحتوي هذا الحساب على مورد توقيع متعدد.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "خريطة حرارة المعاملات",
+    },
+    subTabsAriaLabel: "أقسام تحليلات الحساب",
+    heatmap: {
+      title: "خريطة حرارة المعاملات",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "اختر النطاق الزمني",
+      rolling365: "آخر 365 يومًا",
+      gridAriaLabel: "خريطة حرارة نشاط المعاملات اليومي",
+      kpi: {
+        transactions: "المعاملات",
+        transactionsTooltip:
+          "المعاملات المسجلة ضمن النطاق المحدد من عينة سجل الحساب.",
+        activeDays: "الأيام النشطة",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "الأيام التقويمية التي شهدت معاملة واحدة على الأقل في النطاق المحدد.",
+        peakDay: "يوم الذروة",
+        peakDayTooltip:
+          "أعلى عدد معاملات في يوم واحد خلال النطاق المحدد ({date}).",
+        peakDayEmptyTooltip: "لا توجد معاملات في النطاق المحدد.",
+        longestStreak: "أطول سلسلة نشاط",
+        streakDaysOne: "{count} يوم",
+        streakDaysMany: "{count} أيام",
+        streakTooltip:
+          "أطول عدد متتالٍ من الأيام النشطة في هذا النطاق. السلسلة الحالية: {current}.",
+      },
+      cell: {
+        noTxns: "لا توجد معاملات",
+        oneTxn: "{count} معاملة",
+        manyTxns: "{count} معاملات",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "أقل",
+        more: "أكثر",
+        levelZero: "0 معاملات",
+        levelSingle: "{count} معاملات",
+        levelRange: "{min}–{max} معاملات",
+      },
+      inspectHint: "مرر المؤشر أو ركز على أي يوم لمعاينة عدد المعاملات",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "عرض أحدث {count} معاملة ({start} – {end}). لا يتضمن النشاط الأقدم خارج هذه العينة.",
+      partialErrorNotice:
+        "عرض {count} معاملة حديثة ({start} – {end}). تعذر تحميل المزيد من السجل حاليًا.",
+      emptyTitle: "لا يوجد نشاط معاملات",
+      emptyDescription:
+        "لا يمتلك هذا الحساب معاملات مستخدم مفهرسة لعرضها على خريطة الحرارة.",
+      unsupportedTitle: "المفهرس غير متاح على هذه الشبكة",
+      unsupportedDescription:
+        "تتطلب تحليلات الحساب واجهة Aptos Indexer GraphQL API، وهي غير مفعلة على هذه الشبكة.",
+      errorTitle: "تعذر تحميل خريطة حرارة المعاملات",
+      errorDescription:
+        "فشل طلب المفهرس أو تم تقييد المعدل. حاول مرة أخرى بعد قليل.",
+    },
   },
 } as const satisfies MessageTree;

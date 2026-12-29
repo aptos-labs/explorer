@@ -575,6 +575,7 @@ export const vi = {
       multisig: "Multisig",
       resources: "Tài nguyên",
       modules: "Module",
+      analytics: "Phân tích",
       info: "Thông tin",
     },
     block: {
@@ -2355,5 +2356,65 @@ export const vi = {
     eventCounters: "Bộ đếm sự kiện",
     rawData: "Dữ liệu đa chữ ký thô",
     noResource: "Tài khoản này không có tài nguyên đa chữ ký.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Bản đồ nhiệt giao dịch",
+    },
+    subTabsAriaLabel: "Các mục phân tích tài khoản",
+    heatmap: {
+      title: "Bản đồ nhiệt giao dịch",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Chọn khoảng thời gian",
+      rolling365: "365 ngày qua",
+      gridAriaLabel: "Bản đồ nhiệt hoạt động giao dịch hằng ngày",
+      kpi: {
+        transactions: "Giao dịch",
+        transactionsTooltip:
+          "Số giao dịch được ghi nhận trong khoảng thời gian đã chọn từ lịch sử mẫu của tài khoản.",
+        activeDays: "Ngày hoạt động",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Số ngày dương lịch có ít nhất một giao dịch trong khoảng thời gian đã chọn.",
+        peakDay: "Ngày cao điểm",
+        peakDayTooltip:
+          "Số giao dịch cao nhất trong một ngày ở khoảng thời gian đã chọn ({date}).",
+        peakDayEmptyTooltip:
+          "Không có giao dịch trong khoảng thời gian đã chọn.",
+        longestStreak: "Chuỗi dài nhất",
+        streakDaysOne: "{count} ngày",
+        streakDaysMany: "{count} ngày",
+        streakTooltip:
+          "Chuỗi ngày hoạt động liên tiếp dài nhất trong khoảng này. Chuỗi hiện tại: {current}.",
+      },
+      cell: {
+        noTxns: "Không có giao dịch",
+        oneTxn: "{count} giao dịch",
+        manyTxns: "{count} giao dịch",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Ít",
+        more: "Nhiều",
+        levelZero: "0 giao dịch",
+        levelSingle: "{count} giao dịch",
+        levelRange: "{min}–{max} giao dịch",
+      },
+      inspectHint: "Di chuột hoặc chọn một ngày để xem số lượng giao dịch",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Đang hiển thị {count} giao dịch gần nhất ({start} – {end}). Hoạt động cũ hơn ngoài mẫu này không được tính.",
+      partialErrorNotice:
+        "Đang hiển thị {count} giao dịch gần đây ({start} – {end}). Hiện không thể tải thêm lịch sử.",
+      emptyTitle: "Chưa có hoạt động giao dịch",
+      emptyDescription:
+        "Tài khoản này chưa có giao dịch người dùng nào được lập chỉ mục để hiển thị trên bản đồ nhiệt.",
+      unsupportedTitle: "Indexer không khả dụng trên mạng này",
+      unsupportedDescription:
+        "Phân tích tài khoản yêu cầu Aptos Indexer GraphQL API, vốn chưa được bật cho mạng này.",
+      errorTitle: "Không thể tải bản đồ nhiệt giao dịch",
+      errorDescription:
+        "Yêu cầu indexer thất bại hoặc bị giới hạn tần suất. Vui lòng thử lại sau giây lát.",
+    },
   },
 } as const satisfies MessageTree;

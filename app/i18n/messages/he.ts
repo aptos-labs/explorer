@@ -571,6 +571,7 @@ export const he = {
       multisig: "Multisig",
       resources: "משאבים",
       modules: "מודולים",
+      analytics: "אנליטיקה",
       info: "מידע",
     },
     block: {
@@ -2309,5 +2310,63 @@ export const he = {
     eventCounters: "מוני אירועים",
     rawData: "נתוני Multisig גולמיים",
     noResource: "לחשבון זה אין משאב multisig.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "מפת חום של עסקאות",
+    },
+    subTabsAriaLabel: "מדורי אנליטיקה לחשבון",
+    heatmap: {
+      title: "מפת חום של עסקאות",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "בחירת טווח זמן",
+      rolling365: "365 הימים האחרונים",
+      gridAriaLabel: "מפת חום של פעילות עסקאות יומית",
+      kpi: {
+        transactions: "עסקאות",
+        transactionsTooltip:
+          "עסקאות שנרשמו בטווח הנבחר מתוך היסטוריית החשבון שנדגמה.",
+        activeDays: "ימים פעילים",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "ימים קלנדריים שבהם נרשמה לפחות עסקה אחת בטווח הנבחר.",
+        peakDay: "יום שיא",
+        peakDayTooltip:
+          "מספר העסקאות הגבוה ביותר ביום אחד בטווח הנבחר ({date}).",
+        peakDayEmptyTooltip: "אין עסקאות בטווח הנבחר.",
+        longestStreak: "הרצף הארוך ביותר",
+        streakDaysOne: "יום {count}",
+        streakDaysMany: "{count} ימים",
+        streakTooltip:
+          "הרצף הארוך ביותר של ימים פעילים ברציפות בטווח זה. רצף נוכחי: {current}.",
+      },
+      cell: {
+        noTxns: "אין עסקאות",
+        oneTxn: "עסקה {count}",
+        manyTxns: "{count} עסקאות",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "פחות",
+        more: "יותר",
+        levelZero: "0 עסקאות",
+        levelSingle: "{count} עסקאות",
+        levelRange: "{min}–{max} עסקאות",
+      },
+      inspectHint: "רחפו או התמקדו ביום כדי לצפות במספר העסקאות",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "מוצגות {count} העסקאות האחרונות ({start} – {end}). פעילות מוקדמת יותר מעבר למדגם זה אינה כלולה.",
+      partialErrorNotice:
+        "מוצגות {count} עסקאות אחרונות ({start} – {end}). לא ניתן לטעון היסטוריה נוספת כרגע.",
+      emptyTitle: "אין פעילות עסקאות",
+      emptyDescription: "לחשבון זה אין עסקאות משתמש מאונדקסות להצגה במפת החום.",
+      unsupportedTitle: "האינדקסר אינו זמין ברשת זו",
+      unsupportedDescription:
+        "אנליטיקת חשבון דורשת את ממשק Aptos Indexer GraphQL API שאינו מופעל ברשת זו.",
+      errorTitle: "לא ניתן לטעון את מפת החום",
+      errorDescription:
+        "הבקשה לאינדקסר נכשלה או הוגבלה בקצב. נסו שוב בעוד רגע.",
+    },
   },
 } as const satisfies MessageTree;

@@ -579,6 +579,7 @@ export const pl = {
       multisig: "Multisig",
       resources: "Zasoby",
       modules: "Moduły",
+      analytics: "Analityka",
       info: "Informacje",
     },
     block: {
@@ -2375,5 +2376,64 @@ export const pl = {
     eventCounters: "Liczniki zdarzeń",
     rawData: "Surowe dane multisig",
     noResource: "To konto nie ma zasobu multisig.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Mapa cieplna transakcji",
+    },
+    subTabsAriaLabel: "Sekcje analityki konta",
+    heatmap: {
+      title: "Mapa cieplna transakcji",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Wybierz zakres czasu",
+      rolling365: "Ostatnie 365 dni",
+      gridAriaLabel: "Mapa cieplna dziennej aktywności transakcji",
+      kpi: {
+        transactions: "Transakcje",
+        transactionsTooltip:
+          "Transakcje zarejestrowane w wybranym oknie z pobranej próbki historii konta.",
+        activeDays: "Aktywne dni",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Dni kalendarzowe z co najmniej jedną transakcją w wybranym oknie.",
+        peakDay: "Szczytowy dzień",
+        peakDayTooltip:
+          "Największa liczba transakcji jednego dnia w wybranym oknie ({date}).",
+        peakDayEmptyTooltip: "Brak transakcji w wybranym oknie.",
+        longestStreak: "Najdłuższa seria",
+        streakDaysOne: "{count} dzień",
+        streakDaysMany: "{count} dni",
+        streakTooltip:
+          "Najdłuższy ciąg kolejnych aktywnych dni w tym oknie. Bieżąca seria: {current}.",
+      },
+      cell: {
+        noTxns: "Brak transakcji",
+        oneTxn: "{count} transakcja",
+        manyTxns: "{count} transakcji",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Mniej",
+        more: "Więcej",
+        levelZero: "0 transakcji",
+        levelSingle: "{count} transakcji",
+        levelRange: "{min}–{max} transakcji",
+      },
+      inspectHint: "Najedź lub wybierz dzień, aby sprawdzić liczbę transakcji",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Wyświetlono ostatnie {count} transakcji ({start} – {end}). Starsza aktywność spoza tej próbki nie jest uwzględniona.",
+      partialErrorNotice:
+        "Wyświetlono {count} ostatnich transakcji ({start} – {end}). Nie udało się teraz załadować dalszej historii.",
+      emptyTitle: "Brak aktywności transakcyjnej",
+      emptyDescription:
+        "To konto nie ma zaindeksowanych transakcji użytkownika do wyświetlenia na mapie cieplnej.",
+      unsupportedTitle: "Indekser niedostępny w tej sieci",
+      unsupportedDescription:
+        "Analityka konta wymaga API GraphQL indeksera Aptos, które nie jest włączone w tej sieci.",
+      errorTitle: "Nie udało się załadować mapy cieplnej",
+      errorDescription:
+        "Żądanie do indeksera nie powiodło się lub przekroczyło limit. Spróbuj ponownie za chwilę.",
+    },
   },
 } as const satisfies MessageTree;

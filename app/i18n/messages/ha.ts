@@ -580,6 +580,7 @@ export const ha = {
       multisig: "Multisig",
       resources: "Albarkatu",
       modules: "Module",
+      analytics: "Bincike",
       info: "Bayanai",
     },
     block: {
@@ -2393,5 +2394,65 @@ export const ha = {
     eventCounters: "Masu ƙidayar abubuwan da suka faru",
     rawData: "Bayanan sa hannu da yawa ɗanyayye",
     noResource: "Wannan asusun ba shi da albarkatun sa hannu da yawa.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Taswirar Zafin Ma'amaloli",
+    },
+    subTabsAriaLabel: "Sassan binciken asusu",
+    heatmap: {
+      title: "Taswirar Zafin Ma'amaloli",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Zaɓi lokaci",
+      rolling365: "Kwanaki 365 da suka gabata",
+      gridAriaLabel: "Taswirar zafin ayyukan ma'amaloli na yau da kullum",
+      kpi: {
+        transactions: "Ma'amaloli",
+        transactionsTooltip:
+          "Ma'amalolin da aka rubuta a lokacin da aka zaɓa daga samfurin tarihin asusun.",
+        activeDays: "Kwanaki masu aiki",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Kwanakin kalanda masu aƙalla ma'amala ɗaya a lokacin da aka zaɓa.",
+        peakDay: "Ranar mafi yawa",
+        peakDayTooltip:
+          "Mafi girman adadin ma'amaloli a rana ɗaya a lokacin da aka zaɓa ({date}).",
+        peakDayEmptyTooltip: "Babu ma'amaloli a lokacin da aka zaɓa.",
+        longestStreak: "Mafi tsawo a jere",
+        streakDaysOne: "Rana {count}",
+        streakDaysMany: "Kwanaki {count}",
+        streakTooltip:
+          "Mafi tsawo na kwanaki masu aiki a jere a wannan lokacin. Na yanzu: {current}.",
+      },
+      cell: {
+        noTxns: "Babu ma'amaloli",
+        oneTxn: "Ma'amala {count}",
+        manyTxns: "Ma'amaloli {count}",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Kaɗan",
+        more: "Da yawa",
+        levelZero: "Ma'amaloli 0",
+        levelSingle: "Ma'amaloli {count}",
+        levelRange: "Ma'amaloli {min}–{max}",
+      },
+      inspectHint:
+        "Dora linzami ko mai da hankali kan rana don duba adadin ma'amaloli",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Ana nuna ma'amaloli {count} na baya-bayan nan ({start} – {end}). Ba a haɗa tsofaffin ayyuka fiye da wannan samfurin ba.",
+      partialErrorNotice:
+        "Ana nuna ma'amaloli {count} na baya-bayan nan ({start} – {end}). Ba a iya loda ƙarin tarihi yanzu ba.",
+      emptyTitle: "Babu ayyukan ma'amaloli",
+      emptyDescription:
+        "Wannan asusun ba shi da ma'amalolin mai amfani da aka yi wa fihirisa don nunawa a taswirar zafi.",
+      unsupportedTitle: "Indexer ba ya samuwa a wannan hanyar sadarwar",
+      unsupportedDescription:
+        "Binciken asusu yana buƙatar Aptos Indexer GraphQL API, wanda ba a kunna shi a wannan hanyar sadarwar ba.",
+      errorTitle: "Ba a iya loda taswirar zafin ma'amaloli ba",
+      errorDescription:
+        "Buƙatar indexer ta gaza ko an iyakance ta. Sake gwadawa nan gaba kaɗan.",
+    },
   },
 } as const satisfies MessageTree;

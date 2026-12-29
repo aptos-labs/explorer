@@ -579,6 +579,7 @@ export const id = {
       multisig: "Multisig",
       resources: "Sumber daya",
       modules: "Modul",
+      analytics: "Analitik",
       info: "Info",
     },
     block: {
@@ -2368,5 +2369,65 @@ export const id = {
     eventCounters: "Penghitung peristiwa",
     rawData: "Data multisig mentah",
     noResource: "Akun ini tidak memiliki sumber daya multisig.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Heatmap Transaksi",
+    },
+    subTabsAriaLabel: "Bagian analitik akun",
+    heatmap: {
+      title: "Heatmap Transaksi",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Pilih rentang waktu",
+      rolling365: "365 Hari Terakhir",
+      gridAriaLabel: "Heatmap aktivitas transaksi harian",
+      kpi: {
+        transactions: "Transaksi",
+        transactionsTooltip:
+          "Transaksi yang tercatat pada rentang terpilih dari sampel riwayat akun.",
+        activeDays: "Hari Aktif",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Hari kalender dengan minimal satu transaksi pada rentang terpilih.",
+        peakDay: "Hari Puncak",
+        peakDayTooltip:
+          "Jumlah transaksi tertinggi dalam satu hari pada rentang terpilih ({date}).",
+        peakDayEmptyTooltip: "Tidak ada transaksi pada rentang terpilih.",
+        longestStreak: "Rentetan Terpanjang",
+        streakDaysOne: "{count} hari",
+        streakDaysMany: "{count} hari",
+        streakTooltip:
+          "Hari aktif berturut-turut terpanjang pada rentang ini. Rentetan saat ini: {current}.",
+      },
+      cell: {
+        noTxns: "Tidak ada transaksi",
+        oneTxn: "{count} transaksi",
+        manyTxns: "{count} transaksi",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Sedikit",
+        more: "Banyak",
+        levelZero: "0 transaksi",
+        levelSingle: "{count} transaksi",
+        levelRange: "{min}–{max} transaksi",
+      },
+      inspectHint:
+        "Arahkan kursor atau fokus pada hari untuk melihat jumlah transaksi",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Menampilkan {count} transaksi terbaru ({start} – {end}). Aktivitas lebih lama di luar sampel ini tidak disertakan.",
+      partialErrorNotice:
+        "Menampilkan {count} transaksi terbaru ({start} – {end}). Riwayat tambahan tidak dapat dimuat saat ini.",
+      emptyTitle: "Tidak ada aktivitas transaksi",
+      emptyDescription:
+        "Akun ini tidak memiliki transaksi pengguna terindeks untuk ditampilkan pada heatmap.",
+      unsupportedTitle: "Indexer tidak tersedia di jaringan ini",
+      unsupportedDescription:
+        "Analitik akun memerlukan Aptos Indexer GraphQL API yang tidak diaktifkan pada jaringan ini.",
+      errorTitle: "Gagal memuat heatmap transaksi",
+      errorDescription:
+        "Permintaan indexer gagal atau terkena batas laju. Coba lagi sebentar lagi.",
+    },
   },
 } as const satisfies MessageTree;

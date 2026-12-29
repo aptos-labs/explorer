@@ -569,6 +569,7 @@ export const th = {
       multisig: "Multisig",
       resources: "Resource",
       modules: "โมดูล",
+      analytics: "การวิเคราะห์",
       info: "ข้อมูล",
     },
     block: {
@@ -2277,5 +2278,61 @@ export const th = {
     eventCounters: "ตัวนับเหตุการณ์",
     rawData: "ข้อมูลมัลติซิกดิบ",
     noResource: "บัญชีนี้ไม่มีทรัพยากรมัลติซิก",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "ฮีตแมปธุรกรรม",
+    },
+    subTabsAriaLabel: "ส่วนการวิเคราะห์บัญชี",
+    heatmap: {
+      title: "ฮีตแมปธุรกรรม",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "เลือกช่วงเวลา",
+      rolling365: "365 วันที่ผ่านมา",
+      gridAriaLabel: "ฮีตแมปกิจกรรมธุรกรรมรายวัน",
+      kpi: {
+        transactions: "ธุรกรรม",
+        transactionsTooltip:
+          "จำนวนธุรกรรมที่บันทึกในช่วงเวลาที่เลือกจากประวัติบัญชีที่สุ่มตัวอย่าง",
+        activeDays: "วันที่มีกิจกรรม",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip: "จำนวนวันตามปฏิทินที่มีธุรกรรมอย่างน้อยหนึ่งรายการในช่วงที่เลือก",
+        peakDay: "วันสูงสุด",
+        peakDayTooltip: "จำนวนธุรกรรมสูงสุดในหนึ่งวันในช่วงที่เลือก ({date})",
+        peakDayEmptyTooltip: "ไม่มีธุรกรรมในช่วงเวลาที่เลือก",
+        longestStreak: "ต่อเนื่องยาวสุด",
+        streakDaysOne: "{count} วัน",
+        streakDaysMany: "{count} วัน",
+        streakTooltip:
+          "จำนวนวันที่มีกิจกรรมต่อเนื่องยาวนานที่สุดในช่วงนี้ ต่อเนื่องปัจจุบัน: {current}",
+      },
+      cell: {
+        noTxns: "ไม่มีธุรกรรม",
+        oneTxn: "{count} ธุรกรรม",
+        manyTxns: "{count} ธุรกรรม",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "น้อย",
+        more: "มาก",
+        levelZero: "0 ธุรกรรม",
+        levelSingle: "{count} ธุรกรรม",
+        levelRange: "{min}–{max} ธุรกรรม",
+      },
+      inspectHint: "วางเมาส์หรือโฟกัสที่วันใดก็ได้เพื่อดูจำนวนธุรกรรม",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "กำลังแสดงธุรกรรมล่าสุด {count} รายการ ({start} – {end}) กิจกรรมที่เก่ากว่าตัวอย่างนี้จะไม่รวมอยู่ด้วย",
+      partialErrorNotice:
+        "กำลังแสดงธุรกรรมล่าสุด {count} รายการ ({start} – {end}) ไม่สามารถโหลดประวัติเพิ่มเติมได้ในขณะนี้",
+      emptyTitle: "ไม่มีกิจกรรมธุรกรรม",
+      emptyDescription: "บัญชีนี้ไม่มีธุรกรรมผู้ใช้ที่จัดทำดัชนีไว้สำหรับแสดงบนฮีตแมป",
+      unsupportedTitle: "ไม่พบอินเด็กเซอร์บนเครือข่ายนี้",
+      unsupportedDescription:
+        "การวิเคราะห์บัญชีต้องใช้ Aptos Indexer GraphQL API ซึ่งไม่ได้เปิดใช้งานสำหรับเครือข่ายนี้",
+      errorTitle: "ไม่สามารถโหลดฮีตแมปธุรกรรมได้",
+      errorDescription:
+        "คำขอไปยังอินเด็กเซอร์ล้มเหลวหรือถูกจำกัดอัตรา โปรดลองอีกครั้งในอีกสักครู่",
+    },
   },
 } as const satisfies MessageTree;
