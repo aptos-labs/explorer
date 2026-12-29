@@ -269,7 +269,10 @@ function VerifiedTokensModal({
                   py: 1,
                   px: 1.5,
                   borderRadius: 1,
-                  backgroundColor: theme.palette.background.default,
+                  backgroundColor:
+                    theme.palette.mode === "dark"
+                      ? theme.palette.background.default
+                      : theme.palette.neutralShade.darker,
                 }}
               >
                 <Stack

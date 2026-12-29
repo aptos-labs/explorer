@@ -21,25 +21,25 @@ export const brandColors = {
 } as const;
 
 /**
- * Light-mode surfaces: warm Aptos ivory canvas (`#F9F9F0`) paired with crisp
- * elevated paper cards (`#FFFFFF`) and subtle stone-ivory insets (`#F2EFE0`) so
- * the editorial brand warmth carries through without fatiguing dense data tables.
+ * Light-mode surfaces: crisp traditional white canvas and cards (`#FFFFFF`)
+ * paired with clean neutral off-white/gray inset surfaces (`#F4F5F7`) so
+ * tables, headers, and framed controls read cleanly without warm tinting.
  */
 export const lightSurfaces = {
   /** Page / app background */
-  canvas: "#F9F9F0",
+  canvas: "#FFFFFF",
   /** Cards, panels, modals */
   raised: "#FFFFFF",
-  /** Filled inputs and table header bands at rest */
-  field: "#F2EFE0",
+  /** Subtle inset surfaces, filled inputs, framed controls, and table header bands at rest */
+  field: "#F4F5F7",
   /** Filled inputs and subtle surfaces on hover */
-  fieldHover: "#E8E4CE",
+  fieldHover: "#E8EAEE",
 } as const;
 
 const lightBorders = {
-  /** Strong dividers and interactive outlines on warm ivory surfaces */
-  main: alpha(brandColors.black, 0.26),
-  subtle: alpha(brandColors.black, 0.14),
+  /** Strong dividers and interactive outlines on white and neutral-gray surfaces */
+  main: "#BFC6D0",
+  subtle: "#DCE0E6",
 } as const;
 
 const darkBorders = {
@@ -50,13 +50,15 @@ const darkBorders = {
 
 /**
  * WCAG 2.1 AA text contrast (≥4.5:1) on light surfaces ({@link lightSurfaces.canvas},
- * {@link lightSurfaces.raised}) or {@link brandColors.black} / {@link brandColors.ink}
- * (dark). Pure brand mint/babyBlue/coral are kept above for fills and dark mode;
- * these tokens tune foreground / light-mode UI hues for readability.
+ * {@link lightSurfaces.raised}, {@link lightSurfaces.field}) or {@link brandColors.black}
+ * / {@link brandColors.ink} (dark). Pure brand mint/babyBlue/coral are kept above for
+ * fills and dark mode; these tokens tune foreground / light-mode UI hues for readability.
  */
 const a11y = {
   light: {
-    /** Editorial petrol blue for links, primary actions, and info */
+    /** Crisp neutral charcoal ink on white & light-gray surfaces */
+    primaryText: "#111827",
+    /** Petrol blue for links, primary actions, and info */
     interactiveBlue: "#1F5478",
     interactiveBlueHover: "#163F5B",
     /** Deep emerald for success text and positive indicators */
@@ -65,11 +67,11 @@ const a11y = {
     errorText: "#B84722",
     /** Warning text (distinct from error on light surfaces) */
     warningText: "#9A4D12",
-    /** Secondary editorial stone ink on ivory & white */
-    secondaryText: "#4E4B41",
-    /** Muted / disabled copy on ivory & white */
-    disabledText: "#615B4D",
-    /** JSON keys on paper */
+    /** Secondary neutral slate-gray ink on white & light-gray surfaces */
+    secondaryText: "#4B5563",
+    /** Muted / disabled neutral gray copy on white & light-gray surfaces (≥4.5:1) */
+    disabledText: "#616875",
+    /** JSON keys on white paper */
     jsonKey: "#A84318",
     /** Null / brackets in JSON on tinted code panels */
     codeMutedBlue: "#3E5D73",
@@ -103,16 +105,16 @@ export const getSemanticColors = (mode: PaletteMode) => {
 
     // Text colors
     text: {
-      primary: isDark ? brandColors.white : brandColors.black,
+      primary: isDark ? brandColors.white : a11y.light.primaryText,
       secondary: isDark ? a11y.dark.secondaryText : a11y.light.secondaryText,
       disabled: isDark ? a11y.dark.disabledText : a11y.light.disabledText,
     },
 
-    // Border and line colors — translucent warm hairlines across layered surfaces
+    // Border and line colors — neutral gray hairlines in light mode, translucent warm hairlines in dark mode
     border: {
       main: isDark ? darkBorders.main : lightBorders.main,
       light: isDark ? darkBorders.subtle : lightBorders.subtle,
-      dark: isDark ? brandColors.ink : brandColors.graphite,
+      dark: isDark ? brandColors.ink : "#374151",
     },
 
     // Status colors — light-mode text uses a11y reds/greens; fills still use brand elsewhere

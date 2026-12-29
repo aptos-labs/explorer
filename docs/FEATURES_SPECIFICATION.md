@@ -973,7 +973,7 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 | **Toggle** | When desktop chrome fits (`lg+` and no overflow), a dedicated sun/moon `IconButton` (`ColorModeToggleButton`) in the header toolbar next to Settings. When compact, the same action appears as a "Switch to light/dark mode" `MenuItem` inside `HeaderOverflowMenu` (the hamburger nav menu). |
 | **Persistence** | Cookie (`COLOR_MODE_COOKIE`) + system preference detection. |
 | **Implementation** | MUI `ThemeProvider` via `ProvideColorMode`. |
-| **Light theme** | Warm Aptos ivory app background (`#F9F9F0`), crisp white cards/tables (`#FFFFFF`), translucent ink hairlines (`rgba(15,14,11,0.14)`), warm stone-ivory table headers and framed header controls (`#F2EFE0`), obsidian ink text & primary CTA (`#0F0E0B`), and petrol blue links (`#1F5478`). |
+| **Light theme** | Crisp white app background and cards/tables (`#FFFFFF`), neutral gray hairline borders (`#DCE0E6` / `#BFC6D0`), clean neutral off-white table headers, inset surfaces, and framed header controls (`#F4F5F7`), charcoal ink text & primary CTA (`#111827`), and petrol blue links (`#1F5478`). |
 | **Dark theme** | Obsidian canvas (`#0F0E0B`), layered ink/coal surfaces (`#171612` / `#21201C`), translucent ivory hairlines (`rgba(249,249,240,0.14)`), and baby-blue (`#BADBEE`) accents. |
 | **WCAG** | Semantic colors tuned for WCAG 2.1 AA contrast (regression tested in `aptosBrandColors.a11y.test.ts`). |
 | **Typography** | IBM Plex Sans (UI), light `300`-weight IBM Plex Serif (display headings `h1`–`h3`), IBM Plex Mono (data/code/table headers/kickers). |
@@ -1530,6 +1530,7 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/settings/clientSettings.test.ts` | FEAT-SETTINGS-001 (settings persistence, sanitization), FEAT-I18N-001 (locale preference), FEAT-SETTINGS-003 (locale storage key is part of settings sync), FEAT-SETTINGS-004 (local timestamp preference persists without API keys) |
 | `app/pages/Settings/SettingsPage.test.tsx` | FEAT-SETTINGS-004 (Timestamps switch, local-zone preview, save writes `aptos-explorer-local-timestamps`) |
 | `app/themes/colors/aptosBrandColors.a11y.test.ts` | FEAT-THEME-001 (WCAG contrast regression) |
+| `app/context/color-mode/ProvideColorMode.test.tsx` | FEAT-THEME-001 (SSR light-mode Outlet hydration gate) |
 | `app/components/hooks/usePageMetadata.structuredData.test.ts` | FEAT-SEO-001 (JSON-LD generation and safe HTML serialization), FEAT-SEARCH-001 (search text survives JSON-LD serialization) |
 | `app/components/IndividualPageContent/ContentValue/CurrencyValue.test.tsx` | Currency formatting (octa → APT) |
 | `app/components/Table/verifiedLevel.test.ts` | FEAT-COIN-003 / FEAT-UI-002 (verification level determination: native, verified, banned, recognized, unverified, disabled) |

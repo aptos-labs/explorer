@@ -293,11 +293,11 @@ const HashButtonInner = memo(function HashButtonInner({
       <Button
         sx={{
           textTransform: "none",
-          // Light: paper rows are white; chips use canvas grey so the pill reads on the row.
+          // Light: paper rows are white; chips use neutral inset gray so the pill reads on the row.
           backgroundColor:
             theme.palette.mode === "dark"
               ? theme.palette.neutralShade.lighter
-              : theme.palette.background.default,
+              : theme.palette.neutralShade.darker,
           display: "flex",
           borderRadius: 1,
           color: "inherit",
@@ -355,7 +355,7 @@ const HashButtonInner = memo(function HashButtonInner({
             backgroundColor:
               theme.palette.mode === "dark"
                 ? theme.palette.neutralShade.lighter
-                : theme.palette.background.default,
+                : theme.palette.neutralShade.darker,
             px: 2,
             py: "0.15rem",
             fontSize: "14px",

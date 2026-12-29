@@ -33,7 +33,7 @@ function CopyableAddress({value}: {value: string}) {
           backgroundColor:
             theme.palette.mode === "dark"
               ? theme.palette.neutralShade.lighter
-              : theme.palette.background.default,
+              : theme.palette.neutralShade.darker,
           border:
             theme.palette.mode === "light"
               ? `1px solid ${theme.palette.divider}`

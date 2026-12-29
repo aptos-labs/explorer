@@ -65,7 +65,7 @@ export function getHeroGridSx(theme: Theme) {
   const lineColor =
     theme.palette.mode === "dark"
       ? alpha(brandColors.white, 0.065)
-      : alpha(brandColors.black, 0.065);
+      : alpha(theme.palette.text.primary, 0.06);
   return {
     backgroundImage: `linear-gradient(to right, ${lineColor} 1px, transparent 1px), linear-gradient(to bottom, ${lineColor} 1px, transparent 1px)`,
     backgroundSize: "64px 64px",

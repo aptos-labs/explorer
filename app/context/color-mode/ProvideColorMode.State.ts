@@ -27,23 +27,43 @@ const SSR_DEFAULT_MODE: Mode = "dark";
  * Long-term: switching the theme to `palette: { cssVariables: true }` + an
  * inline color-scheme script would eliminate the flash entirely.
  */
-const useProvideColorMode = () => {
+const useProvideColorMode = (waitForContentHydration = false) => {
   const [mode, setMode] = useState<Mode>(SSR_DEFAULT_MODE);
 
   // Track hydration so the media-query listener is only attached client-side
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isContentHydrated, setIsContentHydrated] = useState(
+    !waitForContentHydration,
+  );
 
-  // Sync to the user's preferred mode after hydration. Done in an effect
-  // (not a useState initializer) so that the first client render matches
-  // the SSR HTML — otherwise MUI styled components keep the server's class
-  // names and the page renders with a mixed light/dark palette.
-  //
-  // Defer via a microtask so the hydration commit fully settles before we
-  // trigger the mode-switching re-render. React 19 explicitly refuses to
-  // "patch up" attribute mismatches detected during hydration, so the
-  // mode-switching render has to happen after hydration has finished.
+  const notifyContentHydrated = useCallback(() => {
+    setIsContentHydrated(true);
+  }, []);
+
   useEffect(() => {
     setIsHydrated(true);
+    if (!waitForContentHydration) {
+      return;
+    }
+    // Safety fallback in case <Outlet /> hits an error boundary before the
+    // hydration gate mounts inside <Suspense>.
+    const fallbackId = window.setTimeout(() => {
+      setIsContentHydrated(true);
+    }, 500);
+    return () => {
+      window.clearTimeout(fallbackId);
+    };
+  }, [waitForContentHydration]);
+
+  // Sync to the user's preferred mode after BOTH the root shell and the lazy
+  // route <Outlet /> inside <Suspense> have finished hydrating. If setMode runs
+  // while <Outlet /> is still suspended waiting for its code-split route chunk,
+  // the route hydrates in light mode against dark SSR HTML and React 19 refuses
+  // to patch the dark className attributes, leaving cards/tables black on white.
+  useEffect(() => {
+    if (!isHydrated || !isContentHydrated) {
+      return;
+    }
 
     const target: Mode = (() => {
       const savedMode = Cookies.get(COLOR_MODE_COOKIE) as Mode | null;
@@ -72,7 +92,7 @@ const useProvideColorMode = () => {
     return () => {
       window.clearTimeout(id);
     };
-  }, []);
+  }, [isHydrated, isContentHydrated]);
 
   // Listen for system preference changes
   useEffect(() => {
@@ -133,7 +153,7 @@ const useProvideColorMode = () => {
     });
   }, [mode]);
 
-  return {toggleColorMode, theme};
+  return {toggleColorMode, notifyContentHydrated, theme};
 };
 
 export default useProvideColorMode;

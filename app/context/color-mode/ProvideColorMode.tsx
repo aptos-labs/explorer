@@ -1,34 +1,56 @@
 import {ThemeProvider} from "@mui/material/styles";
 import type React from "react";
-import {createContext, useContext, useMemo} from "react";
+import {createContext, useContext, useEffect, useMemo} from "react";
 import useProvideColorMode, {
   type ColorModeContext,
 } from "./ProvideColorMode.State";
 
 interface ProvideColorModeProps {
   children: React.ReactNode;
+  waitForContentHydration?: boolean;
 }
 
 const colorModeContext = createContext<ColorModeContext | null>(null);
+const contentHydrationContext = createContext<(() => void) | null>(null);
 const themeContext = createContext<
   ReturnType<typeof useProvideColorMode>["theme"] | null
 >(null);
 
 export const ProvideColorMode: React.FC<ProvideColorModeProps> = ({
   children,
+  waitForContentHydration = false,
 }: ProvideColorModeProps) => {
-  const {toggleColorMode, theme} = useProvideColorMode();
+  const {toggleColorMode, notifyContentHydrated, theme} = useProvideColorMode(
+    waitForContentHydration,
+  );
 
   // Memoize the context value to prevent unnecessary re-renders
   const colorModeValue = useMemo(() => ({toggleColorMode}), [toggleColorMode]);
 
   return (
     <colorModeContext.Provider value={colorModeValue}>
-      <themeContext.Provider value={theme}>
-        <ThemeProvider theme={theme}>{children}</ThemeProvider>
-      </themeContext.Provider>
+      <contentHydrationContext.Provider value={notifyContentHydrated}>
+        <themeContext.Provider value={theme}>
+          <ThemeProvider theme={theme}>{children}</ThemeProvider>
+        </themeContext.Provider>
+      </contentHydrationContext.Provider>
     </colorModeContext.Provider>
   );
+};
+
+/**
+ * Placed alongside `<Outlet />` inside its `<Suspense>` boundary so
+ * `ProvideColorMode` waits for lazy SSR route chunks to finish hydrating in
+ * `SSR_DEFAULT_MODE` before switching to a saved light preference.
+ */
+export const ColorModeHydrationGate: React.FC = () => {
+  const notifyContentHydrated = useContext(contentHydrationContext);
+
+  useEffect(() => {
+    notifyContentHydrated?.();
+  }, [notifyContentHydrated]);
+
+  return null;
 };
 
 export const useColorMode = (): ColorModeContext => {

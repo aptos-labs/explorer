@@ -109,7 +109,10 @@ export function ErrorBoundary({error, reset}: ErrorBoundaryProps) {
               sx={{
                 p: 2,
                 mb: 3,
-                backgroundColor: "background.default",
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? theme.palette.background.default
+                    : theme.palette.neutralShade.darker,
                 borderRadius: 1,
                 overflow: "auto",
                 textAlign: "left",

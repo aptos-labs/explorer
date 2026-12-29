@@ -443,7 +443,10 @@ function TransactionDetailDialog({
               <Box
                 sx={{
                   p: 1.5,
-                  backgroundColor: theme.palette.background.default,
+                  backgroundColor:
+                    theme.palette.mode === "dark"
+                      ? theme.palette.background.default
+                      : theme.palette.neutralShade.darker,
                   borderRadius: 1,
                   wordBreak: "break-word",
                 }}

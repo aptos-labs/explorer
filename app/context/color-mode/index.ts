@@ -1,1 +1,5 @@
-export {ProvideColorMode, useColorMode} from "./ProvideColorMode";
+export {
+  ColorModeHydrationGate,
+  ProvideColorMode,
+  useColorMode,
+} from "./ProvideColorMode";
