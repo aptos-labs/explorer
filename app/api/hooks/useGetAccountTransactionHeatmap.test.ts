@@ -1,10 +1,13 @@
-// Covers FEAT-ACCOUNT-015 — Account Analytics Transaction Heatmap data fetching
+// Covers FEAT-ACCOUNT-015 — Account Analytics Transaction Heatmap data fetching & caching
+import {QueryClient} from "@tanstack/react-query";
 import {describe, expect, it, vi} from "vitest";
 import type {IndexerQueryable} from "../indexerTransaction";
 import {
   accountTransactionHeatmapQueryOptions,
   buildHeatmapBatchQuery,
   fetchAccountTransactionHeatmap,
+  HEATMAP_GC_TIME,
+  HEATMAP_STALE_TIME,
   parseIndexerTimestampMs,
 } from "./useGetAccountTransactionHeatmap";
 
@@ -193,21 +196,45 @@ describe("FEAT-ACCOUNT-015 — fetchAccountTransactionHeatmap", () => {
     expect(result.isPartialError).toBe(false);
   });
 
-  it("stops immediately when AbortSignal is already aborted", async () => {
+  it("rejects immediately when AbortSignal is already aborted without poisoning cache", async () => {
     const controller = new AbortController();
     controller.abort();
     const queryIndexer = vi.fn();
     const client = {queryIndexer} as unknown as IndexerQueryable;
 
-    const result = await fetchAccountTransactionHeatmap(client, addr, {
-      signal: controller.signal,
-    });
+    await expect(
+      fetchAccountTransactionHeatmap(client, addr, {
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow();
 
     expect(queryIndexer).not.toHaveBeenCalled();
-    expect(result.transactions).toEqual([]);
   });
 
-  it("builds React Query options with stable queryKey and enabled guard", () => {
+  it("rejects when AbortSignal fires mid-pagination instead of returning partial data", async () => {
+    const controller = new AbortController();
+    const queryIndexer = vi.fn().mockImplementationOnce(async () => {
+      controller.abort();
+      return {
+        p0: [makeRow(50, "2026-12-29T12:00:00")],
+        p1: [makeRow(49, "2026-12-28T12:00:00")],
+      };
+    });
+    const client = {queryIndexer} as unknown as IndexerQueryable;
+
+    await expect(
+      fetchAccountTransactionHeatmap(client, addr, {
+        signal: controller.signal,
+        maxBatches: 2,
+        pagesPerBatch: 2,
+        pageSize: 1,
+      }),
+    ).rejects.toThrow();
+
+    expect(queryIndexer).toHaveBeenCalledTimes(1);
+  });
+
+  it("builds React Query options with stable queryKey, enabled guard, and analytics cache policy", () => {
     const queryIndexer = vi.fn().mockResolvedValue({p0: []});
     const client = {queryIndexer} as unknown as IndexerQueryable;
 
@@ -231,5 +258,45 @@ describe("FEAT-ACCOUNT-015 — fetchAccountTransactionHeatmap", () => {
       addr,
       "mainnet",
     ]);
+    expect(enabledOpts.staleTime).toBe(HEATMAP_STALE_TIME);
+    expect(enabledOpts.gcTime).toBe(HEATMAP_GC_TIME);
+    expect(enabledOpts.staleTime).toBe(10 * 60 * 1000);
+    expect(enabledOpts.gcTime).toBe(60 * 60 * 1000);
+    expect(enabledOpts.refetchOnWindowFocus).toBe(false);
+    expect(enabledOpts.refetchOnReconnect).toBe(false);
+    expect(enabledOpts.refetchOnMount).toBe(false);
+  });
+
+  it("serves cached heatmap data without re-querying across repeated reads and isolates per network", async () => {
+    const queryIndexer = vi.fn().mockResolvedValue({
+      p0: [makeRow(300, "2026-12-29T12:00:00")],
+      p1: [],
+    });
+    const client = {queryIndexer} as unknown as IndexerQueryable;
+    const queryClient = new QueryClient();
+
+    const mainnetOpts = accountTransactionHeatmapQueryOptions(
+      addr,
+      client,
+      "https://api.mainnet.aptoslabs.com/v1",
+      true,
+    );
+
+    const first = await queryClient.ensureQueryData(mainnetOpts);
+    const second = await queryClient.ensureQueryData(mainnetOpts);
+
+    expect(queryIndexer).toHaveBeenCalledTimes(1);
+    expect(second).toBe(first);
+    expect(first.transactions).toHaveLength(1);
+
+    // Different network uses a separate cache key
+    const testnetOpts = accountTransactionHeatmapQueryOptions(
+      addr,
+      client,
+      "https://api.testnet.aptoslabs.com/v1",
+      true,
+    );
+    await queryClient.ensureQueryData(testnetOpts);
+    expect(queryIndexer).toHaveBeenCalledTimes(2);
   });
 });

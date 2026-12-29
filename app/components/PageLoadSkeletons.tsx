@@ -1,7 +1,7 @@
 import {Box, Skeleton, Stack, Table, TableHead, TableRow} from "@mui/material";
 import type {ReactNode} from "react";
-import {Card} from "./Card";
 import {useTranslation} from "../i18n";
+import {Card} from "./Card";
 import ContentBox from "./IndividualPageContent/ContentBox";
 import GeneralTableBody from "./Table/GeneralTableBody";
 import GeneralTableCell from "./Table/GeneralTableCell";
@@ -170,5 +170,39 @@ export function AccountTabPanelSkeleton() {
     <Box sx={{mt: 2}} aria-busy="true" aria-label={t("common.loadingTab")}>
       <TransactionsTableSkeleton />
     </Box>
+  );
+}
+
+export function AnalyticsTabSkeleton() {
+  const {t} = useTranslation();
+  return (
+    <Stack
+      spacing={2.5}
+      sx={{mt: 3}}
+      aria-busy="true"
+      aria-label={t("common.loadingTab")}
+    >
+      <Skeleton variant="rounded" width={180} height={38} />
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(2, minmax(0, 1fr))",
+            md: "repeat(4, minmax(0, 1fr))",
+          },
+          gap: 1.5,
+        }}
+      >
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton
+            key={i}
+            variant="rounded"
+            height={88}
+            sx={pulseSx(i * 60)}
+          />
+        ))}
+      </Box>
+      <Skeleton variant="rounded" height={240} />
+    </Stack>
   );
 }

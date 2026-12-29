@@ -9,8 +9,10 @@ import WysiwygIcon from "@mui/icons-material/Wysiwyg";
 import {Box} from "@mui/material";
 import {useParams} from "@tanstack/react-router";
 import type * as React from "react";
+import {lazy, Suspense} from "react";
 import type {Types} from "~/types/aptos";
 import {
+  AnalyticsTabSkeleton,
   ContentRowsSkeleton,
   ResourcesListSkeleton,
   TabStripSkeleton,
@@ -21,7 +23,6 @@ import {useTranslation} from "../../i18n";
 import {useNavigate} from "../../routing";
 import {assertNever} from "../../utils";
 import {accountPagePath} from "./Index";
-import AnalyticsTab from "./Tabs/AnalyticsTab";
 import CoinsTab from "./Tabs/CoinsTab";
 import InfoTab from "./Tabs/InfoTab";
 import ModulesTab from "./Tabs/ModulesTab";
@@ -29,6 +30,8 @@ import MultisigTab from "./Tabs/MultisigTab";
 import ResourcesTab from "./Tabs/ResourcesTab";
 import TokensTab from "./Tabs/TokensTab";
 import TransactionsTab from "./Tabs/TransactionsTab";
+
+const AnalyticsTab = lazy(() => import("./Tabs/AnalyticsTab"));
 
 const TAB_VALUES: TabValue[] = ["transactions", "resources", "modules", "info"];
 
@@ -118,6 +121,19 @@ function TabPanel({
         resourceData={resourceData}
         isLoading={resourcesIsLoading}
       />
+    );
+  }
+  if (value === "analytics") {
+    return (
+      <Suspense fallback={<AnalyticsTabSkeleton />}>
+        <AnalyticsTab
+          address={address}
+          accountData={accountData}
+          objectData={objectData}
+          resourceData={resourceData}
+          isObject={isObject}
+        />
+      </Suspense>
     );
   }
   const TabComponent = TabComponents[value];

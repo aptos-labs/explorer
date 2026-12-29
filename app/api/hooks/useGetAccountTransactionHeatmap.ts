@@ -17,6 +17,20 @@ export const HEATMAP_MAX_BATCHES = 5;
 export const HEATMAP_MAX_TRANSACTIONS =
   HEATMAP_PAGE_SIZE * HEATMAP_PAGES_PER_BATCH * HEATMAP_MAX_BATCHES;
 
+/** How long a fetched account heatmap stays fresh before eligible for refresh (10 min). */
+export const HEATMAP_STALE_TIME = 10 * 60 * 1000;
+
+/** How long an unused account heatmap stays in React Query memory cache (1 hour). */
+export const HEATMAP_GC_TIME = 60 * 60 * 1000;
+
+function throwIfAborted(signal: AbortSignal | undefined): void {
+  if (!signal?.aborted) return;
+  if (signal.reason !== undefined) {
+    throw signal.reason;
+  }
+  throw new DOMException("The operation was aborted.", "AbortError");
+}
+
 export type AccountHeatmapTransaction = {
   version: number;
   timestampMs: number;
@@ -129,9 +143,7 @@ export async function fetchAccountTransactionHeatmap(
   let isPartialError = false;
 
   for (let batch = 0; batch < maxBatches; batch++) {
-    if (options.signal?.aborted) {
-      break;
-    }
+    throwIfAborted(options.signal);
 
     const hasCursor = cursor !== undefined;
     const query = buildHeatmapBatchQuery(pagesPerBatch, hasCursor);
@@ -148,12 +160,15 @@ export async function fetchAccountTransactionHeatmap(
         query: {query, variables},
       });
     } catch (error) {
+      throwIfAborted(options.signal);
       if (batch === 0) {
         throw error;
       }
       isPartialError = true;
       break;
     }
+
+    throwIfAborted(options.signal);
 
     let batchLowestVersion: number | undefined;
     for (let page = 0; page < pagesPerBatch; page++) {
@@ -215,10 +230,11 @@ export function accountTransactionHeatmapQueryOptions(
     queryFn: ({signal}) =>
       fetchAccountTransactionHeatmap(client, addr64Hash ?? "", {signal}),
     enabled: Boolean(addr64Hash) && enabled,
-    staleTime: 2 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: HEATMAP_STALE_TIME,
+    gcTime: HEATMAP_GC_TIME,
     refetchOnWindowFocus: false,
-    retry: 1,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 }
 

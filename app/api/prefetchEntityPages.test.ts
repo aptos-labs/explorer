@@ -56,11 +56,13 @@ describe("prefetchAccountPageData", () => {
     expect(calls).toContain("accountTxnCount");
     expect(calls).toContain("accountTxnVersions");
     expect(calls).not.toContain("accountResources");
+    expect(calls).not.toContain("accountTransactionHeatmap");
 
     await vi.waitFor(() => {
       expect(calls).toContain("accountResources");
     });
 
+    expect(calls).not.toContain("accountTransactionHeatmap");
     expect(calls.indexOf("accountResource")).toBeLessThan(
       calls.indexOf("accountResources"),
     );
