@@ -2126,6 +2126,11 @@ export const ptPT = {
       "Este saldo reflete a quantidade de tokens APT na sua carteira.",
     balanceTipWithUsd:
       "Este saldo reflete a quantidade de tokens APT na sua carteira e o valor em USD em tempo real à taxa de 1 APT = {price}.",
+    totalPortfolio: "Portefólio total",
+    totalPortfolioTip:
+      "Valor estimado em USD de moedas e ativos fungíveis verificados e reconhecidos. Exclui tokens não verificados ou banidos e posições DeFi.",
+    portfolioAssetsOne: "{count} ativo avaliado",
+    portfolioAssetsMany: "{count} ativos avaliados",
     defiPositionsOn: "Posições DeFi em",
     openPortfolioAria: "Abrir a carteira em {name} num novo separador",
     transactionCount: "{count} transações",
@@ -2396,6 +2401,9 @@ export const ptPT = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Mapa de calor de transações",
+      modules: "Principais módulos / dApps",
+      counterparties: "Contrapartes",
+      gas: "Gás e atividade",
     },
     subTabsAriaLabel: "Secções de análise da conta",
     heatmap: {
@@ -2451,6 +2459,88 @@ export const ptPT = {
       errorTitle: "Não foi possível carregar o mapa de calor",
       errorDescription:
         "O pedido ao indexador falhou ou foi limitado. Tente novamente dentro de momentos.",
+    },
+    modules: {
+      title: "Principais módulos e dApps",
+      subtitle: "Contratos mais invocados em {count} transações categorizadas",
+      tableAriaLabel: "Tabela de principais módulos e dApps",
+      kpi: {
+        uniqueContracts: "Contratos / dApps",
+        uniqueContractsTooltip:
+          "Endereços de contrato distintos invocados na amostra.",
+        uniqueModules: "Módulos únicos",
+        uniqueModulesTooltip: "Módulos Move distintos invocados na amostra.",
+        topModule: "Principal módulo / dApp",
+        topModuleTooltip:
+          "{count} transações ({share}% da atividade categorizada).",
+        categorizedTxns: "Txns categorizadas",
+        categorizedTxnsTooltip:
+          "Transações amostradas com função de entrada registada.",
+      },
+      columns: {
+        contract: "Contrato / dApp",
+        module: "Módulo",
+        topFunction: "Função principal",
+        transactions: "Txns",
+        share: "Quota",
+      },
+      emptyTitle: "Sem interações com módulos",
+      emptyDescription: "Não foram encontradas chamadas de módulos na amostra.",
+      errorTitle: "Não foi possível carregar a análise de módulos",
+    },
+    counterparties: {
+      title: "Principais contrapartes",
+      subtitle:
+        "Endereços com mais interações em {count} transações amostradas",
+      tableAriaLabel: "Tabela de principais contrapartes",
+      kpi: {
+        unique: "Contrapartes",
+        uniqueTooltip:
+          "Endereços externos distintos observados em transferências ou chamadas.",
+        topCounterparty: "Principal contraparte",
+        topCounterpartyTooltip: "{count} transações ({share}% da amostra).",
+        incoming: "Recebidas",
+        incomingTooltip:
+          "Interações com transferências recebidas ou remetentes externos.",
+        outgoing: "Enviadas",
+        outgoingTooltip:
+          "Interações com transferências enviadas por esta conta.",
+      },
+      columns: {
+        address: "Endereço",
+        transactions: "Txns",
+        incoming: "Entr.",
+        outgoing: "Saíd.",
+        share: "Quota",
+        lastActive: "Última atividade",
+      },
+      emptyTitle: "Nenhuma contraparte encontrada",
+      emptyDescription:
+        "Não foram encontradas interações com contrapartes externas na amostra.",
+      errorTitle: "Não foi possível carregar a análise de contrapartes",
+    },
+    gas: {
+      rolling30: "Últimos 30 dias",
+      rolling90: "Últimos 90 dias",
+      dailyGasTitle: "Gás diário gasto (APT)",
+      dailyGasSubtitle:
+        "Taxas reais de gás on-chain por dia no período selecionado",
+      dailyTxTitle: "Volume diário de transações",
+      dailyTxSubtitle: "Transações indexadas por dia no período selecionado",
+      txGasSourceNotice:
+        "Esta conta não pagou gás diretamente na amostra; a mostrar o gás pago pelos remetentes.",
+      kpi: {
+        totalGas: "Gás total gasto",
+        totalGasTooltip: "Total de taxas de gás em APT no período selecionado.",
+        totalGasWithUsdTooltip:
+          "Total de taxas de gás em APT no período selecionado (≈ {usd} ao preço atual do APT).",
+        avgGas: "Gás médio / Tx",
+        avgGasTooltip:
+          "Taxa média de gás por transação no período selecionado.",
+        avgGasWithUsdTooltip:
+          "Taxa média de gás por transação no período selecionado (≈ {usd} ao preço atual do APT).",
+      },
+      errorTitle: "Não foi possível carregar a análise de gás e atividade",
     },
   },
 } as const satisfies MessageTree;

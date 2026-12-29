@@ -92,15 +92,15 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 | `useGetCoinList` | `useGetCoinList.ts` | 1 h | 24 h | `refetchOnWindowFocus: false`, `retry: false` | Static metadata |
 | `useGetCoinMarketData` | `useGetCoinMarketData.ts` | 30 min | 6 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1`, `retryDelay: 3 s` | CoinGecko prices |
 | `useGetAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | FA balances |
-| `useGetAccountCoinCount` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | Coin count |
-| `useGetAllAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | All coins at once |
+| `useGetAccountCoinCount` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Coin count |
+| `useGetAllAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | All coins at once (shared by `CoinsTab` & `useGetAccountPortfolioUsd`) |
 | `useGetFaMetadata` | `useGetFaMetadata.ts` | 5 min | 30 min | `refetchOnWindowFocus: false` | Via `useViewFunction` with overrides |
 | `useGetCoinSupplyLimit` | `useGetCoinSupplyLimit.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
 | `useGetFASupply` | `useGetFaSupply.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
 | `useGetCoinPairedFa` | `useGetCoinPairedFa.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
 | `useGetFaPairedCoin` | `useGetFaPairedCoin.ts` | *global default* | *global default* | — | Direct `useQuery`, no overrides |
 | `useGetStakingRewardsRate` | `useGetStakingRewardsRate.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
-| `useGetPrice` | `useGetPrice.ts` | *global default* | *global default* | — | Single coin price, no overrides |
+| `useGetPrice` | `useGetPrice.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, optional `enabled` | Single coin price (shared by `BalanceCard`, `CoinsTab`, `GasAndActivitySubTab`) |
 | `useGetCoinActivities` | `useGetCoinActivities.ts` | *global default* | *global default* | — | No overrides |
 | `useGetCoinHolders` | `useGetCoinHolders.ts` | *global default* | *global default* | — | No overrides |
 
@@ -132,7 +132,7 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 |---|---|---|---|---|---|
 | `useGetAnalyticsData` | `useGetAnalyticsData.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1` | GCS JSON |
 | `useGetFullnodeCount` | `useGetFullnodeCount.ts` | — | — | — | Delegates to `useGetAnalyticsData` |
-| `useGetAccountTransactionHeatmap` | `useGetAccountTransactionHeatmap.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false` | Lazy-loaded on Account Analytics tab only (never prefetched in route loaders); batched keyset indexer query capped at 2,500 txns |
+| `useGetAccountTransactionHeatmap` | `useGetAccountTransactionHeatmap.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false` | Lazy-loaded on Account Analytics tab only (never prefetched in route loaders); single batched keyset indexer query capped at 2,500 txns shared across Transaction Heatmap, Top Modules / dApps, Top Counterparties, and Gas & Activity sub-tabs |
 
 **Constants** in `useGetAnalyticsData.ts`:
 - `ANALYTICS_DATA_STALE_TIME = 10 * 60 * 1000` (10 min)

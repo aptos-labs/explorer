@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 // Covers FEAT-ACCOUNT-015 — Account Analytics tab & Transaction Heatmap UI
 import {createTheme, ThemeProvider} from "@mui/material/styles";
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type {ReactNode} from "react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import type {AccountTransactionHeatmapData} from "../../../../api/hooks/useGetAccountTransactionHeatmap";
@@ -18,6 +24,33 @@ vi.mock("../../../../api/hooks/useGraphqlClient", () => ({
 vi.mock("../../../../api/hooks/useGetAccountTransactionHeatmap", () => ({
   useGetAccountTransactionHeatmap: (...args: unknown[]) =>
     mockUseGetAccountTransactionHeatmap(...args),
+}));
+
+vi.mock("../../../../api/hooks/useGetPrice", () => ({
+  useGetPrice: () => ({data: 10}),
+}));
+
+vi.mock("../../../../global-config/GlobalConfig", () => ({
+  useNetworkName: () => "mainnet",
+}));
+
+vi.mock("../../../../routing", () => ({
+  Link: ({to, children}: {to: string; children: ReactNode}) => (
+    <a href={to}>{children}</a>
+  ),
+}));
+
+vi.mock("../../../../components/HashButton", () => ({
+  HashType: {ACCOUNT: "account"},
+  default: ({hash}: {hash: string}) => (
+    <a href={`/account/${hash}`}>{hash.slice(0, 10)}</a>
+  ),
+}));
+
+vi.mock("react-chartjs-2", () => ({
+  Bar: ({data}: {data: {datasets: Array<{label?: string}>}}) => (
+    <div data-testid="mock-bar-chart">{data.datasets[0]?.label ?? ""}</div>
+  ),
 }));
 
 const lightTheme = createTheme(getDesignTokens("light"));
@@ -321,5 +354,203 @@ describe("FEAT-ACCOUNT-015 — AnalyticsTab & TransactionHeatmap", () => {
     fireEvent.mouseDown(screen.getByRole("combobox"));
     fireEvent.click(screen.getByRole("option", {name: "Last 365 Days"}));
     expect(screen.getByText("2 / 365")).toBeTruthy();
+  });
+
+  it("navigates across Top Modules / dApps, Top Counterparties, and Gas & Activity sub-tabs", async () => {
+    vi.useRealTimers();
+    const contractAddr =
+      "0x000000000000000000000000000000000000000000000000000000000000000a";
+    const peerAddr =
+      "0x000000000000000000000000000000000000000000000000000000000000000b";
+
+    const data: AccountTransactionHeatmapData = {
+      transactions: [
+        {
+          version: 100,
+          timestampMs: Date.now() - 2 * 86_400_000,
+          contractAddress: contractAddr,
+          moduleName: "router",
+          functionName: "swap",
+          gasFeeOctas: 50_000,
+          txGasFeeOctas: 50_000,
+          counterparties: [{address: peerAddr, direction: "out"}],
+        },
+        {
+          version: 99,
+          timestampMs: Date.now() - 3 * 86_400_000,
+          contractAddress: contractAddr,
+          moduleName: "router",
+          functionName: "swap",
+          gasFeeOctas: 150_000,
+          txGasFeeOctas: 150_000,
+          counterparties: [{address: peerAddr, direction: "in"}],
+        },
+      ],
+      isTruncated: true,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />, "dark");
+
+    // All 4 sub-tabs are present
+    expect(screen.getByRole("tab", {name: "Transaction Heatmap"})).toBeTruthy();
+    const modulesTab = screen.getByRole("tab", {name: "Top Modules / dApps"});
+    const counterpartiesTab = screen.getByRole("tab", {
+      name: "Top Counterparties",
+    });
+    const gasTab = screen.getByRole("tab", {name: "Gas & Activity"});
+
+    // Switch to Top Modules / dApps
+    fireEvent.click(modulesTab);
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", {name: "Top Modules & dApps"}),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
+    expect(screen.getAllByText(/router/).length).toBeGreaterThan(0);
+    expect(screen.getByText("swap")).toBeTruthy();
+    expect(
+      screen.getByText(/Showing the most recent 2 transactions/i),
+    ).toBeTruthy();
+
+    // Switch to Top Counterparties
+    fireEvent.click(counterpartiesTab);
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", {name: "Top Counterparties"}),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
+    expect(
+      screen.getByRole("table", {name: "Top counterparties table"}),
+    ).toBeTruthy();
+
+    // Switch to Gas & Activity
+    fireEvent.click(gasTab);
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", {name: "Daily Gas Spent (APT)"}),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
+    expect(
+      screen.getByRole("heading", {name: "Daily Transaction Volume"}),
+    ).toBeTruthy();
+    expect(screen.getAllByTestId("mock-bar-chart")).toHaveLength(2);
+    expect(screen.getByText(/0\.0020 APT/)).toBeTruthy();
+
+    // Switch Gas & Activity range selector to Last 30 Days
+    fireEvent.mouseDown(screen.getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", {name: "Last 30 Days"}));
+    expect(screen.getByText(/2 \/ 30/)).toBeTruthy();
+  });
+
+  it("shows transaction gas source notice when account did not pay gas directly", async () => {
+    vi.useRealTimers();
+    const contractData: AccountTransactionHeatmapData = {
+      transactions: [
+        {
+          version: 200,
+          timestampMs: Date.now() - 86_400_000,
+          gasFeeOctas: 0,
+          txGasFeeOctas: 120_000,
+        },
+      ],
+      isTruncated: false,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: contractData,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />, "light");
+    fireEvent.click(screen.getByRole("tab", {name: "Gas & Activity"}));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/This account did not directly pay gas/i),
+      ).toBeTruthy();
+    });
+  });
+
+  it("renders empty states on the new sub-tabs when no transactions match", async () => {
+    vi.useRealTimers();
+    const emptyData: AccountTransactionHeatmapData = {
+      transactions: [],
+      isTruncated: false,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: emptyData,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />, "light");
+
+    fireEvent.click(screen.getByRole("tab", {name: "Top Modules / dApps"}));
+    await waitFor(() => {
+      expect(screen.getByText("No module interactions found")).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("tab", {name: "Top Counterparties"}));
+    await waitFor(() => {
+      expect(screen.getByText("No counterparties found")).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("tab", {name: "Gas & Activity"}));
+    await waitFor(() => {
+      expect(screen.getByText("No transaction activity")).toBeTruthy();
+    });
+  });
+
+  it("renders error states with retry on the new sub-tabs", async () => {
+    vi.useRealTimers();
+    const refetch = vi.fn();
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch,
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />, "dark");
+
+    fireEvent.click(screen.getByRole("tab", {name: "Top Modules / dApps"}));
+    await waitFor(() => {
+      expect(screen.getByRole("button", {name: /try again/i})).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole("button", {name: /try again/i}));
+
+    fireEvent.click(screen.getByRole("tab", {name: "Top Counterparties"}));
+    await waitFor(() => {
+      expect(screen.getByRole("button", {name: /try again/i})).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("tab", {name: "Gas & Activity"}));
+    await waitFor(() => {
+      expect(screen.getByRole("button", {name: /try again/i})).toBeTruthy();
+    });
+    expect(refetch).toHaveBeenCalled();
   });
 });

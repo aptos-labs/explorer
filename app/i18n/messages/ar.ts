@@ -2061,6 +2061,11 @@ export const ar = {
     balanceTip: "يعكس هذا الرصيد كمية رموز APT المحتفظ بها في محفظتك.",
     balanceTipWithUsd:
       "يعكس هذا الرصيد كمية رموز APT في محفظتك وقيمتها بالدولار الأمريكي لحظيًا بسعر 1 APT = {price}.",
+    totalPortfolio: "إجمالي المحفظة",
+    totalPortfolioTip:
+      "القيمة التقديرية بالدولار للأصول والعملات الموثّقة والمعروفة. يستثني الرموز غير الموثّقة أو المحظورة ومراكز DeFi.",
+    portfolioAssetsOne: "{count} أصل مسعّر",
+    portfolioAssetsMany: "{count} أصول مسعّرة",
     defiPositionsOn: "مراكز التمويل اللامركزي على",
     openPortfolioAria: "فتح المحفظة على {name} في تبويب جديد",
     transactionCount: "{count} معاملات",
@@ -2319,6 +2324,9 @@ export const ar = {
   accountAnalytics: {
     subTabs: {
       heatmap: "خريطة حرارة المعاملات",
+      modules: "أبرز الوحدات / التطبيقات",
+      counterparties: "أبرز الأطراف المقابلة",
+      gas: "الغاز والنشاط",
     },
     subTabsAriaLabel: "أقسام تحليلات الحساب",
     heatmap: {
@@ -2373,6 +2381,80 @@ export const ar = {
       errorTitle: "تعذر تحميل خريطة حرارة المعاملات",
       errorDescription:
         "فشل طلب المفهرس أو تم تقييد المعدل. حاول مرة أخرى بعد قليل.",
+    },
+    modules: {
+      title: "أبرز الوحدات والتطبيقات اللامركزية",
+      subtitle: "العقود الذكية الأكثر استدعاءً عبر {count} معاملة مصنّفة",
+      tableAriaLabel: "جدول أبرز الوحدات والتطبيقات",
+      kpi: {
+        uniqueContracts: "العقود / التطبيقات",
+        uniqueContractsTooltip: "عناوين العقود المختلفة المستدعاة في العيّنة.",
+        uniqueModules: "الوحدات الفريدة",
+        uniqueModulesTooltip: "وحدات Move المختلفة المستدعاة في العيّنة.",
+        topModule: "أبرز وحدة / تطبيق",
+        topModuleTooltip: "{count} معاملة ({share}% من النشاط المصنّف).",
+        categorizedTxns: "المعاملات المصنّفة",
+        categorizedTxnsTooltip:
+          "المعاملات المعيّنة التي تحتوي على دالة دخول مسجّلة.",
+      },
+      columns: {
+        contract: "العقد / التطبيق",
+        module: "الوحدة",
+        topFunction: "أبرز دالة",
+        transactions: "المعاملات",
+        share: "النسبة",
+      },
+      emptyTitle: "لا توجد تفاعلات مع وحدات",
+      emptyDescription: "لم يتم العثور على استدعاءات لوحدات في العيّنة.",
+      errorTitle: "تعذّر تحميل تحليلات الوحدات",
+    },
+    counterparties: {
+      title: "أبرز الأطراف المقابلة",
+      subtitle: "العناوين الأكثر تفاعلاً عبر {count} معاملة معيّنة",
+      tableAriaLabel: "جدول أبرز الأطراف المقابلة",
+      kpi: {
+        unique: "الأطراف المقابلة",
+        uniqueTooltip: "العناوين الخارجية الفريدة في التحويلات أو الاستدعاءات.",
+        topCounterparty: "أبرز طرف مقابل",
+        topCounterpartyTooltip: "{count} معاملة ({share}% من النشاط المعيّن).",
+        incoming: "وارد",
+        incomingTooltip: "التفاعلات التي تشمل تحويلات واردة أو مرسلين خارجيين.",
+        outgoing: "صادر",
+        outgoingTooltip: "التفاعلات التي تشمل تحويلات صادرة من هذا الحساب.",
+      },
+      columns: {
+        address: "العنوان",
+        transactions: "المعاملات",
+        incoming: "وارد",
+        outgoing: "صادر",
+        share: "النسبة",
+        lastActive: "آخر نشاط",
+      },
+      emptyTitle: "لا توجد أطراف مقابلة",
+      emptyDescription: "لم يتم العثور على تفاعلات مع عناوين خارجية في العيّنة.",
+      errorTitle: "تعذّر تحميل تحليلات الأطراف المقابلة",
+    },
+    gas: {
+      rolling30: "آخر 30 يوماً",
+      rolling90: "آخر 90 يوماً",
+      dailyGasTitle: "الغاز اليومي المنفق (APT)",
+      dailyGasSubtitle:
+        "رسوم الغاز الفعلية على السلسلة يومياً خلال الفترة المحددة",
+      dailyTxTitle: "حجم المعاملات اليومي",
+      dailyTxSubtitle: "معاملات المستخدمين المفهرسة يومياً خلال الفترة المحددة",
+      txGasSourceNotice:
+        "لم يدفع هذا الحساب الغاز مباشرة في العيّنة؛ يُعرض الغاز المدفوع من المرسلين المتفاعلين معه.",
+      kpi: {
+        totalGas: "إجمالي الغاز المنفق",
+        totalGasTooltip: "إجمالي رسوم الغاز بعملة APT خلال الفترة المحددة.",
+        totalGasWithUsdTooltip:
+          "إجمالي رسوم الغاز بعملة APT خلال الفترة المحددة (≈ {usd} بالسعر الحالي).",
+        avgGas: "متوسط الغاز / معاملة",
+        avgGasTooltip: "متوسط رسوم الغاز لكل معاملة خلال الفترة المحددة.",
+        avgGasWithUsdTooltip:
+          "متوسط رسوم الغاز لكل معاملة خلال الفترة المحددة (≈ {usd} بالسعر الحالي).",
+      },
+      errorTitle: "تعذّر تحميل تحليلات الغاز والنشاط",
     },
   },
 } as const satisfies MessageTree;

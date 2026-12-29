@@ -2082,6 +2082,11 @@ export const ur = {
       "یہ بیلنس آپ کے والٹ میں موجود APT ٹوکنز کی مقدار ظاہر کرتا ہے۔",
     balanceTipWithUsd:
       "یہ بیلنس آپ کے والٹ میں موجود APT ٹوکنز کی مقدار اور 1 APT = {price} کی شرح پر ان کی لائیو USD قیمت ظاہر کرتا ہے۔",
+    totalPortfolio: "کل پورٹ فولیو",
+    totalPortfolioTip:
+      "تصدیق شدہ اور تسلیم شدہ کوائنز اور FA اثاثوں کی تخمینی USD مالیت۔ غیر تصدیق شدہ یا پابندی شدہ ٹوکنز اور DeFi پوزیشنز شامل نہیں۔",
+    portfolioAssetsOne: "{count} قیمت والا اثاثہ",
+    portfolioAssetsMany: "{count} قیمت والے اثاثے",
     defiPositionsOn: "DeFi پوزیشنز از",
     openPortfolioAria: "نئے ٹیب میں {name} پر پورٹ فولیو کھولیں",
     transactionCount: "{count} لین دین",
@@ -2341,6 +2346,9 @@ export const ur = {
   accountAnalytics: {
     subTabs: {
       heatmap: "ٹرانزیکشن ہیٹ میپ",
+      modules: "اہم ماڈیولز / dApps",
+      counterparties: "اہم فریقین",
+      gas: "گیس اور سرگرمی",
     },
     subTabsAriaLabel: "اکاؤنٹ تجزیات کے حصے",
     heatmap: {
@@ -2396,6 +2404,82 @@ export const ur = {
       errorTitle: "ٹرانزیکشن ہیٹ میپ لوڈ نہیں ہو سکا",
       errorDescription:
         "انڈیکسر کی درخواست ناکام ہو گئی یا حد سے تجاوز کر گئی۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+    },
+    modules: {
+      title: "اہم ماڈیولز اور dApps",
+      subtitle:
+        "{count} درجہ بند لین دین میں سب سے زیادہ استعمال ہونے والے کنٹریکٹس",
+      tableAriaLabel: "اہم ماڈیولز اور dApps جدول",
+      kpi: {
+        uniqueContracts: "کنٹریکٹس / dApps",
+        uniqueContractsTooltip:
+          "نمونہ لین دین میں بلائے گئے منفرد کنٹریکٹ پتے۔",
+        uniqueModules: "منفرد ماڈیولز",
+        uniqueModulesTooltip: "نمونہ لین دین میں بلائے گئے منفرد Move ماڈیولز۔",
+        topModule: "سرفہرست ماڈیول / dApp",
+        topModuleTooltip: "{count} لین دین (درجہ بند سرگرمی کا {share}%)۔",
+        categorizedTxns: "درجہ بند لین دین",
+        categorizedTxnsTooltip: "اینٹری فنکشن والے نمونہ صارف لین دین۔",
+      },
+      columns: {
+        contract: "کنٹریکٹ / dApp",
+        module: "ماڈیول",
+        topFunction: "اہم فنکشن",
+        transactions: "لین دین",
+        share: "حصہ",
+      },
+      emptyTitle: "کوئی ماڈیول تعامل نہیں ملا",
+      emptyDescription:
+        "نمونہ لین دین میں کوئی اینٹری فنکشن ماڈیول کال نہیں ملی۔",
+      errorTitle: "ماڈیول تجزیات لوڈ نہیں ہو سکے",
+    },
+    counterparties: {
+      title: "اہم فریقین",
+      subtitle: "{count} نمونہ لین دین میں سب سے زیادہ تعامل والے پتے",
+      tableAriaLabel: "اہم فریقین جدول",
+      kpi: {
+        unique: "فریقین",
+        uniqueTooltip: "منتقلی یا کالز میں دیکھے گئے منفرد بیرونی پتے۔",
+        topCounterparty: "سرفہرست فریق",
+        topCounterpartyTooltip: "{count} لین دین (نمونہ سرگرمی کا {share}%)۔",
+        incoming: "آمد",
+        incomingTooltip: "ان باؤنڈ منتقلی یا بیرونی بھیجنے والوں سے تعاملات۔",
+        outgoing: "بھیجے گئے",
+        outgoingTooltip:
+          "اس اکاؤنٹ سے شروع کی گئی آؤٹ باؤنڈ منتقلی کے تعاملات۔",
+      },
+      columns: {
+        address: "پتہ",
+        transactions: "لین دین",
+        incoming: "آمد",
+        outgoing: "بھیجے",
+        share: "حصہ",
+        lastActive: "آخری سرگرمی",
+      },
+      emptyTitle: "کوئی فریق نہیں ملا",
+      emptyDescription: "نمونہ لین دین میں کسی بیرونی فریق کا تعامل نہیں ملا۔",
+      errorTitle: "فریقین کے تجزیات لوڈ نہیں ہو سکے",
+    },
+    gas: {
+      rolling30: "پچھلے 30 دن",
+      rolling90: "پچھلے 90 دن",
+      dailyGasTitle: "روزانہ گیس خرچ (APT)",
+      dailyGasSubtitle: "منتخب مدت میں یومیہ اصل آن چین گیس فیس",
+      dailyTxTitle: "روزانہ لین دین کی تعداد",
+      dailyTxSubtitle: "منتخب مدت میں یومیہ انڈیکسڈ صارف لین دین",
+      txGasSourceNotice:
+        "اس اکاؤنٹ نے نمونہ لین دین میں براہِ راست گیس ادا نہیں کی؛ بھیجنے والوں کی ادا کردہ گیس دکھائی جا رہی ہے۔",
+      kpi: {
+        totalGas: "کل گیس خرچ",
+        totalGasTooltip: "منتخب مدت میں APT میں کل گیس فیس۔",
+        totalGasWithUsdTooltip:
+          "منتخب مدت میں APT میں کل گیس فیس (موجودہ APT قیمت پر ≈ {usd})۔",
+        avgGas: "اوسط گیس / لین دین",
+        avgGasTooltip: "منتخب مدت میں فی لین دین اوسط گیس فیس۔",
+        avgGasWithUsdTooltip:
+          "منتخب مدت میں فی لین دین اوسط گیس فیس (موجودہ APT قیمت پر ≈ {usd})۔",
+      },
+      errorTitle: "گیس اور سرگرمی کے تجزیات لوڈ نہیں ہو سکے",
     },
   },
 } as const satisfies MessageTree;

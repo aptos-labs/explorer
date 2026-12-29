@@ -1,19 +1,20 @@
 import {OpenInNew} from "@mui/icons-material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {
+  Box,
   FormControl,
   IconButton,
   Link,
   MenuItem,
   Select,
   type SelectChangeEvent,
+  Skeleton,
   Stack,
   Typography,
   useTheme,
 } from "@mui/material";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import {useGetAccountAPTBalance} from "../../api/hooks/useGetAccountAPTBalance";
-import {getPrice} from "../../api/hooks/useGetPrice";
 import {Card} from "../../components/Card";
 import {getFormattedBalanceStr} from "../../components/IndividualPageContent/ContentValue/CurrencyValue";
 import {BalanceCardSkeleton} from "../../components/PageLoadSkeletons";
@@ -21,6 +22,7 @@ import StyledTooltip from "../../components/StyledTooltip";
 import {useNetworkName} from "../../global-config/GlobalConfig";
 import {useTranslation} from "../../i18n";
 import {monoKicker, tabularNums} from "../../themes/tokens";
+import {useGetAccountPortfolioUsd} from "./hooks/useGetAccountPortfolioUsd";
 
 type BalanceCardProps = {
   address: string;
@@ -43,27 +45,14 @@ const portfolioProviders: Record<
 };
 
 export default function BalanceCard({address}: BalanceCardProps) {
-  const {t, locale, formatNumber} = useTranslation();
+  const {t, locale, formatNumber, formatInteger} = useTranslation();
   const theme = useTheme();
   const balance = useGetAccountAPTBalance(address);
   const networkName = useNetworkName();
-  const [price, setPrice] = useState<number | null>(null);
+  const portfolio = useGetAccountPortfolioUsd(address);
+  const price = portfolio.aptPriceUsd;
   const [portfolioProvider, setPortfolioProvider] =
     useState<PortfolioProvider>("yieldai");
-
-  useEffect(() => {
-    const fetchPrice = async () => {
-      try {
-        const fetchedPrice = await getPrice();
-        setPrice(fetchedPrice);
-      } catch (error) {
-        console.error("Error fetching APT price:", error);
-        setPrice(null);
-      }
-    };
-
-    fetchPrice();
-  }, []);
 
   const handleProviderChange = (event: SelectChangeEvent) => {
     setPortfolioProvider(event.target.value as PortfolioProvider);
@@ -73,6 +62,12 @@ export default function BalanceCard({address}: BalanceCardProps) {
     balance.data && price !== null
       ? (Number(balance.data) * Number(price)) / 10e7
       : null;
+
+  const totalPortfolioUsd = portfolio.summary.totalUsd;
+  const pricedAssetCount = portfolio.summary.pricedAssetCount;
+  const showPortfolioSection =
+    networkName === "mainnet" &&
+    (portfolio.isLoading || totalPortfolioUsd !== null);
 
   const selectedProvider = portfolioProviders[portfolioProvider];
 
@@ -138,7 +133,7 @@ export default function BalanceCard({address}: BalanceCardProps) {
           {`${getFormattedBalanceStr(balance.data, undefined, undefined, locale)} APT`}
         </Typography>
 
-        {/* USD value */}
+        {/* APT USD value */}
         {networkName === "mainnet" && balanceUSD !== null && (
           <Typography
             color={theme.palette.text.secondary}
@@ -147,9 +142,90 @@ export default function BalanceCard({address}: BalanceCardProps) {
               fontSize: "0.8125rem",
             }}
           >
-            ${formatNumber(balanceUSD, {maximumFractionDigits: 2})}{" "}
+            $
+            {formatNumber(balanceUSD, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}{" "}
             {t("common.usd")}
           </Typography>
+        )}
+
+        {/* Total Portfolio USD (Mainnet verified & recognized coins/FAs, progressive non-blocking) */}
+        {showPortfolioSection && (
+          <Box
+            sx={{
+              pt: 1,
+              borderTop: `1px solid ${theme.palette.divider}`,
+            }}
+          >
+            <Stack
+              direction="row"
+              spacing={0.5}
+              sx={{alignItems: "center", mb: 0.25}}
+            >
+              <Typography
+                color={theme.palette.text.secondary}
+                sx={{
+                  ...monoKicker,
+                }}
+              >
+                {t("accountUi.totalPortfolio")}
+              </Typography>
+              <StyledTooltip title={t("accountUi.totalPortfolioTip")}>
+                <IconButton
+                  size="small"
+                  aria-label={t("common.learnMore")}
+                  sx={{p: 0.25, color: theme.palette.text.secondary}}
+                >
+                  <InfoOutlinedIcon sx={{fontSize: 14}} />
+                </IconButton>
+              </StyledTooltip>
+            </Stack>
+            {portfolio.isLoading && totalPortfolioUsd === null ? (
+              <Skeleton variant="text" width={120} height={24} />
+            ) : totalPortfolioUsd !== null ? (
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: "baseline",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Typography
+                  sx={{
+                    ...tabularNums,
+                    fontSize: "1rem",
+                    fontWeight: 500,
+                    letterSpacing: "-0.015em",
+                  }}
+                >
+                  $
+                  {formatNumber(totalPortfolioUsd, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  {t("common.usd")}
+                </Typography>
+                <Typography
+                  color={theme.palette.text.secondary}
+                  sx={{
+                    ...tabularNums,
+                    fontSize: "0.75rem",
+                  }}
+                >
+                  {pricedAssetCount === 1
+                    ? t("accountUi.portfolioAssetsOne", {
+                        count: formatInteger(pricedAssetCount),
+                      })
+                    : t("accountUi.portfolioAssetsMany", {
+                        count: formatInteger(pricedAssetCount),
+                      })}
+                </Typography>
+              </Stack>
+            ) : null}
+          </Box>
         )}
 
         <Stack

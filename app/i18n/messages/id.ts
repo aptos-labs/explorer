@@ -2109,6 +2109,11 @@ export const id = {
     balanceTip: "Saldo ini mencerminkan jumlah token APT di dompet Anda.",
     balanceTipWithUsd:
       "Saldo ini mencerminkan jumlah token APT di dompet Anda dan nilai USD langsung pada kurs 1 APT = {price}.",
+    totalPortfolio: "Total Portofolio",
+    totalPortfolioTip:
+      "Perkiraan nilai USD untuk kepemilikan koin dan FA yang terverifikasi serta dikenali. Tidak termasuk token tak terverifikasi/diblokir dan posisi DeFi.",
+    portfolioAssetsOne: "{count} aset berharga",
+    portfolioAssetsMany: "{count} aset berharga",
     defiPositionsOn: "Posisi DeFi di",
     openPortfolioAria: "Buka portofolio di {name} di tab baru",
     transactionCount: "{count} transaksi",
@@ -2373,6 +2378,9 @@ export const id = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Heatmap Transaksi",
+      modules: "Modul / dApp Teratas",
+      counterparties: "Mitra Transaksi",
+      gas: "Gas & Aktivitas",
     },
     subTabsAriaLabel: "Bagian analitik akun",
     heatmap: {
@@ -2428,6 +2436,93 @@ export const id = {
       errorTitle: "Gagal memuat heatmap transaksi",
       errorDescription:
         "Permintaan indexer gagal atau terkena batas laju. Coba lagi sebentar lagi.",
+    },
+    modules: {
+      title: "Modul & dApp Teratas",
+      subtitle:
+        "Smart contract yang paling sering dipanggil dari {count} transaksi terkategori",
+      tableAriaLabel: "Tabel modul dan dApp teratas",
+      kpi: {
+        uniqueContracts: "Kontrak / dApp",
+        uniqueContractsTooltip:
+          "Alamat kontrak berbeda yang dipanggil dalam sampel transaksi.",
+        uniqueModules: "Modul Unik",
+        uniqueModulesTooltip:
+          "Modul Move berbeda yang dipanggil dalam sampel transaksi.",
+        topModule: "Modul / dApp Teratas",
+        topModuleTooltip:
+          "{count} transaksi ({share}% dari aktivitas terkategori).",
+        categorizedTxns: "Txn Terkategori",
+        categorizedTxnsTooltip:
+          "Sampel transaksi pengguna yang memiliki entry function.",
+      },
+      columns: {
+        contract: "Kontrak / dApp",
+        module: "Modul",
+        topFunction: "Fungsi Utama",
+        transactions: "Txns",
+        share: "Porsi",
+      },
+      emptyTitle: "Tidak ada interaksi modul",
+      emptyDescription:
+        "Tidak ditemukan pemanggilan modul dalam sampel transaksi.",
+      errorTitle: "Gagal memuat analitik modul",
+    },
+    counterparties: {
+      title: "Mitra Transaksi Teratas",
+      subtitle:
+        "Alamat yang paling sering berinteraksi dari {count} sampel transaksi",
+      tableAriaLabel: "Tabel mitra transaksi teratas",
+      kpi: {
+        unique: "Mitra Transaksi",
+        uniqueTooltip:
+          "Alamat eksternal berbeda yang teramati dalam transfer atau panggilan.",
+        topCounterparty: "Mitra Teratas",
+        topCounterpartyTooltip:
+          "{count} transaksi ({share}% dari aktivitas sampel).",
+        incoming: "Masuk",
+        incomingTooltip:
+          "Interaksi yang melibatkan transfer masuk atau pengirim eksternal.",
+        outgoing: "Keluar",
+        outgoingTooltip:
+          "Interaksi yang melibatkan transfer keluar dari akun ini.",
+      },
+      columns: {
+        address: "Alamat",
+        transactions: "Txns",
+        incoming: "Masuk",
+        outgoing: "Keluar",
+        share: "Porsi",
+        lastActive: "Terakhir Aktif",
+      },
+      emptyTitle: "Tidak ada mitra transaksi",
+      emptyDescription:
+        "Tidak ditemukan interaksi mitra eksternal dalam sampel transaksi.",
+      errorTitle: "Gagal memuat analitik mitra transaksi",
+    },
+    gas: {
+      rolling30: "30 Hari Terakhir",
+      rolling90: "90 Hari Terakhir",
+      dailyGasTitle: "Gas Harian (APT)",
+      dailyGasSubtitle:
+        "Biaya gas on-chain aktual per hari pada rentang terpilih",
+      dailyTxTitle: "Volume Transaksi Harian",
+      dailyTxSubtitle:
+        "Transaksi pengguna terindeks per hari pada rentang terpilih",
+      txGasSourceNotice:
+        "Akun ini tidak membayar gas secara langsung dalam sampel; menampilkan gas yang dibayar oleh pengirim.",
+      kpi: {
+        totalGas: "Total Gas",
+        totalGasTooltip: "Total biaya gas dalam APT pada rentang terpilih.",
+        totalGasWithUsdTooltip:
+          "Total biaya gas dalam APT pada rentang terpilih (≈ {usd} pada harga APT saat ini).",
+        avgGas: "Rata-rata Gas / Tx",
+        avgGasTooltip:
+          "Rata-rata biaya gas per transaksi pada rentang terpilih.",
+        avgGasWithUsdTooltip:
+          "Rata-rata biaya gas per transaksi pada rentang terpilih (≈ {usd} pada harga APT saat ini).",
+      },
+      errorTitle: "Gagal memuat analitik gas dan aktivitas",
     },
   },
 } as const satisfies MessageTree;

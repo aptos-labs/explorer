@@ -1,9 +1,11 @@
 import {Network} from "@aptos-labs/ts-sdk";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import VisibilityOffOutlined from "@mui/icons-material/VisibilityOffOutlined";
 import {
   Box,
   Button,
   FormControlLabel,
+  IconButton,
   Paper,
   Stack,
   Switch,
@@ -17,7 +19,6 @@ import {
 import * as React from "react";
 import {useCallback, useMemo} from "react";
 import type {ConfidentialStoreQueryState} from "../../../api/hooks/useAccountHasConfidentialStores";
-import {useTranslation} from "../../../i18n";
 import type {CoinDescription} from "../../../api/hooks/useGetCoinList";
 import {useGetInMainnet} from "../../../api/hooks/useGetInMainnet";
 import HashButton, {HashType} from "../../../components/HashButton";
@@ -36,12 +37,18 @@ import {
 } from "../../../components/Table/VerifiedCell";
 import VirtualizedTableBody from "../../../components/Table/VirtualizedTableBody";
 import {useNetworkName} from "../../../global-config/GlobalConfig";
+import {useTranslation} from "../../../i18n";
 import {
   useAugmentToWithGlobalSearchParams,
   useNavigate,
 } from "../../../routing";
+import {monoKicker, tabularNums} from "../../../themes/tokens";
 import {getAssetSymbol} from "../../../utils";
 import {getLearnMoreTooltip} from "../../Transaction/helpers";
+import {
+  getPortfolioAssetKey,
+  type PortfolioUsdSummary,
+} from "../utils/portfolioUsd";
 
 const CoinNameCell = React.memo(function CoinNameCell({name}: {name: string}) {
   return (
@@ -84,10 +91,28 @@ const AmountCell = React.memo(function AmountCell({
   );
 });
 
+function formatPortfolioShare(
+  sharePercent: number | undefined,
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
+): string | null {
+  if (sharePercent === undefined || !Number.isFinite(sharePercent)) {
+    return null;
+  }
+  if (sharePercent <= 0) {
+    return null;
+  }
+  if (sharePercent < 0.1) {
+    return "<0.1%";
+  }
+  return `${formatNumber(sharePercent, {maximumFractionDigits: 1})}%`;
+}
+
 const USDCell = React.memo(function USDCell({
   amount,
+  sharePercent,
 }: {
   amount: number | null | undefined;
+  sharePercent?: number | undefined;
 }) {
   const theme = useTheme();
   const {t, formatNumber} = useTranslation();
@@ -96,18 +121,38 @@ const USDCell = React.memo(function USDCell({
     return <GeneralTableCell>{t("common.na")}</GeneralTableCell>;
   }
 
+  const shareLabel = formatPortfolioShare(sharePercent, formatNumber);
+
   return (
     <GeneralTableCell>
-      <span>
-        $
-        {formatNumber(amount, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
-      </span>
-      <span style={{marginLeft: 8, color: theme.palette.text.secondary}}>
-        {"USD"}
-      </span>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{alignItems: "baseline", ...tabularNums}}
+      >
+        <span>
+          $
+          {formatNumber(amount, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
+          <span style={{marginLeft: 6, color: theme.palette.text.secondary}}>
+            {t("common.usd")}
+          </span>
+        </span>
+        {shareLabel && (
+          <Typography
+            component="span"
+            sx={{
+              fontSize: "0.75rem",
+              color: "text.secondary",
+              ...tabularNums,
+            }}
+          >
+            ({shareLabel})
+          </Typography>
+        )}
+      </Stack>
     </GeneralTableCell>
   );
 });
@@ -210,12 +255,14 @@ function CoinCard({
   coin,
   networkName,
   getConfidentialStore,
+  sharePercent,
 }: {
   coin: CoinDescriptionPlusAmount;
   networkName: string;
   getConfidentialStore: (
     key: string | null | undefined,
   ) => ConfidentialStoreQueryState;
+  sharePercent?: number | undefined;
 }) {
   const {t, formatNumber} = useTranslation();
   const theme = useTheme();
@@ -369,12 +416,21 @@ function CoinCard({
             "-"
           )}
         </Typography>
-        <Typography sx={{fontSize: "0.85rem", color: "text.secondary"}}>
+        <Typography
+          sx={{fontSize: "0.85rem", color: "text.secondary", ...tabularNums}}
+        >
           {formattedAmount !== null && coin.usdValue !== null && inMainnet
-            ? `$${formatNumber(coin.usdValue, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`
+            ? (() => {
+                const usdStr = `$${formatNumber(coin.usdValue, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}`;
+                const shareLabel = formatPortfolioShare(
+                  sharePercent,
+                  formatNumber,
+                );
+                return shareLabel ? `${usdStr} (${shareLabel})` : usdStr;
+              })()
             : ""}
         </Typography>
       </Stack>
@@ -386,16 +442,19 @@ export function CoinsTable({
   coins,
   getConfidentialStore,
   coinDataLoading = false,
+  portfolioSummary,
 }: {
   coins: CoinDescriptionPlusAmount[];
   getConfidentialStore: (
     key: string | null | undefined,
   ) => ConfidentialStoreQueryState;
   coinDataLoading?: boolean;
+  portfolioSummary?: PortfolioUsdSummary;
 }) {
-  const {t} = useTranslation();
+  const {t, formatNumber, formatInteger} = useTranslation();
   const theme = useTheme();
   const networkName = useNetworkName();
+  const inMainnet = useGetInMainnet();
   const [verificationFilter, setVerificationFilter] = React.useState(
     CoinVerificationFilterType.NONE,
   );
@@ -536,117 +595,179 @@ export function CoinsTable({
 
   const filterSelector = (
     <Stack
-      direction="row"
+      direction={{xs: "column", sm: "row"}}
       spacing={2}
       sx={{
-        justifyContent: "flex-end",
-        alignItems: "center",
-        marginY: 1,
+        justifyContent: "space-between",
+        alignItems: {xs: "flex-start", sm: "center"},
+        marginY: 1.5,
       }}
     >
-      {verificationFilter !== CoinVerificationFilterType.NONE && (
+      {inMainnet && portfolioSummary && portfolioSummary.totalUsd !== null ? (
         <Stack
           direction="row"
           spacing={1}
-          sx={{
-            alignItems: "center",
-          }}
+          sx={{alignItems: "baseline", flexWrap: "wrap"}}
         >
-          <Button
-            variant="text"
-            onClick={() =>
-              setVerificationFilter(CoinVerificationFilterType.VERIFIED)
-            }
-            sx={{
-              fontSize: 12,
-              fontWeight: 600,
-              color:
-                CoinVerificationFilterType.VERIFIED === verificationFilter
-                  ? selectedTextColor
-                  : unselectedTextColor,
-              padding: 0,
-              "&:hover": {
-                background: "transparent",
-              },
-            }}
-          >
-            {t("verified.level.labs")}
-          </Button>
+          <Stack direction="row" spacing={0.5} sx={{alignItems: "center"}}>
+            <Typography sx={{...monoKicker, color: "text.secondary"}}>
+              {t("accountUi.totalPortfolio")}
+            </Typography>
+            <StyledTooltip title={t("accountUi.totalPortfolioTip")}>
+              <IconButton
+                size="small"
+                aria-label={t("common.learnMore")}
+                sx={{p: 0.25, color: "text.secondary"}}
+              >
+                <InfoOutlinedIcon sx={{fontSize: 14}} />
+              </IconButton>
+            </StyledTooltip>
+          </Stack>
           <Typography
-            variant="subtitle1"
             sx={{
-              fontSize: 11,
+              ...tabularNums,
+              fontSize: "0.95rem",
               fontWeight: 600,
-              color: dividerTextColor,
             }}
           >
-            |
+            $
+            {formatNumber(portfolioSummary.totalUsd, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}{" "}
+            {t("common.usd")}
           </Typography>
-          <Button
-            variant="text"
-            onClick={() =>
-              setVerificationFilter(CoinVerificationFilterType.RECOGNIZED)
-            }
-            sx={{
-              fontSize: 12,
-              fontWeight: 600,
-              color:
-                CoinVerificationFilterType.RECOGNIZED === verificationFilter
-                  ? selectedTextColor
-                  : unselectedTextColor,
-              padding: 0,
-              "&:hover": {
-                background: "transparent",
-              },
-            }}
-          >
-            {t("verified.level.recognized")}
-          </Button>
           <Typography
-            variant="subtitle1"
             sx={{
-              fontSize: 11,
-              fontWeight: 600,
-              color: dividerTextColor,
+              ...tabularNums,
+              fontSize: "0.75rem",
+              color: "text.secondary",
             }}
           >
-            |
+            {portfolioSummary.pricedAssetCount === 1
+              ? t("accountUi.portfolioAssetsOne", {
+                  count: formatInteger(portfolioSummary.pricedAssetCount),
+                })
+              : t("accountUi.portfolioAssetsMany", {
+                  count: formatInteger(portfolioSummary.pricedAssetCount),
+                })}
           </Typography>
-          <Button
-            variant="text"
-            onClick={() =>
-              setVerificationFilter(CoinVerificationFilterType.ALL)
-            }
-            sx={{
-              fontSize: 12,
-              fontWeight: 600,
-              color:
-                CoinVerificationFilterType.ALL === verificationFilter
-                  ? selectedTextColor
-                  : unselectedTextColor,
-              padding: 0,
-              "&:hover": {
-                background: "transparent",
-              },
-            }}
-          >
-            {t("common.all")}
-          </Button>
         </Stack>
+      ) : (
+        <Box />
       )}
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{
+          justifyContent: "flex-end",
+          alignItems: "center",
+        }}
+      >
+        {verificationFilter !== CoinVerificationFilterType.NONE && (
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+            }}
+          >
+            <Button
+              variant="text"
+              onClick={() =>
+                setVerificationFilter(CoinVerificationFilterType.VERIFIED)
+              }
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color:
+                  CoinVerificationFilterType.VERIFIED === verificationFilter
+                    ? selectedTextColor
+                    : unselectedTextColor,
+                padding: 0,
+                "&:hover": {
+                  background: "transparent",
+                },
+              }}
+            >
+              {t("verified.level.labs")}
+            </Button>
+            <Typography
+              variant="subtitle1"
+              sx={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: dividerTextColor,
+              }}
+            >
+              |
+            </Typography>
+            <Button
+              variant="text"
+              onClick={() =>
+                setVerificationFilter(CoinVerificationFilterType.RECOGNIZED)
+              }
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color:
+                  CoinVerificationFilterType.RECOGNIZED === verificationFilter
+                    ? selectedTextColor
+                    : unselectedTextColor,
+                padding: 0,
+                "&:hover": {
+                  background: "transparent",
+                },
+              }}
+            >
+              {t("verified.level.recognized")}
+            </Button>
+            <Typography
+              variant="subtitle1"
+              sx={{
+                fontSize: 11,
+                fontWeight: 600,
+                color: dividerTextColor,
+              }}
+            >
+              |
+            </Typography>
+            <Button
+              variant="text"
+              onClick={() =>
+                setVerificationFilter(CoinVerificationFilterType.ALL)
+              }
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color:
+                  CoinVerificationFilterType.ALL === verificationFilter
+                    ? selectedTextColor
+                    : unselectedTextColor,
+                padding: 0,
+                "&:hover": {
+                  background: "transparent",
+                },
+              }}
+            >
+              {t("common.all")}
+            </Button>
+          </Stack>
+        )}
 
-      <FormControlLabel
-        control={
-          <Switch
-            size="small"
-            checked={showZeroBalance}
-            onChange={(e) => setShowZeroBalance(e.target.checked)}
-          />
-        }
-        label={t("accountUi.showZeroBalance")}
-        slotProps={{typography: {variant: "body2"}}}
-        sx={{margin: 0}}
-      />
+        <FormControlLabel
+          control={
+            <Switch
+              size="small"
+              checked={showZeroBalance}
+              onChange={(e) => setShowZeroBalance(e.target.checked)}
+            />
+          }
+          label={t("accountUi.showZeroBalance")}
+          slotProps={{typography: {variant: "body2"}}}
+          sx={{margin: 0}}
+        />
+      </Stack>
     </Stack>
   );
 
@@ -684,11 +805,16 @@ export function CoinsTable({
               coinDesc.symbol,
             )}
           />
-          <USDCell amount={coinDesc.usdValue} />
+          <USDCell
+            amount={coinDesc.usdValue}
+            sharePercent={
+              portfolioSummary?.shareByAssetKey[getPortfolioAssetKey(coinDesc)]
+            }
+          />
         </GeneralTableRow>
       );
     });
-  }, [filteredCoins, getConfidentialStore, t]);
+  }, [filteredCoins, getConfidentialStore, portfolioSummary, t]);
 
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
@@ -705,6 +831,9 @@ export function CoinsTable({
                 coin={coin}
                 networkName={networkName}
                 getConfidentialStore={getConfidentialStore}
+                sharePercent={
+                  portfolioSummary?.shareByAssetKey[getPortfolioAssetKey(coin)]
+                }
               />
             ))
           ) : (

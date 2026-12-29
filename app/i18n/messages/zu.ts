@@ -2133,6 +2133,11 @@ export const zu = {
       "Le bhalansi ibonisa inani lamathokheni e-APT esikhwameni sakho.",
     balanceTipWithUsd:
       "Le bhalansi ibonisa inani lamathokheni e-APT esikhwameni sakho kanye nenani lawo le-USD ngesikhathi sangempela ngesilinganiso esingu-1 APT = {price}.",
+    totalPortfolio: "Iphothifoliyo Yonke",
+    totalPortfolioTip:
+      "Inani elilinganiselwe le-USD lezinhlamvu nezimpahla ze-FA eziqinisekisiwe nezaziwayo. Akubandakanyi amathokheni angaqinisekisiwe/avinjelwe ne-DeFi.",
+    portfolioAssetsOne: "Impahla {count} enenani",
+    portfolioAssetsMany: "Izimpahla {count} ezinenani",
     defiPositionsOn: "Izikhundla ze-DeFi ku-",
     openPortfolioAria: "Vula iphothifoliyo ku-{name} ethebhu entsha",
     transactionCount: "ukuthengiselana okungu-{count}",
@@ -2406,6 +2411,9 @@ export const zu = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Imephu Yokushisa Yezokuthengiselana",
+      modules: "Amamojuli / ama-dApp Aphambili",
+      counterparties: "Abalingani Abaphambili",
+      gas: "Igesi Nomsebenzi",
     },
     subTabsAriaLabel: "Izigaba zokuhlaziya i-akhawunti",
     heatmap: {
@@ -2462,6 +2470,90 @@ export const zu = {
       errorTitle: "Ayikwazanga ukulayisha imephu yokushisa",
       errorDescription:
         "Isicelo se-indexer sihlulekile noma sikhawulelwe. Zama futhi ngemva kwesikhashana.",
+    },
+    modules: {
+      title: "Amamojuli nama-dApp Aphambili",
+      subtitle:
+        "Izinkontileka ezibizwe kakhulu emisebenzini {count} ehlukanisiwe",
+      tableAriaLabel: "Ithebula lamamojuli nama-dApp aphambili",
+      kpi: {
+        uniqueContracts: "Izinkontileka / ama-dApp",
+        uniqueContractsTooltip:
+          "Amakheli ezinkontileka ahlukene abizwe kusampula.",
+        uniqueModules: "Amamojuli Ahlukene",
+        uniqueModulesTooltip: "Amamojuli e-Move ahlukene abizwe kusampula.",
+        topModule: "Imojuli / i-dApp Ephambili",
+        topModuleTooltip:
+          "Imisebenzi {count} ({share}% yomsebenzi ohlukanisiwe).",
+        categorizedTxns: "Okuhlukanisiwe",
+        categorizedTxnsTooltip:
+          "Imisebenzi yesampula enomsebenzi wokungena orekhodiwe.",
+      },
+      columns: {
+        contract: "Inkontileka / i-dApp",
+        module: "Imojuli",
+        topFunction: "Umsebenzi Ophambili",
+        transactions: "Imisebenzi",
+        share: "Isabelo",
+      },
+      emptyTitle: "Akukho kuxhumana kwamamojuli",
+      emptyDescription: "Akukho kubizwa kwamamojuli okutholakele kusampula.",
+      errorTitle: "Ayikwazi ukulayisha ukuhlaziywa kwamamojuli",
+    },
+    counterparties: {
+      title: "Abalingani Abaphambili",
+      subtitle:
+        "Amakheli axhunyanwe nawo kakhulu emisebenzini {count} yesampula",
+      tableAriaLabel: "Ithebula labalingani abaphambili",
+      kpi: {
+        unique: "Abalingani",
+        uniqueTooltip:
+          "Amakheli angaphandle ahlukene abonakale ekudluliseni noma ekubizeni.",
+        topCounterparty: "Umalingani Ophambili",
+        topCounterpartyTooltip: "Imisebenzi {count} ({share}% yesampula).",
+        incoming: "Okungenayo",
+        incomingTooltip:
+          "Ukuxhumana okubandakanya ukudluliswa okungenayo noma abathumeli bangaphandle.",
+        outgoing: "Okuphumayo",
+        outgoingTooltip:
+          "Ukuxhumana okubandakanya ukudluliswa okuphumayo kule akhawunti.",
+      },
+      columns: {
+        address: "Ikheli",
+        transactions: "Imisebenzi",
+        incoming: "Ngena",
+        outgoing: "Phuma",
+        share: "Isabelo",
+        lastActive: "Okugcina ukusebenza",
+      },
+      emptyTitle: "Abekho abalingani abatholakele",
+      emptyDescription: "Akukho kuxhumana namakheli angaphandle kusampula.",
+      errorTitle: "Ayikwazi ukulayisha ukuhlaziywa kwabalingani",
+    },
+    gas: {
+      rolling30: "Izinsuku ezingama-30 ezedlule",
+      rolling90: "Izinsuku ezingama-90 ezedlule",
+      dailyGasTitle: "Igesi Yansuku Zonke (APT)",
+      dailyGasSubtitle:
+        "Izindleko zangempela zegesi ngosuku esikhathini esikhethiwe",
+      dailyTxTitle: "Inani Lemisebenzi Yansuku Zonke",
+      dailyTxSubtitle:
+        "Imisebenzi yabasebenzisi ngosuku esikhathini esikhethiwe",
+      txGasSourceNotice:
+        "Le akhawunti ayikhokhanga igesi ngokuqondile kusampula; kuboniswa igesi ekhokhwe abathumeli.",
+      kpi: {
+        totalGas: "Igesi Yonke",
+        totalGasTooltip:
+          "Izindleko zegesi sezizonke nge-APT esikhathini esikhethiwe.",
+        totalGasWithUsdTooltip:
+          "Izindleko zegesi sezizonke nge-APT esikhathini esikhethiwe (≈ {usd} ngenani lamanje le-APT).",
+        avgGas: "Isilinganiso Segesi / Tx",
+        avgGasTooltip:
+          "Isilinganiso sendleko yegesi ngomsebenzi esikhathini esikhethiwe.",
+        avgGasWithUsdTooltip:
+          "Isilinganiso sendleko yegesi ngomsebenzi esikhathini esikhethiwe (≈ {usd} ngenani lamanje le-APT).",
+      },
+      errorTitle: "Ayikwazi ukulayisha ukuhlaziywa kwegesi nomsebenzi",
     },
   },
 } as const satisfies MessageTree;

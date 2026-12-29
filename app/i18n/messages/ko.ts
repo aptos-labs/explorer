@@ -2081,6 +2081,11 @@ export const ko = {
     balanceTip: "이 잔액은 지갑에 보유한 APT 토큰 양을 반영합니다.",
     balanceTipWithUsd:
       "이 잔액은 지갑에 보유한 APT 토큰 양과 1 APT = {price} 기준 실시간 달러 가치를 반영합니다.",
+    totalPortfolio: "총 포트폴리오",
+    totalPortfolioTip:
+      "인증 및 인식된 코인·FA 보유 자산의 추정 USD 가치입니다. 미인증/차단 토큰 및 DeFi 포지션은 제외됩니다.",
+    portfolioAssetsOne: "가격 확인 자산 {count}개",
+    portfolioAssetsMany: "가격 확인 자산 {count}개",
     defiPositionsOn: "DeFi 포지션:",
     openPortfolioAria: "새 탭에서 {name} 포트폴리오 열기",
     transactionCount: "트랜잭션 {count}개",
@@ -2343,6 +2348,9 @@ export const ko = {
   accountAnalytics: {
     subTabs: {
       heatmap: "트랜잭션 히트맵",
+      modules: "주요 모듈 / dApp",
+      counterparties: "주요 거래 상대방",
+      gas: "가스 및 활동",
     },
     subTabsAriaLabel: "계정 분석 섹션",
     heatmap: {
@@ -2397,6 +2405,83 @@ export const ko = {
       errorTitle: "트랜잭션 히트맵을 불러올 수 없습니다",
       errorDescription:
         "인덱서 요청이 실패했거나 속도 제한에 도달했습니다. 잠시 후 다시 시도하세요.",
+    },
+    modules: {
+      title: "주요 모듈 및 dApp",
+      subtitle: "분류된 {count}건의 트랜잭션에서 가장 많이 호출된 컨트랙트",
+      tableAriaLabel: "주요 모듈 및 dApp 표",
+      kpi: {
+        uniqueContracts: "컨트랙트 / dApp",
+        uniqueContractsTooltip:
+          "샘플 트랜잭션에서 호출된 고유 컨트랙트 주소 수입니다.",
+        uniqueModules: "고유 모듈",
+        uniqueModulesTooltip:
+          "샘플 트랜잭션에서 호출된 고유 Move 모듈 수입니다.",
+        topModule: "최다 모듈 / dApp",
+        topModuleTooltip: "{count}건 (분류된 활동의 {share}%).",
+        categorizedTxns: "분류된 트랜잭션",
+        categorizedTxnsTooltip:
+          "엔트리 함수가 기록된 샘플 사용자 트랜잭션 수입니다.",
+      },
+      columns: {
+        contract: "컨트랙트 / dApp",
+        module: "모듈",
+        topFunction: "주요 함수",
+        transactions: "건수",
+        share: "비중",
+      },
+      emptyTitle: "모듈 상호작용 없음",
+      emptyDescription:
+        "샘플 트랜잭션에서 엔트리 함수 모듈 호출이 발견되지 않았습니다.",
+      errorTitle: "모듈 분석을 불러올 수 없습니다",
+    },
+    counterparties: {
+      title: "주요 거래 상대방",
+      subtitle: "샘플 {count}건에서 가장 자주 상호작용한 주소",
+      tableAriaLabel: "주요 거래 상대방 표",
+      kpi: {
+        unique: "거래 상대방",
+        uniqueTooltip: "전송 또는 호출에서 확인된 고유 외부 주소 수입니다.",
+        topCounterparty: "최다 거래 상대방",
+        topCounterpartyTooltip: "{count}건 (샘플 활동의 {share}%).",
+        incoming: "입금 / 수신",
+        incomingTooltip: "입금 전송 또는 외부 발신자와 관련된 상호작용입니다.",
+        outgoing: "출금 / 송신",
+        outgoingTooltip: "이 계정에서 시작한 출금 전송 관련 상호작용입니다.",
+      },
+      columns: {
+        address: "주소",
+        transactions: "건수",
+        incoming: "수신",
+        outgoing: "송신",
+        share: "비중",
+        lastActive: "최근 활동",
+      },
+      emptyTitle: "거래 상대방 없음",
+      emptyDescription:
+        "샘플 트랜잭션에서 외부 상대방 상호작용이 발견되지 않았습니다.",
+      errorTitle: "거래 상대방 분석을 불러올 수 없습니다",
+    },
+    gas: {
+      rolling30: "최근 30일",
+      rolling90: "최근 90일",
+      dailyGasTitle: "일일 가스 사용량 (APT)",
+      dailyGasSubtitle: "선택한 기간의 일별 실제 온체인 가스 수수료",
+      dailyTxTitle: "일일 트랜잭션 수",
+      dailyTxSubtitle: "선택한 기간의 일별 인덱싱된 사용자 트랜잭션 수",
+      txGasSourceNotice:
+        "이 계정은 샘플 트랜잭션에서 직접 가스를 지불하지 않아 상호작용한 발신자의 가스 수수료를 표시합니다.",
+      kpi: {
+        totalGas: "총 가스 사용량",
+        totalGasTooltip: "선택한 기간의 총 APT 가스 수수료입니다.",
+        totalGasWithUsdTooltip:
+          "선택한 기간의 총 APT 가스 수수료 (현재 APT 가격 기준 약 {usd}).",
+        avgGas: "평균 가스 / Tx",
+        avgGasTooltip: "선택한 기간의 트랜잭션당 평균 가스 수수료입니다.",
+        avgGasWithUsdTooltip:
+          "선택한 기간의 트랜잭션당 평균 가스 수수료 (현재 APT 가격 기준 약 {usd}).",
+      },
+      errorTitle: "가스 및 활동 분석을 불러올 수 없습니다",
     },
   },
 } as const satisfies MessageTree;

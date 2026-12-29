@@ -2051,6 +2051,11 @@ export const hi = {
     balanceTip: "यह शेष आपके वॉलेट में रखे APT टोकन की मात्रा दर्शाता है।",
     balanceTipWithUsd:
       "यह शेष आपके वॉलेट में रखे APT टोकन की मात्रा और 1 APT = {price} की दर से उनका लाइव USD मूल्य दर्शाता है।",
+    totalPortfolio: "कुल पोर्टफोलियो",
+    totalPortfolioTip:
+      "सत्यापित और मान्यता प्राप्त कॉइन व FA होल्डिंग्स का अनुमानित USD मूल्य। असत्यापित/प्रतिबंधित टोकन और DeFi पोज़िशन शामिल नहीं हैं।",
+    portfolioAssetsOne: "{count} मूल्यित संपत्ति",
+    portfolioAssetsMany: "{count} मूल्यित संपत्तियाँ",
     defiPositionsOn: "DeFi पोज़िशन:",
     openPortfolioAria: "नए टैब में {name} पर पोर्टफोलियो खोलें",
     transactionCount: "{count} लेन-देन",
@@ -2307,6 +2312,9 @@ export const hi = {
   accountAnalytics: {
     subTabs: {
       heatmap: "लेन-देन हीटमैप",
+      modules: "शीर्ष मॉड्यूल / dApps",
+      counterparties: "शीर्ष प्रतिपक्ष",
+      gas: "गैस और गतिविधि",
     },
     subTabsAriaLabel: "खाता विश्लेषण अनुभाग",
     heatmap: {
@@ -2358,6 +2366,78 @@ export const hi = {
       errorTitle: "लेन-देन हीटमैप लोड करने में असमर्थ",
       errorDescription:
         "इंडेक्सर अनुरोध विफल रहा या दर-सीमित हो गया। कुछ क्षण बाद पुनः प्रयास करें।",
+    },
+    modules: {
+      title: "शीर्ष मॉड्यूल और dApps",
+      subtitle: "{count} वर्गीकृत लेनदेन में सर्वाधिक कॉल किए गए स्मार्ट कॉन्ट्रैक्ट",
+      tableAriaLabel: "शीर्ष मॉड्यूल और dApps तालिका",
+      kpi: {
+        uniqueContracts: "कॉन्ट्रैक्ट / dApps",
+        uniqueContractsTooltip: "नमूना लेनदेन में कॉल किए गए भिन्न कॉन्ट्रैक्ट पते।",
+        uniqueModules: "विशिष्ट मॉड्यूल",
+        uniqueModulesTooltip: "नमूना लेनदेन में कॉल किए गए भिन्न Move मॉड्यूल।",
+        topModule: "शीर्ष मॉड्यूल / dApp",
+        topModuleTooltip: "{count} लेनदेन (वर्गीकृत गतिविधि का {share}%)।",
+        categorizedTxns: "वर्गीकृत लेनदेन",
+        categorizedTxnsTooltip: "रिकॉर्ड किए गए एंट्री फ़ंक्शन वाले नमूना लेनदेन।",
+      },
+      columns: {
+        contract: "कॉन्ट्रैक्ट / dApp",
+        module: "मॉड्यूल",
+        topFunction: "शीर्ष फ़ंक्शन",
+        transactions: "लेनदेन",
+        share: "हिस्सा",
+      },
+      emptyTitle: "कोई मॉड्यूल इंटरैक्शन नहीं मिला",
+      emptyDescription: "नमूना लेनदेन में कोई एंट्री-फ़ंक्शन मॉड्यूल कॉल नहीं मिली।",
+      errorTitle: "मॉड्यूल विश्लेषण लोड नहीं हो सका",
+    },
+    counterparties: {
+      title: "शीर्ष प्रतिपक्ष",
+      subtitle: "{count} नमूना लेनदेन में सबसे अधिक इंटरैक्ट किए गए पते",
+      tableAriaLabel: "शीर्ष प्रतिपक्ष तालिका",
+      kpi: {
+        unique: "प्रतिपक्ष",
+        uniqueTooltip: "ट्रांसफ़र या कॉल में देखे गए भिन्न बाहरी पते।",
+        topCounterparty: "शीर्ष प्रतिपक्ष",
+        topCounterpartyTooltip: "{count} लेनदेन (नमूना गतिविधि का {share}%)।",
+        incoming: "आने वाले",
+        incomingTooltip: "इनबाउंड ट्रांसफ़र या बाहरी प्रेषकों से जुड़े इंटरैक्शन।",
+        outgoing: "जाने वाले",
+        outgoingTooltip: "इस खाते द्वारा शुरू किए गए आउटबाउंड ट्रांसफ़र इंटरैक्शन।",
+      },
+      columns: {
+        address: "पता",
+        transactions: "लेनदेन",
+        incoming: "आने वाले",
+        outgoing: "जाने वाले",
+        share: "हिस्सा",
+        lastActive: "अंतिम सक्रिय",
+      },
+      emptyTitle: "कोई प्रतिपक्ष नहीं मिला",
+      emptyDescription: "नमूना लेनदेन में कोई बाहरी प्रतिपक्ष इंटरैक्शन नहीं मिला।",
+      errorTitle: "प्रतिपक्ष विश्लेषण लोड नहीं हो सका",
+    },
+    gas: {
+      rolling30: "पिछले 30 दिन",
+      rolling90: "पिछले 90 दिन",
+      dailyGasTitle: "दैनिक गैस व्यय (APT)",
+      dailyGasSubtitle: "चयनित अवधि में प्रतिदिन वास्तविक ऑन-चेन गैस शुल्क",
+      dailyTxTitle: "दैनिक लेनदेन मात्रा",
+      dailyTxSubtitle: "चयनित अवधि में प्रतिदिन अनुक्रमित उपयोगकर्ता लेनदेन",
+      txGasSourceNotice:
+        "इस खाते ने नमूना लेनदेन में सीधे गैस नहीं चुकाई; इंटरैक्ट करने वाले प्रेषकों द्वारा चुकाई गई गैस दिखाई जा रही है।",
+      kpi: {
+        totalGas: "कुल गैस व्यय",
+        totalGasTooltip: "चयनित अवधि में APT में कुल गैस शुल्क।",
+        totalGasWithUsdTooltip:
+          "चयनित अवधि में APT में कुल गैस शुल्क (वर्तमान APT मूल्य पर ≈ {usd})।",
+        avgGas: "औसत गैस / Tx",
+        avgGasTooltip: "चयनित अवधि में प्रति लेनदेन औसत गैस शुल्क।",
+        avgGasWithUsdTooltip:
+          "चयनित अवधि में प्रति लेनदेन औसत गैस शुल्क (वर्तमान APT मूल्य पर ≈ {usd})।",
+      },
+      errorTitle: "गैस और गतिविधि विश्लेषण लोड नहीं हो सका",
     },
   },
 } as const satisfies MessageTree;

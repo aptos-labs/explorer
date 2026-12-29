@@ -1,6 +1,6 @@
 # Aptos Explorer — Full LLM Reference
 
-> Last updated: 2026-12-29 (rev 40)
+> Last updated: 2026-12-29 (rev 41)
 
 > Comprehensive reference for AI systems interacting with or answering questions about the Aptos Explorer at [explorer.aptoslabs.com](https://explorer.aptoslabs.com).
 
@@ -61,7 +61,7 @@ Each detail page has tabs accessible via path segments:
     - `/account/{address}/modules/code/{moduleName}` — code viewer for one module (published source + client-side WASM decompiled bytecode + disassembly)
     - `/account/{address}/modules/run/{moduleName}/{functionName}` — execute entry functions
     - `/account/{address}/modules/view/{moduleName}/{functionName}` — call read-only view functions
-  - `/account/{address}/analytics` — account analytics with an Etherscan-style daily **Transaction Heatmap** sub-tab (rolling 365-day or calendar year view, activity intensity legend, peak day, active days, and streaks; requires indexer GraphQL)
+  - `/account/{address}/analytics` — account analytics with 4 sub-tabs powered by a shared bounded recent-transaction sample (requires indexer GraphQL): **Transaction Heatmap** (default; rolling 365-day or calendar year view, activity intensity legend, peak day, active days, and streaks), **Top Modules / dApps** (most interacted contracts, Move modules, and entry functions with known-address branding and share breakdown), **Top Counterparties** (incoming/outgoing address interactions with known-address and ANS name resolution), and **Gas & Activity** (daily APT/USD gas spent and transaction volume bar charts with 30D/90D/365D/year ranges and KPIs)
   - `/account/{address}/multisig` — multisig transaction queue (if account is a multisig)
   - `/account/{address}/info` — sequence number, authentication key, account type
 

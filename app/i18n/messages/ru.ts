@@ -2110,6 +2110,11 @@ export const ru = {
     balanceTip: "Этот баланс отражает количество токенов APT в вашем кошельке.",
     balanceTipWithUsd:
       "Этот баланс отражает количество токенов APT в вашем кошельке и их текущую стоимость в USD по курсу 1 APT = {price}.",
+    totalPortfolio: "Общий портфель",
+    totalPortfolioTip:
+      "Ориентировочная стоимость в USD проверенных и распознанных монет и FA. Непроверенные/заблокированные токены и DeFi-позиции не учитываются.",
+    portfolioAssetsOne: "{count} оценённый актив",
+    portfolioAssetsMany: "{count} оценённых активов",
     defiPositionsOn: "DeFi-позиции на",
     openPortfolioAria: "Открыть портфель на {name} в новой вкладке",
     transactionCount: "{count} транзакций",
@@ -2377,6 +2382,9 @@ export const ru = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Тепловая карта транзакций",
+      modules: "Топ модулей / dApps",
+      counterparties: "Контрагенты",
+      gas: "Газ и активность",
     },
     subTabsAriaLabel: "Разделы аналитики аккаунта",
     heatmap: {
@@ -2432,6 +2440,88 @@ export const ru = {
       errorTitle: "Не удалось загрузить тепловую карту",
       errorDescription:
         "Запрос к индексатору завершился ошибкой или превысил лимит запросов. Повторите попытку позже.",
+    },
+    modules: {
+      title: "Топ модулей и dApps",
+      subtitle:
+        "Самые вызываемые смарт-контракты среди {count} категоризированных транзакций",
+      tableAriaLabel: "Таблица топ модулей и dApps",
+      kpi: {
+        uniqueContracts: "Контракты / dApps",
+        uniqueContractsTooltip:
+          "Уникальные адреса контрактов в выборке транзакций.",
+        uniqueModules: "Уникальные модули",
+        uniqueModulesTooltip:
+          "Уникальные модули Move, вызванные в выборке транзакций.",
+        topModule: "Главный модуль / dApp",
+        topModuleTooltip:
+          "{count} транзакций ({share}% категоризированной активности).",
+        categorizedTxns: "Категориз. транз.",
+        categorizedTxnsTooltip:
+          "Транзакции выборки с записанной входной функцией.",
+      },
+      columns: {
+        contract: "Контракт / dApp",
+        module: "Модуль",
+        topFunction: "Главная функция",
+        transactions: "Транз.",
+        share: "Доля",
+      },
+      emptyTitle: "Взаимодействия с модулями не найдены",
+      emptyDescription: "В выборке транзакций нет вызовов функций модулей.",
+      errorTitle: "Не удалось загрузить аналитику модулей",
+    },
+    counterparties: {
+      title: "Основные контрагенты",
+      subtitle: "Наиболее частые адреса среди {count} транзакций выборки",
+      tableAriaLabel: "Таблица основных контрагентов",
+      kpi: {
+        unique: "Контрагенты",
+        uniqueTooltip: "Уникальные внешние адреса в переводах и вызовах.",
+        topCounterparty: "Главный контрагент",
+        topCounterpartyTooltip: "{count} транзакций ({share}% выборки).",
+        incoming: "Входящие",
+        incomingTooltip:
+          "Взаимодействия с входящими переводами или внешними отправителями.",
+        outgoing: "Исходящие",
+        outgoingTooltip:
+          "Взаимодействия с исходящими переводами этого аккаунта.",
+      },
+      columns: {
+        address: "Адрес",
+        transactions: "Транз.",
+        incoming: "Вх.",
+        outgoing: "Исх.",
+        share: "Доля",
+        lastActive: "Последняя активность",
+      },
+      emptyTitle: "Контрагенты не найдены",
+      emptyDescription:
+        "В выборке транзакций нет взаимодействий с внешними адресами.",
+      errorTitle: "Не удалось загрузить аналитику контрагентов",
+    },
+    gas: {
+      rolling30: "Последние 30 дней",
+      rolling90: "Последние 90 дней",
+      dailyGasTitle: "Расход газа в день (APT)",
+      dailyGasSubtitle:
+        "Фактические комиссии за газ в сети по дням за выбранный период",
+      dailyTxTitle: "Дневной объём транзакций",
+      dailyTxSubtitle: "Индексированные транзакции по дням за выбранный период",
+      txGasSourceNotice:
+        "Этот аккаунт не оплачивал газ напрямую в выборке; показан газ, уплаченный отправителями.",
+      kpi: {
+        totalGas: "Всего газа",
+        totalGasTooltip: "Суммарные комиссии за газ в APT за выбранный период.",
+        totalGasWithUsdTooltip:
+          "Суммарные комиссии за газ в APT за выбранный период (≈ {usd} по текущему курсу APT).",
+        avgGas: "Ср. газ / Tx",
+        avgGasTooltip:
+          "Средняя комиссия за газ на транзакцию за выбранный период.",
+        avgGasWithUsdTooltip:
+          "Средняя комиссия за газ на транзакцию за выбранный период (≈ {usd} по текущему курсу APT).",
+      },
+      errorTitle: "Не удалось загрузить аналитику газа и активности",
     },
   },
 } as const satisfies MessageTree;

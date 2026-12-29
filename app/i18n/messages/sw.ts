@@ -2137,6 +2137,11 @@ export const sw = {
       "Salio hili linaonyesha kiasi cha tokeni za APT kwenye pochi yako.",
     balanceTipWithUsd:
       "Salio hili linaonyesha kiasi cha tokeni za APT kwenye pochi yako na thamani yake ya USD kwa wakati halisi kwa kiwango cha 1 APT = {price}.",
+    totalPortfolio: "Jumla ya Mkoba",
+    totalPortfolioTip:
+      "Thamani ya makadirio ya USD ya sarafu na mali zilizothibitishwa na kutambuliwa. Haijumuishi tokeni zisizothibitishwa/zilizopigwa marufuku na DeFi.",
+    portfolioAssetsOne: "Mali {count} yenye bei",
+    portfolioAssetsMany: "Mali {count} zenye bei",
     defiPositionsOn: "Nafasi za DeFi kwenye",
     openPortfolioAria: "Fungua kwingineko kwenye {name} kwenye kichupo kipya",
     transactionCount: "miamala {count}",
@@ -2407,6 +2412,9 @@ export const sw = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Ramani ya Joto ya Miamala",
+      modules: "Moduli / dApps Kuu",
+      counterparties: "Washirika Wakuu",
+      gas: "Gesi na Shughuli",
     },
     subTabsAriaLabel: "Sehemu za takwimu za akaunti",
     heatmap: {
@@ -2461,6 +2469,91 @@ export const sw = {
       errorTitle: "Imeshindwa kupakia ramani ya joto ya miamala",
       errorDescription:
         "Ombi la kiorodheshaji limeshindwa au limezuiwa kwa kiwango. Jaribu tena baada ya muda mfupi.",
+    },
+    modules: {
+      title: "Moduli na dApps Kuu",
+      subtitle: "Mikataba iliyoitwa zaidi katika miamala {count} iliyoainishwa",
+      tableAriaLabel: "Jedwali la moduli na dApps kuu",
+      kpi: {
+        uniqueContracts: "Mikataba / dApps",
+        uniqueContractsTooltip:
+          "Anwani tofauti za mikataba zilizotumika katika sampuli.",
+        uniqueModules: "Moduli Tofauti",
+        uniqueModulesTooltip:
+          "Moduli tofauti za Move zilizotumika katika sampuli.",
+        topModule: "Moduli / dApp Kuu",
+        topModuleTooltip:
+          "Miamala {count} ({share}% ya shughuli zilizoainishwa).",
+        categorizedTxns: "Miamala Iliyoainishwa",
+        categorizedTxnsTooltip:
+          "Miamala ya sampuli yenye kipengele cha kuingia kilichorekodiwa.",
+      },
+      columns: {
+        contract: "Mkataba / dApp",
+        module: "Moduli",
+        topFunction: "Kazi Kuu",
+        transactions: "Miamala",
+        share: "Sehemu",
+      },
+      emptyTitle: "Hakuna mwingiliano wa moduli",
+      emptyDescription:
+        "Hakuna wito wa moduli uliopatikana katika sampuli ya miamala.",
+      errorTitle: "Imeshindwa kupakia uchanganuzi wa moduli",
+    },
+    counterparties: {
+      title: "Washirika Wakuu",
+      subtitle: "Anwani zilizotumika zaidi katika miamala {count} ya sampuli",
+      tableAriaLabel: "Jedwali la washirika wakuu",
+      kpi: {
+        unique: "Washirika",
+        uniqueTooltip:
+          "Anwani tofauti za nje zilizoonwa katika uhamisho au wito.",
+        topCounterparty: "Mshirika Mkuu",
+        topCounterpartyTooltip: "Miamala {count} ({share}% ya sampuli).",
+        incoming: "Zinazoingia",
+        incomingTooltip:
+          "Mwingiliano unaohusisha uhamisho unaoingia au watumaji wa nje.",
+        outgoing: "Zinazotoka",
+        outgoingTooltip:
+          "Mwingiliano unaohusisha uhamisho unaotoka kwenye akaunti hii.",
+      },
+      columns: {
+        address: "Anwani",
+        transactions: "Miamala",
+        incoming: "Ndani",
+        outgoing: "Nje",
+        share: "Sehemu",
+        lastActive: "Shughuli ya Mwisho",
+      },
+      emptyTitle: "Hakuna washirika waliopatikana",
+      emptyDescription:
+        "Hakuna mwingiliano na anwani za nje katika sampuli ya miamala.",
+      errorTitle: "Imeshindwa kupakia uchanganuzi wa washirika",
+    },
+    gas: {
+      rolling30: "Siku 30 Zilizopita",
+      rolling90: "Siku 90 Zilizopita",
+      dailyGasTitle: "Gesi ya Kila Siku (APT)",
+      dailyGasSubtitle:
+        "Ada halisi za gesi kwa siku katika kipindi kilichochaguliwa",
+      dailyTxTitle: "Kiasi cha Miamala cha Kila Siku",
+      dailyTxSubtitle:
+        "Miamala ya watumiaji kwa siku katika kipindi kilichochaguliwa",
+      txGasSourceNotice:
+        "Akaunti hii haikulipa gesi moja kwa moja kwenye sampuli; inaonyesha gesi iliyolipwa na watumaji.",
+      kpi: {
+        totalGas: "Jumla ya Gesi",
+        totalGasTooltip:
+          "Jumla ya ada za gesi katika APT kwa kipindi kilichochaguliwa.",
+        totalGasWithUsdTooltip:
+          "Jumla ya ada za gesi katika APT kwa kipindi kilichochaguliwa (≈ {usd} kwa bei ya sasa ya APT).",
+        avgGas: "Wastani wa Gesi / Tx",
+        avgGasTooltip:
+          "Wastani wa ada ya gesi kwa muamala katika kipindi kilichochaguliwa.",
+        avgGasWithUsdTooltip:
+          "Wastani wa ada ya gesi kwa muamala katika kipindi kilichochaguliwa (≈ {usd} kwa bei ya sasa ya APT).",
+      },
+      errorTitle: "Imeshindwa kupakia uchanganuzi wa gesi na shughuli",
     },
   },
 } as const satisfies MessageTree;

@@ -2112,6 +2112,11 @@ export const pl = {
     balanceTip: "To saldo odzwierciedla ilość tokenów APT w portfelu.",
     balanceTipWithUsd:
       "To saldo odzwierciedla ilość tokenów APT w portfelu oraz ich bieżącą wartość w USD przy kursie 1 APT = {price}.",
+    totalPortfolio: "Całkowity portfel",
+    totalPortfolioTip:
+      "Szacowana wartość w USD zweryfikowanych i rozpoznanych monet oraz FA. Wyklucza niezweryfikowane/zablokowane tokeny i pozycje DeFi.",
+    portfolioAssetsOne: "{count} wyceniony zasób",
+    portfolioAssetsMany: "{count} wycenionych zasobów",
     defiPositionsOn: "Pozycje DeFi na",
     openPortfolioAria: "Otwórz portfel na {name} w nowej karcie",
     transactionCount: "{count} transakcji",
@@ -2380,6 +2385,9 @@ export const pl = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Mapa cieplna transakcji",
+      modules: "Top moduły / dApps",
+      counterparties: "Kontrahenci",
+      gas: "Gas i aktywność",
     },
     subTabsAriaLabel: "Sekcje analityki konta",
     heatmap: {
@@ -2434,6 +2442,86 @@ export const pl = {
       errorTitle: "Nie udało się załadować mapy cieplnej",
       errorDescription:
         "Żądanie do indeksera nie powiodło się lub przekroczyło limit. Spróbuj ponownie za chwilę.",
+    },
+    modules: {
+      title: "Najczęstsze moduły i dApps",
+      subtitle:
+        "Najczęściej wywoływane kontrakty w {count} skategoryzowanych transakcjach",
+      tableAriaLabel: "Tabela najczęstszych modułów i dApps",
+      kpi: {
+        uniqueContracts: "Kontrakty / dApps",
+        uniqueContractsTooltip: "Unikalne adresy kontraktów wywołane w próbce.",
+        uniqueModules: "Unikalne moduły",
+        uniqueModulesTooltip: "Unikalne moduły Move wywołane w próbce.",
+        topModule: "Główny moduł / dApp",
+        topModuleTooltip:
+          "{count} transakcji ({share}% skategoryzowanej aktywności).",
+        categorizedTxns: "Skateg. txns",
+        categorizedTxnsTooltip:
+          "Próbkowane transakcje z zapisaną funkcją wejściową.",
+      },
+      columns: {
+        contract: "Kontrakt / dApp",
+        module: "Moduł",
+        topFunction: "Główna funkcja",
+        transactions: "Txns",
+        share: "Udział",
+      },
+      emptyTitle: "Brak interakcji z modułami",
+      emptyDescription:
+        "Nie znaleziono wywołań modułów w próbkowanych transakcjach.",
+      errorTitle: "Nie udało się wczytać analizy modułów",
+    },
+    counterparties: {
+      title: "Główni kontrahenci",
+      subtitle: "Najczęstsze adresy w {count} próbkowanych transakcjach",
+      tableAriaLabel: "Tabela głównych kontrahentów",
+      kpi: {
+        unique: "Kontrahenci",
+        uniqueTooltip:
+          "Unikalne adresy zewnętrzne w transferach lub wywołaniach.",
+        topCounterparty: "Główny kontrahent",
+        topCounterpartyTooltip: "{count} transakcji ({share}% próbki).",
+        incoming: "Przychodzące",
+        incomingTooltip:
+          "Interakcje z transferami przychodzącymi lub zewnętrznymi nadawcami.",
+        outgoing: "Wychodzące",
+        outgoingTooltip: "Interakcje z transferami wychodzącymi z tego konta.",
+      },
+      columns: {
+        address: "Adres",
+        transactions: "Txns",
+        incoming: "Przych.",
+        outgoing: "Wych.",
+        share: "Udział",
+        lastActive: "Ostatnia aktywność",
+      },
+      emptyTitle: "Brak kontrahentów",
+      emptyDescription:
+        "Nie znaleziono interakcji z adresami zewnętrznymi w próbce.",
+      errorTitle: "Nie udało się wczytać analizy kontrahentów",
+    },
+    gas: {
+      rolling30: "Ostatnie 30 dni",
+      rolling90: "Ostatnie 90 dni",
+      dailyGasTitle: "Dzienny koszt gazu (APT)",
+      dailyGasSubtitle: "Rzeczywiste opłaty za gas dziennie w wybranym okresie",
+      dailyTxTitle: "Dzienny wolumen transakcji",
+      dailyTxSubtitle: "Zaindeksowane transakcje dziennie w wybranym okresie",
+      txGasSourceNotice:
+        "To konto nie opłacało gazu bezpośrednio w próbce; wyświetlany jest gas opłacony przez nadawców.",
+      kpi: {
+        totalGas: "Łączny gas",
+        totalGasTooltip: "Łączne opłaty za gas w APT w wybranym okresie.",
+        totalGasWithUsdTooltip:
+          "Łączne opłaty za gas w APT w wybranym okresie (≈ {usd} wg bieżącej ceny APT).",
+        avgGas: "Śr. gas / Tx",
+        avgGasTooltip:
+          "Średnia opłata za gas na transakcję w wybranym okresie.",
+        avgGasWithUsdTooltip:
+          "Średnia opłata za gas na transakcję w wybranym okresie (≈ {usd} wg bieżącej ceny APT).",
+      },
+      errorTitle: "Nie udało się wczytać analizy gazu i aktywności",
     },
   },
 } as const satisfies MessageTree;
