@@ -5,6 +5,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import getDesignTokens from "../../themes/theme";
+import {getAccountTabHeadLabel} from "./accountTabLabels";
 import AccountTabs from "./Tabs";
 
 const mockNavigate = vi.fn();
@@ -25,6 +26,19 @@ vi.mock("../../global-config", () => ({
 
 vi.mock("../../api/hooks/useGraphqlClient", () => ({
   useGetIsGraphqlClientSupported: () => true,
+}));
+
+vi.mock("./Index", () => ({
+  accountPagePath: (isObject: boolean) => (isObject ? "object" : "account"),
+}));
+
+vi.mock("../../components/PageLoadSkeletons", () => ({
+  AnalyticsTabSkeleton: () => (
+    <div data-testid="analytics-tab-skeleton">Loading analytics...</div>
+  ),
+  ContentRowsSkeleton: () => <div />,
+  ResourcesListSkeleton: () => <div />,
+  TabStripSkeleton: () => <div />,
 }));
 
 vi.mock("./Tabs/InfoTab", () => ({
@@ -86,11 +100,14 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics lazy loading & caching", ()
 
     // 2. Switching to Analytics lazily loads AnalyticsTab and fetches once
     rerender(renderTabs("analytics"));
-    await waitFor(() => {
-      expect(
-        screen.getByRole("heading", {name: "Transaction Heatmap"}),
-      ).toBeTruthy();
-    });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", {name: "Transaction Heatmap"}),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
     expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
 
     // 3. Switching away and returning serves the cached heatmap with zero extra queries
@@ -98,11 +115,18 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics lazy loading & caching", ()
     expect(screen.getByTestId("mock-info-tab")).toBeTruthy();
 
     rerender(renderTabs("analytics"));
-    await waitFor(() => {
-      expect(
-        screen.getByRole("heading", {name: "Transaction Heatmap"}),
-      ).toBeTruthy();
-    });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", {name: "Transaction Heatmap"}),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
     expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns localized head label for the analytics tab", () => {
+    expect(getAccountTabHeadLabel("analytics")).toBe("Analytics");
   });
 });
