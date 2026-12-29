@@ -46,7 +46,7 @@ import Footer from "../components/layout/Footer";
 import Header from "../components/layout/Header";
 import RateLimitDrawer from "../components/RateLimitDrawer";
 import {WebMCPProvider} from "../components/WebMCPProvider";
-import {ProvideColorMode} from "../context/color-mode";
+import {ColorModeHydrationGate, ProvideColorMode} from "../context/color-mode";
 import {RateLimitProvider} from "../context/rate-limit";
 import {WalletAdapterProvider} from "../context/wallet-adapter";
 import {GlobalConfigProvider} from "../global-config";
@@ -205,7 +205,7 @@ function RootComponent() {
         <div id="root">
           <HelmetProvider>
             <QueryClientProvider client={queryClient}>
-              <ProvideColorMode>
+              <ProvideColorMode waitForContentHydration>
                 <CssBaseline />
                 <RateLimitProvider>
                   <ExplorerSettingsProvider>
@@ -249,6 +249,7 @@ function RootComponent() {
                               >
                                 <Suspense fallback={<Fallback />}>
                                   <Outlet />
+                                  <ColorModeHydrationGate />
                                 </Suspense>
                               </Container>
                               <Footer />

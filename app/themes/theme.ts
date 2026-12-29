@@ -545,11 +545,11 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
               backgroundColor:
                 theme.palette.mode === "dark"
                   ? theme.palette.primary.main
-                  : brandColors.black,
+                  : theme.palette.text.primary,
               color:
                 theme.palette.mode === "dark"
                   ? brandColors.black
-                  : brandColors.white,
+                  : lightSurfaces.raised,
               fontSize: "0.9375rem",
               fontWeight: 500,
               padding: "10px 22px",
@@ -558,7 +558,7 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => {
                 backgroundColor:
                   theme.palette.mode === "dark"
                     ? alpha(theme.palette.primary.main, 0.9)
-                    : alpha(brandColors.black, 0.88),
+                    : alpha(theme.palette.text.primary, 0.88),
               },
             }),
           },

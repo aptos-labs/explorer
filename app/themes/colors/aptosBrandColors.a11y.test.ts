@@ -1,5 +1,9 @@
 import {describe, expect, it} from "vitest";
-import {brandColors, getSemanticColors} from "./aptosBrandColors";
+import {
+  brandColors,
+  getSemanticColors,
+  lightSurfaces,
+} from "./aptosBrandColors";
 
 function hexToRgb(hex: string) {
   const h = hex.replace("#", "");
@@ -112,8 +116,31 @@ describe("aptosBrandColors accessibility (WCAG 2.1 AA text ≥4.5:1)", () => {
     });
 
     it(`${mode}: primary filled button label on primary`, () => {
-      const btnFg = mode === "dark" ? brandColors.black : brandColors.white;
+      const btnFg = mode === "dark" ? brandColors.black : lightSurfaces.raised;
       expect(contrastRatio(btnFg, s.primary)).toBeGreaterThanOrEqual(4.5);
+      if (mode === "light") {
+        // Light-mode architectural primary CTA uses text.primary background with white text
+        expect(contrastRatio(btnFg, s.text.primary)).toBeGreaterThanOrEqual(
+          4.5,
+        );
+      }
     });
+
+    if (mode === "light") {
+      it("light: text and links on neutral inset surface", () => {
+        expect(
+          contrastRatio(s.text.primary, lightSurfaces.field),
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(s.text.secondary, lightSurfaces.field),
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(s.text.disabled, lightSurfaces.field),
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(s.link.main, lightSurfaces.field),
+        ).toBeGreaterThanOrEqual(4.5);
+      });
+    }
   }
 });

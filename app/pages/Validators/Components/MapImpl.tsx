@@ -14,9 +14,9 @@ import type {
   CityBreakdown,
   ValidatorGeoGroup,
 } from "../../../api/hooks/useGetValidatorsGeoData";
+import {useTranslation} from "../../../i18n";
 import {brandColors} from "../../../themes/colors/aptosBrandColors";
 import type {MapGroupBy} from "../types";
-import {useTranslation} from "../../../i18n";
 
 const MARKER_COLOR = brandColors.babyBlue;
 const MIN_NODE_COUNT_SHOWN_IN_MARKER = 5;
@@ -158,7 +158,7 @@ export default function ValidatorMap({validatorGeoGroups, groupBy}: MapProps) {
                 fill={
                   theme.palette.mode === "dark"
                     ? theme.palette.neutralShade.lighter
-                    : brandColors.sand
+                    : theme.palette.divider
                 }
                 style={{outline: "0"}}
               />

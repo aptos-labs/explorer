@@ -1,6 +1,6 @@
 import {createTheme} from "@mui/material/styles";
 import {describe, expect, it} from "vitest";
-import {brandColors} from "./colors/aptosBrandColors";
+import {brandColors, lightSurfaces} from "./colors/aptosBrandColors";
 import getDesignTokens from "./theme";
 import {
   type BadgeTone,
@@ -79,8 +79,24 @@ describe("design tokens", () => {
           : primaryVariant?.style;
       expect(primaryStyle).toMatchObject({
         backgroundColor:
-          mode === "dark" ? theme.palette.primary.main : brandColors.black,
+          mode === "dark"
+            ? theme.palette.primary.main
+            : theme.palette.text.primary,
+        color: mode === "dark" ? brandColors.black : lightSurfaces.raised,
       });
+    });
+
+    it(`preserves crisp white light surfaces and obsidian dark surfaces in ${mode} mode`, () => {
+      const theme = createTheme(getDesignTokens(mode));
+      if (mode === "light") {
+        expect(theme.palette.background.default).toBe("#FFFFFF");
+        expect(theme.palette.background.paper).toBe("#FFFFFF");
+        expect(getSubtleSurfaceBg("light")).toBe(lightSurfaces.field);
+      } else {
+        expect(theme.palette.background.default).toBe(brandColors.black);
+        expect(theme.palette.background.paper).toBe(brandColors.ink);
+        expect(getSubtleSurfaceBg("dark")).toBe(brandColors.ink);
+      }
     });
 
     it(`returns distinct badge tone palettes in ${mode} mode`, () => {

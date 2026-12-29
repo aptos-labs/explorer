@@ -7,7 +7,7 @@ Canonical UI tokens and reusable primitives for the Aptos Explorer. Built on top
 - **Flat layered surfaces**: Static cards and content containers use `1px solid theme.palette.divider` translucent hairline borders with `boxShadow: "none"`. Only floating overlays (dialogs, popovers, drawers) carry elevation shadows alongside a crisp `1px` border.
 - **Aptos palette**:
   - **Dark canvas**: `#0F0E0B` (`brandColors.black`), **paper surface**: `#171612` (`brandColors.ink`), **elevated surface**: `#21201C` (`brandColors.coal`), **hairline border**: `rgba(249, 249, 240, 0.14)` (`0.26` strong), **primary accent**: `#BADBEE` (`brandColors.babyBlue`).
-  - **Light canvas**: `#F9F9F0` (`lightSurfaces.canvas`), **paper surface**: `#FFFFFF` (`lightSurfaces.raised`), **subtle inset**: `#F2EFE0` (`lightSurfaces.field`), **hairline border**: `rgba(15, 14, 11, 0.14)` (`0.26` strong), **primary accent**: `#1F5478` (`a11y.light.interactiveBlue`), **primary CTA fill**: `#0F0E0B` (`brandColors.black`).
+  - **Light canvas**: `#FFFFFF` (`lightSurfaces.canvas`), **paper surface**: `#FFFFFF` (`lightSurfaces.raised`), **subtle inset**: `#F4F5F7` (`lightSurfaces.field`), **hairline border**: `#DCE0E6` (`#BFC6D0` strong), **primary ink & primary CTA fill**: `#111827`, **primary accent**: `#1F5478` (`a11y.light.interactiveBlue`).
   - Contrast pairs are verified by `app/themes/colors/aptosBrandColors.a11y.test.ts`.
 - **Typography**:
   - Display headings (`h1`–`h3`): light `300`-weight `IBM Plex Serif` (`fontFamilySerif`) with tight tracking (`-0.02em` to `-0.03em`)

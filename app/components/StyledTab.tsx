@@ -16,9 +16,10 @@ export default function StyledTab({
 }: StyledTabProps) {
   const theme = useTheme();
 
-  const selectedBg = secondary
-    ? getSubtleSurfaceBg(theme.palette.mode)
-    : theme.palette.background.paper;
+  const selectedBg =
+    secondary || theme.palette.mode === "light"
+      ? getSubtleSurfaceBg(theme.palette.mode)
+      : theme.palette.background.paper;
 
   return (
     <Tab
