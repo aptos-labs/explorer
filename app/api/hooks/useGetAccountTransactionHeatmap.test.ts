@@ -299,4 +299,100 @@ describe("FEAT-ACCOUNT-015 — fetchAccountTransactionHeatmap", () => {
     await queryClient.ensureQueryData(testnetOpts);
     expect(queryIndexer).toHaveBeenCalledTimes(2);
   });
+
+  it("extracts entry functions, account/tx gas fees, and directional counterparties", async () => {
+    const otherAddr =
+      "0x000000000000000000000000000000000000000000000000000000000000000b";
+    const contractAddr =
+      "0x000000000000000000000000000000000000000000000000000000000000000c";
+
+    const queryIndexer = vi.fn().mockResolvedValue({
+      p0: [
+        {
+          transaction_version: 500,
+          user_transaction: {
+            timestamp: "2026-12-29T12:00:00",
+            sender: addr,
+            entry_function_id_str: `${contractAddr}::router::swap`,
+            entry_function_contract_address: contractAddr,
+            entry_function_module_name: "router",
+            entry_function_function_name: "swap",
+          },
+          fungible_asset_activities: [
+            {
+              owner_address: addr,
+              is_gas_fee: true,
+              amount: "32100",
+              type: "0x1::aptos_coin::GasFeeEvent",
+              gas_fee_payer_address: null,
+            },
+            {
+              owner_address: addr,
+              is_gas_fee: false,
+              amount: "1000",
+              type: "0x1::fungible_asset::Withdraw",
+              gas_fee_payer_address: null,
+            },
+            {
+              owner_address: otherAddr,
+              is_gas_fee: false,
+              amount: "1000",
+              type: "0x1::fungible_asset::Deposit",
+              gas_fee_payer_address: null,
+            },
+          ],
+        },
+        {
+          transaction_version: 499,
+          user_transaction: {
+            timestamp: "2026-12-28T12:00:00",
+            sender: otherAddr,
+            entry_function_id_str: `${contractAddr}::bridge::deliver`,
+            entry_function_contract_address: null,
+            entry_function_module_name: null,
+            entry_function_function_name: null,
+          },
+          fungible_asset_activities: [
+            {
+              owner_address: otherAddr,
+              is_gas_fee: true,
+              amount: "45000",
+              type: "0x1::aptos_coin::GasFeeEvent",
+              gas_fee_payer_address: null,
+            },
+          ],
+        },
+      ],
+      p1: [],
+    });
+
+    const client = {queryIndexer} as unknown as IndexerQueryable;
+    const result = await fetchAccountTransactionHeatmap(client, addr, {
+      maxBatches: 1,
+      pagesPerBatch: 2,
+      pageSize: 10,
+    });
+
+    expect(result.transactions).toHaveLength(2);
+    const [txOut, txIn] = result.transactions;
+
+    expect(txOut.contractAddress).toBe(contractAddr);
+    expect(txOut.moduleName).toBe("router");
+    expect(txOut.functionName).toBe("swap");
+    expect(txOut.gasFeeOctas).toBe(32100);
+    expect(txOut.txGasFeeOctas).toBe(32100);
+    expect(txOut.counterparties).toEqual([
+      {address: otherAddr, direction: "out"},
+    ]);
+
+    // Fallback entry function parsing + external sender counterparty + non-self gas payer
+    expect(txIn.contractAddress).toBe(contractAddr);
+    expect(txIn.moduleName).toBe("bridge");
+    expect(txIn.functionName).toBe("deliver");
+    expect(txIn.gasFeeOctas).toBeUndefined();
+    expect(txIn.txGasFeeOctas).toBe(45000);
+    expect(txIn.counterparties).toEqual([
+      {address: otherAddr, direction: "in"},
+    ]);
+  });
 });

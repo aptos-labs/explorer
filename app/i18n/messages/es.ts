@@ -2147,6 +2147,11 @@ export const es = {
       "Este saldo refleja la cantidad de tokens APT que hay en tu cartera.",
     balanceTipWithUsd:
       "Este saldo refleja la cantidad de tokens APT que hay en tu cartera y su valor en USD en tiempo real a razón de 1 APT = {price}.",
+    totalPortfolio: "Cartera total",
+    totalPortfolioTip:
+      "Valor estimado en USD de las tenencias de monedas y activos fungibles verificados y reconocidos. Excluye tokens no verificados o bloqueados y posiciones DeFi.",
+    portfolioAssetsOne: "{count} activo valorado",
+    portfolioAssetsMany: "{count} activos valorados",
     defiPositionsOn: "Posiciones DeFi en",
     openPortfolioAria: "Abrir la cartera en {name} en una pestaña nueva",
     transactionCount: "{count} transacciones",
@@ -2418,6 +2423,9 @@ export const es = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Mapa de calor de transacciones",
+      modules: "Módulos / dApps",
+      counterparties: "Contrapartes",
+      gas: "Gas y actividad",
     },
     subTabsAriaLabel: "Secciones de analítica de cuenta",
     heatmap: {
@@ -2473,6 +2481,94 @@ export const es = {
       errorTitle: "No se pudo cargar el mapa de calor de transacciones",
       errorDescription:
         "La solicitud al indexador falló o alcanzó el límite de velocidad. Inténtalo de nuevo en un momento.",
+    },
+    modules: {
+      title: "Principales módulos y dApps",
+      subtitle:
+        "Contratos inteligentes más invocados en {count} transacciones categorizadas",
+      tableAriaLabel: "Tabla de principales módulos y dApps",
+      kpi: {
+        uniqueContracts: "Contratos / dApps",
+        uniqueContractsTooltip:
+          "Direcciones de contrato distintas invocadas en las transacciones muestreadas.",
+        uniqueModules: "Módulos únicos",
+        uniqueModulesTooltip:
+          "Módulos Move distintos invocados en las transacciones muestreadas.",
+        topModule: "Módulo / dApp principal",
+        topModuleTooltip:
+          "{count} transacciones ({share}% de la actividad categorizada).",
+        categorizedTxns: "Txns categorizadas",
+        categorizedTxnsTooltip:
+          "Transacciones de usuario muestreadas con una función de entrada registrada.",
+      },
+      columns: {
+        contract: "Contrato / dApp",
+        module: "Módulo",
+        topFunction: "Función principal",
+        transactions: "Txns",
+        share: "Cuota",
+      },
+      emptyTitle: "No se encontraron interacciones con módulos",
+      emptyDescription:
+        "No se hallaron llamadas a módulos en las transacciones muestreadas.",
+      errorTitle: "No se pudo cargar el análisis de módulos",
+    },
+    counterparties: {
+      title: "Principales contrapartes",
+      subtitle:
+        "Direcciones con mayor interacción en {count} transacciones muestreadas",
+      tableAriaLabel: "Tabla de principales contrapartes",
+      kpi: {
+        unique: "Contrapartes",
+        uniqueTooltip:
+          "Direcciones externas distintas observadas en transferencias o llamadas.",
+        topCounterparty: "Principal contraparte",
+        topCounterpartyTooltip:
+          "{count} transacciones ({share}% de la actividad muestreada).",
+        incoming: "Entrantes",
+        incomingTooltip:
+          "Interacciones con transferencias entrantes o remitentes externos.",
+        outgoing: "Salientes",
+        outgoingTooltip:
+          "Interacciones con transferencias salientes iniciadas por esta cuenta.",
+      },
+      columns: {
+        address: "Dirección",
+        transactions: "Txns",
+        incoming: "Entr.",
+        outgoing: "Sal.",
+        share: "Cuota",
+        lastActive: "Última actividad",
+      },
+      emptyTitle: "No se encontraron contrapartes",
+      emptyDescription:
+        "No se hallaron interacciones con contrapartes externas en la muestra.",
+      errorTitle: "No se pudo cargar el análisis de contrapartes",
+    },
+    gas: {
+      rolling30: "Últimos 30 días",
+      rolling90: "Últimos 90 días",
+      dailyGasTitle: "Gas diario gastado (APT)",
+      dailyGasSubtitle:
+        "Comisiones de gas reales en cadena por día en el periodo seleccionado",
+      dailyTxTitle: "Volumen diario de transacciones",
+      dailyTxSubtitle:
+        "Transacciones de usuario indexadas por día en el periodo seleccionado",
+      txGasSourceNotice:
+        "Esta cuenta no pagó gas directamente en las transacciones muestreadas; se muestra el gas pagado por los remitentes.",
+      kpi: {
+        totalGas: "Gas total gastado",
+        totalGasTooltip:
+          "Comisiones de gas totales en APT en el periodo seleccionado.",
+        totalGasWithUsdTooltip:
+          "Comisiones de gas totales en APT en el periodo seleccionado (≈ {usd} al precio actual de APT).",
+        avgGas: "Gas prom. / Tx",
+        avgGasTooltip:
+          "Comisión de gas promedio por transacción en el periodo seleccionado.",
+        avgGasWithUsdTooltip:
+          "Comisión de gas promedio por transacción en el periodo seleccionado (≈ {usd} al precio actual de APT).",
+      },
+      errorTitle: "No se pudo cargar el análisis de gas y actividad",
     },
   },
 } as const satisfies MessageTree;

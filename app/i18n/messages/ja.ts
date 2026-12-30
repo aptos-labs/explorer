@@ -2107,6 +2107,11 @@ export const ja = {
     balanceTip: "この残高は、ウォレットが保有する APT トークンの量を示します。",
     balanceTipWithUsd:
       "この残高は、ウォレットが保有する APT トークンの量と、1 APT = {price} で換算したリアルタイムの米ドル価値を示します。",
+    totalPortfolio: "ポートフォリオ総額",
+    totalPortfolioTip:
+      "認証済みおよび認識済みのコイン・FA 保有資産の推定 USD 評価額。未認証・禁止トークンおよび DeFi ポジションは除きます。",
+    portfolioAssetsOne: "価格取得済み {count} 資産",
+    portfolioAssetsMany: "価格取得済み {count} 資産",
     defiPositionsOn: "DeFi ポジション：",
     openPortfolioAria: "新しいタブで {name} のポートフォリオを開く",
     transactionCount: "{count} 件のトランザクション",
@@ -2374,6 +2379,9 @@ export const ja = {
   accountAnalytics: {
     subTabs: {
       heatmap: "トランザクションヒートマップ",
+      modules: "主要モジュール / dApp",
+      counterparties: "主要取引相手",
+      gas: "ガスとアクティビティ",
     },
     subTabsAriaLabel: "アカウント分析セクション",
     heatmap: {
@@ -2428,6 +2436,83 @@ export const ja = {
       errorTitle: "トランザクションヒートマップを読み込めません",
       errorDescription:
         "インデクサーへのリクエストが失敗したかレート制限に達しました。しばらくしてから再試行してください。",
+    },
+    modules: {
+      title: "主要モジュール・dApp",
+      subtitle:
+        "分類済み {count} 件のトランザクションで最も多く呼ばれたコントラクト",
+      tableAriaLabel: "主要モジュール・dApp 一覧",
+      kpi: {
+        uniqueContracts: "コントラクト / dApp",
+        uniqueContractsTooltip:
+          "サンプル内で呼び出された固有のコントラクトアドレス数。",
+        uniqueModules: "固有モジュール",
+        uniqueModulesTooltip:
+          "サンプル内で呼び出された固有の Move モジュール数。",
+        topModule: "最多モジュール / dApp",
+        topModuleTooltip: "{count} 件（分類済み全体の {share}%）。",
+        categorizedTxns: "分類済み Txn",
+        categorizedTxnsTooltip:
+          "エントリー関数が記録されたサンプルトランザクション数。",
+      },
+      columns: {
+        contract: "コントラクト / dApp",
+        module: "モジュール",
+        topFunction: "最多関数",
+        transactions: "件数",
+        share: "割合",
+      },
+      emptyTitle: "モジュール操作が見つかりません",
+      emptyDescription:
+        "サンプルトランザクション内にエントリー関数呼び出しはありません。",
+      errorTitle: "モジュール分析を読み込めませんでした",
+    },
+    counterparties: {
+      title: "主要取引相手",
+      subtitle: "サンプル {count} 件で最も頻繁にやり取りしたアドレス",
+      tableAriaLabel: "主要取引相手一覧",
+      kpi: {
+        unique: "取引相手数",
+        uniqueTooltip: "送金や呼び出しで観測された固有の外部アドレス数。",
+        topCounterparty: "最多の取引相手",
+        topCounterpartyTooltip: "{count} 件（サンプル全体の {share}%）。",
+        incoming: "受信",
+        incomingTooltip: "入金または外部送信者からのインタラクション数。",
+        outgoing: "送信",
+        outgoingTooltip: "このアカウントから開始された出金インタラクション数。",
+      },
+      columns: {
+        address: "アドレス",
+        transactions: "件数",
+        incoming: "受信",
+        outgoing: "送信",
+        share: "割合",
+        lastActive: "最終アクティブ",
+      },
+      emptyTitle: "取引相手が見つかりません",
+      emptyDescription: "サンプル内に外部アドレスとのやり取りはありません。",
+      errorTitle: "取引相手分析を読み込めませんでした",
+    },
+    gas: {
+      rolling30: "過去30日",
+      rolling90: "過去90日",
+      dailyGasTitle: "日別ガス消費 (APT)",
+      dailyGasSubtitle: "選択期間内の1日あたり実ガス手数料",
+      dailyTxTitle: "日別トランザクション数",
+      dailyTxSubtitle: "選択期間内の1日あたりユーザートランザクション数",
+      txGasSourceNotice:
+        "このアカウントはサンプル内で直接ガスを支払っていないため、送信者が支払ったガスを表示しています。",
+      kpi: {
+        totalGas: "総ガス消費",
+        totalGasTooltip: "選択期間内の APT ガス手数料合計。",
+        totalGasWithUsdTooltip:
+          "選択期間内の APT ガス手数料合計（現在の APT 価格で約 {usd}）。",
+        avgGas: "平均ガス / Tx",
+        avgGasTooltip: "選択期間内の1トランザクションあたり平均ガス手数料。",
+        avgGasWithUsdTooltip:
+          "選択期間内の1トランザクションあたり平均ガス手数料（現在の APT 価格で約 {usd}）。",
+      },
+      errorTitle: "ガス・アクティビティ分析を読み込めませんでした",
     },
   },
 } as const satisfies MessageTree;

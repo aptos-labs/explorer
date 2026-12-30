@@ -117,6 +117,11 @@ export const accountUi = {
     "This balance reflects the amount of APT tokens held in your wallet.",
   balanceTipWithUsd:
     "This balance reflects the amount of APT tokens held in your wallet and their live value in USD at a rate of 1 APT = {price}.",
+  totalPortfolio: "Total Portfolio",
+  totalPortfolioTip:
+    "Estimated USD value across verified and recognized coin and fungible asset holdings. Excludes unverified or banned tokens and DeFi protocol positions.",
+  portfolioAssetsOne: "{count} priced asset",
+  portfolioAssetsMany: "{count} priced assets",
   defiPositionsOn: "DeFi positions on",
   openPortfolioAria: "Open portfolio on {name} in new tab",
   transactionCount: "{count} transactions",

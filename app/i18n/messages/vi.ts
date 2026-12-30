@@ -2094,6 +2094,11 @@ export const vi = {
     balanceTip: "Số dư này phản ánh lượng token APT trong ví của bạn.",
     balanceTipWithUsd:
       "Số dư này phản ánh lượng token APT trong ví và giá trị USD thời gian thực với tỷ giá 1 APT = {price}.",
+    totalPortfolio: "Tổng danh mục",
+    totalPortfolioTip:
+      "Giá trị USD ước tính của các coin và FA đã xác minh và được nhận diện. Không bao gồm token chưa xác minh/bị cấm và vị thế DeFi.",
+    portfolioAssetsOne: "{count} tài sản có giá",
+    portfolioAssetsMany: "{count} tài sản có giá",
     defiPositionsOn: "Vị thế DeFi trên",
     openPortfolioAria: "Mở danh mục trên {name} trong thẻ mới",
     transactionCount: "{count} giao dịch",
@@ -2360,6 +2365,9 @@ export const vi = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Bản đồ nhiệt giao dịch",
+      modules: "Mô-đun / dApp hàng đầu",
+      counterparties: "Đối tác giao dịch",
+      gas: "Gas & Hoạt động",
     },
     subTabsAriaLabel: "Các mục phân tích tài khoản",
     heatmap: {
@@ -2415,6 +2423,92 @@ export const vi = {
       errorTitle: "Không thể tải bản đồ nhiệt giao dịch",
       errorDescription:
         "Yêu cầu indexer thất bại hoặc bị giới hạn tần suất. Vui lòng thử lại sau giây lát.",
+    },
+    modules: {
+      title: "Mô-đun & dApp hàng đầu",
+      subtitle:
+        "Hợp đồng thông minh được gọi nhiều nhất trong {count} giao dịch đã phân loại",
+      tableAriaLabel: "Bảng mô-đun và dApp hàng đầu",
+      kpi: {
+        uniqueContracts: "Hợp đồng / dApp",
+        uniqueContractsTooltip:
+          "Số địa chỉ hợp đồng riêng biệt được gọi trong mẫu giao dịch.",
+        uniqueModules: "Mô-đun riêng biệt",
+        uniqueModulesTooltip:
+          "Số mô-đun Move riêng biệt được gọi trong mẫu giao dịch.",
+        topModule: "Mô-đun / dApp hàng đầu",
+        topModuleTooltip:
+          "{count} giao dịch ({share}% hoạt động đã phân loại).",
+        categorizedTxns: "GD đã phân loại",
+        categorizedTxnsTooltip: "Giao dịch mẫu có ghi nhận hàm đầu vào.",
+      },
+      columns: {
+        contract: "Hợp đồng / dApp",
+        module: "Mô-đun",
+        topFunction: "Hàm phổ biến",
+        transactions: "GD",
+        share: "Tỷ lệ",
+      },
+      emptyTitle: "Không có tương tác mô-đun",
+      emptyDescription:
+        "Không tìm thấy lệnh gọi mô-đun nào trong mẫu giao dịch.",
+      errorTitle: "Không thể tải phân tích mô-đun",
+    },
+    counterparties: {
+      title: "Đối tác giao dịch hàng đầu",
+      subtitle:
+        "Địa chỉ tương tác thường xuyên nhất trong {count} giao dịch mẫu",
+      tableAriaLabel: "Bảng đối tác giao dịch hàng đầu",
+      kpi: {
+        unique: "Đối tác",
+        uniqueTooltip:
+          "Số địa chỉ bên ngoài riêng biệt trong các giao dịch chuyển hoặc gọi hàm.",
+        topCounterparty: "Đối tác hàng đầu",
+        topCounterpartyTooltip: "{count} giao dịch ({share}% hoạt động mẫu).",
+        incoming: "Nhận vào",
+        incomingTooltip:
+          "Tương tác liên quan đến chuyển vào hoặc người gửi bên ngoài.",
+        outgoing: "Gửi đi",
+        outgoingTooltip:
+          "Tương tác liên quan đến chuyển đi do tài khoản này khởi tạo.",
+      },
+      columns: {
+        address: "Địa chỉ",
+        transactions: "GD",
+        incoming: "Vào",
+        outgoing: "Ra",
+        share: "Tỷ lệ",
+        lastActive: "Hoạt động gần nhất",
+      },
+      emptyTitle: "Không tìm thấy đối tác",
+      emptyDescription:
+        "Không có tương tác với địa chỉ bên ngoài trong mẫu giao dịch.",
+      errorTitle: "Không thể tải phân tích đối tác",
+    },
+    gas: {
+      rolling30: "30 ngày qua",
+      rolling90: "90 ngày qua",
+      dailyGasTitle: "Gas tiêu thụ mỗi ngày (APT)",
+      dailyGasSubtitle:
+        "Phí gas on-chain thực tế mỗi ngày trong khoảng thời gian đã chọn",
+      dailyTxTitle: "Số giao dịch mỗi ngày",
+      dailyTxSubtitle:
+        "Giao dịch người dùng được lập chỉ mục mỗi ngày trong khoảng thời gian đã chọn",
+      txGasSourceNotice:
+        "Tài khoản này không trực tiếp trả gas trong mẫu; đang hiển thị gas do người gửi tương tác chi trả.",
+      kpi: {
+        totalGas: "Tổng Gas đã dùng",
+        totalGasTooltip:
+          "Tổng phí gas bằng APT trong khoảng thời gian đã chọn.",
+        totalGasWithUsdTooltip:
+          "Tổng phí gas bằng APT trong khoảng thời gian đã chọn (≈ {usd} theo giá APT hiện tại).",
+        avgGas: "Gas TB / GD",
+        avgGasTooltip:
+          "Phí gas trung bình mỗi giao dịch trong khoảng thời gian đã chọn.",
+        avgGasWithUsdTooltip:
+          "Phí gas trung bình mỗi giao dịch trong khoảng thời gian đã chọn (≈ {usd} theo giá APT hiện tại).",
+      },
+      errorTitle: "Không thể tải phân tích gas và hoạt động",
     },
   },
 } as const satisfies MessageTree;

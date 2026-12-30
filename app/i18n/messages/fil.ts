@@ -2140,6 +2140,11 @@ export const fil = {
       "Sinasalamin ng balanse na ito ang dami ng APT token sa iyong wallet.",
     balanceTipWithUsd:
       "Sinasalamin ng balanse na ito ang dami ng APT token sa iyong wallet at ang live na halaga sa USD sa rate na 1 APT = {price}.",
+    totalPortfolio: "Kabuuang Portfolio",
+    totalPortfolioTip:
+      "Tinatayang halaga sa USD ng mga beripikado at kinikilalang coin at FA. Hindi kasama ang hindi beripikado/ipinagbabawal na token at DeFi positions.",
+    portfolioAssetsOne: "{count} asset na may presyo",
+    portfolioAssetsMany: "{count} asset na may presyo",
     defiPositionsOn: "Mga DeFi position sa",
     openPortfolioAria: "Buksan ang portfolio sa {name} sa bagong tab",
     transactionCount: "{count} transaksyon",
@@ -2408,6 +2413,9 @@ export const fil = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Heatmap ng Transaksyon",
+      modules: "Mga Nangungunang Module / dApp",
+      counterparties: "Mga Katransaksyon",
+      gas: "Gas at Aktibidad",
     },
     subTabsAriaLabel: "Mga seksyon ng analytics ng account",
     heatmap: {
@@ -2463,6 +2471,92 @@ export const fil = {
       errorTitle: "Hindi ma-load ang heatmap ng transaksyon",
       errorDescription:
         "Nabigo o na-rate-limit ang kahilingan sa indexer. Subukan muli makalipas ang ilang sandali.",
+    },
+    modules: {
+      title: "Mga Nangungunang Module at dApp",
+      subtitle:
+        "Pinakamadalas tawaging smart contract sa {count} nakategoryang transaksyon",
+      tableAriaLabel: "Talahanayan ng mga nangungunang module at dApp",
+      kpi: {
+        uniqueContracts: "Kontrata / dApp",
+        uniqueContractsTooltip:
+          "Natatanging address ng kontrata na tinawag sa sample.",
+        uniqueModules: "Natatanging Module",
+        uniqueModulesTooltip: "Natatanging Move module na tinawag sa sample.",
+        topModule: "Nangungunang Module / dApp",
+        topModuleTooltip:
+          "{count} transaksyon ({share}% ng nakategoryang aktibidad).",
+        categorizedTxns: "Nakategoryang Txn",
+        categorizedTxnsTooltip:
+          "Mga sample na transaksyon na may naitalang entry function.",
+      },
+      columns: {
+        contract: "Kontrata / dApp",
+        module: "Module",
+        topFunction: "Pangunahing Function",
+        transactions: "Txns",
+        share: "Bahagi",
+      },
+      emptyTitle: "Walang nahanap na interaksyon sa module",
+      emptyDescription:
+        "Walang entry-function module call sa mga sample na transaksyon.",
+      errorTitle: "Hindi ma-load ang analytics ng module",
+    },
+    counterparties: {
+      title: "Mga Nangungunang Katransaksyon",
+      subtitle:
+        "Pinakamadalas makainteraksyong address sa {count} sample na transaksyon",
+      tableAriaLabel: "Talahanayan ng mga nangungunang katransaksyon",
+      kpi: {
+        unique: "Katransaksyon",
+        uniqueTooltip:
+          "Natatanging panlabas na address sa mga transfer o call.",
+        topCounterparty: "Pangunahing Katransaksyon",
+        topCounterpartyTooltip:
+          "{count} transaksyon ({share}% ng sample na aktibidad).",
+        incoming: "Papasok",
+        incomingTooltip:
+          "Interaksyon na may papasok na transfer o panlabas na nagpadala.",
+        outgoing: "Palabas",
+        outgoingTooltip:
+          "Interaksyon na may palabas na transfer mula sa account na ito.",
+      },
+      columns: {
+        address: "Address",
+        transactions: "Txns",
+        incoming: "Papasok",
+        outgoing: "Palabas",
+        share: "Bahagi",
+        lastActive: "Huling Aktibo",
+      },
+      emptyTitle: "Walang nahanap na katransaksyon",
+      emptyDescription:
+        "Walang panlabas na interaksyon sa mga sample na transaksyon.",
+      errorTitle: "Hindi ma-load ang analytics ng katransaksyon",
+    },
+    gas: {
+      rolling30: "Huling 30 Araw",
+      rolling90: "Huling 90 Araw",
+      dailyGasTitle: "Araw-araw na Gas (APT)",
+      dailyGasSubtitle:
+        "Aktwal na on-chain gas fee bawat araw sa napiling panahon",
+      dailyTxTitle: "Araw-araw na Dami ng Transaksyon",
+      dailyTxSubtitle:
+        "Mga na-index na transaksyon bawat araw sa napiling panahon",
+      txGasSourceNotice:
+        "Hindi direktang nagbayad ng gas ang account na ito sa sample; ipinapakita ang gas na binayaran ng mga nagpadala.",
+      kpi: {
+        totalGas: "Kabuuang Gas",
+        totalGasTooltip: "Kabuuang gas fee sa APT sa napiling panahon.",
+        totalGasWithUsdTooltip:
+          "Kabuuang gas fee sa APT sa napiling panahon (≈ {usd} sa kasalukuyang presyo ng APT).",
+        avgGas: "Avg Gas / Tx",
+        avgGasTooltip:
+          "Karaniwang gas fee bawat transaksyon sa napiling panahon.",
+        avgGasWithUsdTooltip:
+          "Karaniwang gas fee bawat transaksyon sa napiling panahon (≈ {usd} sa kasalukuyang presyo ng APT).",
+      },
+      errorTitle: "Hindi ma-load ang analytics ng gas at aktibidad",
     },
   },
 } as const satisfies MessageTree;

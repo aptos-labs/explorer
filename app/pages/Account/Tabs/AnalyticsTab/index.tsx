@@ -1,8 +1,11 @@
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CloudOffOutlinedIcon from "@mui/icons-material/CloudOffOutlined";
+import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
+import LocalGasStationOutlinedIcon from "@mui/icons-material/LocalGasStationOutlined";
+import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import {Box, Stack} from "@mui/material";
 import type React from "react";
-import {useState} from "react";
+import {lazy, Suspense, useState} from "react";
 import type {Types} from "~/types/aptos";
 import {useGetIsGraphqlClientSupported} from "../../../../api/hooks/useGraphqlClient";
 import StyledTab from "../../../../components/StyledTab";
@@ -12,7 +15,16 @@ import {useTranslation} from "../../../../i18n";
 import {assertNever} from "../../../../utils";
 import TransactionHeatmap, {HeatmapLoadingSkeleton} from "./TransactionHeatmap";
 
-const ANALYTICS_SUB_TABS = ["heatmap"] as const;
+const TopModulesSubTab = lazy(() => import("./TopModulesSubTab"));
+const TopCounterpartiesSubTab = lazy(() => import("./TopCounterpartiesSubTab"));
+const GasAndActivitySubTab = lazy(() => import("./GasAndActivitySubTab"));
+
+export const ANALYTICS_SUB_TABS = [
+  "heatmap",
+  "modules",
+  "counterparties",
+  "gas",
+] as const;
 export type AnalyticsSubTab = (typeof ANALYTICS_SUB_TABS)[number];
 
 function getSubTabLabel(
@@ -22,6 +34,12 @@ function getSubTabLabel(
   switch (value) {
     case "heatmap":
       return t("accountAnalytics.subTabs.heatmap");
+    case "modules":
+      return t("accountAnalytics.subTabs.modules");
+    case "counterparties":
+      return t("accountAnalytics.subTabs.counterparties");
+    case "gas":
+      return t("accountAnalytics.subTabs.gas");
     default:
       return assertNever(value);
   }
@@ -31,8 +49,41 @@ function getSubTabIcon(value: AnalyticsSubTab): React.JSX.Element {
   switch (value) {
     case "heatmap":
       return <CalendarMonthOutlinedIcon fontSize="small" />;
+    case "modules":
+      return <ExtensionOutlinedIcon fontSize="small" />;
+    case "counterparties":
+      return <PeopleOutlinedIcon fontSize="small" />;
+    case "gas":
+      return <LocalGasStationOutlinedIcon fontSize="small" />;
     default:
       return assertNever(value);
+  }
+}
+
+function renderSubTab(subTab: AnalyticsSubTab, address: string) {
+  switch (subTab) {
+    case "heatmap":
+      return <TransactionHeatmap address={address} />;
+    case "modules":
+      return (
+        <Suspense fallback={<HeatmapLoadingSkeleton />}>
+          <TopModulesSubTab address={address} />
+        </Suspense>
+      );
+    case "counterparties":
+      return (
+        <Suspense fallback={<HeatmapLoadingSkeleton />}>
+          <TopCounterpartiesSubTab address={address} />
+        </Suspense>
+      );
+    case "gas":
+      return (
+        <Suspense fallback={<HeatmapLoadingSkeleton />}>
+          <GasAndActivitySubTab address={address} />
+        </Suspense>
+      );
+    default:
+      return assertNever(subTab);
   }
 }
 
@@ -97,13 +148,7 @@ export default function AnalyticsTab({address}: AnalyticsTabProps) {
           ))}
         </StyledTabs>
       </Box>
-      <Box>
-        {subTab === "heatmap" ? (
-          <TransactionHeatmap address={address} />
-        ) : (
-          assertNever(subTab)
-        )}
-      </Box>
+      <Box>{renderSubTab(subTab, address)}</Box>
     </Stack>
   );
 }

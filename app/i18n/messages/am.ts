@@ -2022,6 +2022,11 @@ export const am = {
     balanceTip: "ይህ ቀሪ ሂሳብ በኪስ ቦርሳዎ ውስጥ ያለውን የAPT ቶከን መጠን ያንፀባርቃል።",
     balanceTipWithUsd:
       "ይህ ቀሪ ሂሳብ በኪስ ቦርሳዎ ውስጥ ያለውን የAPT ቶከን መጠን እና በ1 APT = {price} ተመን ያለውን የቀጥታ የUSD ዋጋ ያንፀባርቃል።",
+    totalPortfolio: "ጠቅላላ ፖርትፎሊዮ",
+    totalPortfolioTip:
+      "የተረጋገጡ እና የታወቁ ሳንቲሞች እና FA ንብረቶች ግምታዊ የUSD ዋጋ። ያልተረጋገጡ/የታገዱ ቶከኖች እና DeFi ቦታዎች አይካተቱም።",
+    portfolioAssetsOne: "ዋጋ ያለው {count} ንብረት",
+    portfolioAssetsMany: "ዋጋ ያላቸው {count} ንብረቶች",
     defiPositionsOn: "የDeFi አቀማመጦች በ",
     openPortfolioAria: "በአዲስ ትር ላይ በ{name} ላይ ፖርትፎሊዮን ክፈት",
     transactionCount: "{count} ግብይቶች",
@@ -2272,6 +2277,9 @@ export const am = {
   accountAnalytics: {
     subTabs: {
       heatmap: "የግብይት ሙቀት ካርታ",
+      modules: "ዋና ሞጁሎች / dApps",
+      counterparties: "ዋና አቻ አድራሻዎች",
+      gas: "ጋዝ እና እንቅስቃሴ",
     },
     subTabsAriaLabel: "የመለያ ትንታኔ ክፍሎች",
     heatmap: {
@@ -2323,6 +2331,78 @@ export const am = {
       errorTitle: "የግብይት ሙቀት ካርታውን መጫን አልተቻለም",
       errorDescription:
         "የኢንዴክሰር ጥያቄው አልተሳካም ወይም በፍጥነት ተገድቧል። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
+    },
+    modules: {
+      title: "ዋና ሞጁሎች እና dApps",
+      subtitle: "በ{count} የተመደቡ ግብይቶች ውስጥ በብዛት የተጠሩ ስማርት ኮንትራቶች",
+      tableAriaLabel: "የዋና ሞጁሎች እና dApps ሰንጠረዥ",
+      kpi: {
+        uniqueContracts: "ኮንትራቶች / dApps",
+        uniqueContractsTooltip: "በናሙና ግብይቶች ውስጥ የተጠሩ ልዩ የኮንትራት አድራሻዎች።",
+        uniqueModules: "ልዩ ሞጁሎች",
+        uniqueModulesTooltip: "በናሙና ግብይቶች ውስጥ የተጠሩ ልዩ የMove ሞጁሎች።",
+        topModule: "ቀዳሚ ሞጁል / dApp",
+        topModuleTooltip: "{count} ግብይቶች (ከተመደበው እንቅስቃሴ {share}%)።",
+        categorizedTxns: "የተመደቡ ግብይቶች",
+        categorizedTxnsTooltip: "የመግቢያ ተግባር የተመዘገበባቸው የናሙና ግብይቶች።",
+      },
+      columns: {
+        contract: "ኮንትራት / dApp",
+        module: "ሞጁል",
+        topFunction: "ዋና ተግባር",
+        transactions: "ግብይቶች",
+        share: "ድርሻ",
+      },
+      emptyTitle: "ምንም የሞጁል ግንኙነት አልተገኘም",
+      emptyDescription: "በናሙና ግብይቶች ውስጥ የሞጁል ጥሪዎች አልተገኙም።",
+      errorTitle: "የሞጁል ትንታኔን መጫን አልተቻለም",
+    },
+    counterparties: {
+      title: "ዋና አቻ አድራሻዎች",
+      subtitle: "በ{count} የናሙና ግብይቶች ውስጥ በብዛት የተገናኙ አድራሻዎች",
+      tableAriaLabel: "የዋና አቻ አድራሻዎች ሰንጠረዥ",
+      kpi: {
+        unique: "አቻ አድራሻዎች",
+        uniqueTooltip: "በዝውውሮች ወይም ጥሪዎች የታዩ ልዩ የውጭ አድራሻዎች።",
+        topCounterparty: "ቀዳሚ አቻ አድራሻ",
+        topCounterpartyTooltip: "{count} ግብይቶች (ከናሙናው {share}%)።",
+        incoming: "ገቢ",
+        incomingTooltip: "ገቢ ዝውውሮችን ወይም የውጭ ላኪዎችን ያካተቱ ግንኙነቶች።",
+        outgoing: "ወጪ",
+        outgoingTooltip: "በዚህ መለያ የተጀመሩ ወጪ ዝውውር ግንኙነቶች።",
+      },
+      columns: {
+        address: "አድራሻ",
+        transactions: "ግብይቶች",
+        incoming: "ገቢ",
+        outgoing: "ወጪ",
+        share: "ድርሻ",
+        lastActive: "የመጨረሻ እንቅስቃሴ",
+      },
+      emptyTitle: "ምንም አቻ አድራሻ አልተገኘም",
+      emptyDescription: "በናሙና ግብይቶች ውስጥ ከውጭ አድራሻዎች ጋር ግንኙነት አልተገኘም።",
+      errorTitle: "የአቻ አድራሻ ትንታኔን መጫን አልተቻለም",
+    },
+    gas: {
+      rolling30: "ያለፉት 30 ቀናት",
+      rolling90: "ያለፉት 90 ቀናት",
+      dailyGasTitle: "ዕለታዊ የጋዝ ወጪ (APT)",
+      dailyGasSubtitle: "በተመረጠው ጊዜ ውስጥ በየቀኑ የተከፈለ ትክክለኛ የጋዝ ክፍያ",
+      dailyTxTitle: "ዕለታዊ የግብይት መጠን",
+      dailyTxSubtitle: "በተመረጠው ጊዜ ውስጥ በየቀኑ የተመዘገቡ የተጠቃሚ ግብይቶች",
+      txGasSourceNotice:
+        "ይህ መለያ በናሙናው ውስጥ በቀጥታ ጋዝ አልከፈለም፤ በላኪዎች የተከፈለው ጋዝ እየታየ ነው።",
+      kpi: {
+        totalGas: "ጠቅላላ ጋዝ",
+        totalGasTooltip: "በተመረጠው ጊዜ ውስጥ በAPT የተከፈለ ጠቅላላ የጋዝ ክፍያ።",
+        totalGasWithUsdTooltip:
+          "በተመረጠው ጊዜ ውስጥ በAPT የተከፈለ ጠቅላላ የጋዝ ክፍያ (ባሁኑ የAPT ዋጋ ≈ {usd})።",
+        avgGas: "አማካይ ጋዝ / ግብይት",
+        avgGasTooltip: "በተመረጠው ጊዜ ውስጥ ለአንድ ግብይት አማካይ የጋዝ ክፍያ።",
+        avgGasWithUsdTooltip:
+          "በተመረጠው ጊዜ ውስጥ ለአንድ ግብይት አማካይ የጋዝ ክፍያ (ባሁኑ የAPT ዋጋ ≈ {usd})።",
+      },
+      errorTitle: "የጋዝ እና እንቅስቃሴ ትንታኔን መጫን አልተቻለም",
     },
   },
 } as const satisfies MessageTree;

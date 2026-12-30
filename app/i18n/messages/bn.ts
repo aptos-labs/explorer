@@ -2052,6 +2052,11 @@ export const bn = {
     balanceTip: "এই ব্যালেন্স আপনার ওয়ালেটে থাকা APT টোকেনের পরিমাণ দেখায়।",
     balanceTipWithUsd:
       "এই ব্যালেন্স আপনার ওয়ালেটে থাকা APT টোকেনের পরিমাণ এবং 1 APT = {price} হারে তাদের লাইভ USD মূল্য দেখায়।",
+    totalPortfolio: "মোট পোর্টফোলিও",
+    totalPortfolioTip:
+      "যাচাইকৃত ও স্বীকৃত কয়েন এবং FA হোল্ডিংয়ের আনুমানিক USD মূল্য। অযাচাইকৃত/নিষিদ্ধ টোকেন ও DeFi পজিশন বাদে।",
+    portfolioAssetsOne: "{count} মূল্যায়িত সম্পদ",
+    portfolioAssetsMany: "{count} মূল্যায়িত সম্পদ",
     defiPositionsOn: "DeFi পজিশন:",
     openPortfolioAria: "নতুন ট্যাবে {name}-এ পোর্টফোলিও খুলুন",
     transactionCount: "{count} লেনদেন",
@@ -2305,6 +2310,9 @@ export const bn = {
   accountAnalytics: {
     subTabs: {
       heatmap: "লেনদেন হিটম্যাপ",
+      modules: "শীর্ষ মডিউল / dApps",
+      counterparties: "শীর্ষ প্রতিপক্ষ",
+      gas: "গ্যাস ও কার্যক্রম",
     },
     subTabsAriaLabel: "অ্যাকাউন্ট বিশ্লেষণ বিভাগ",
     heatmap: {
@@ -2358,6 +2366,78 @@ export const bn = {
       errorTitle: "লেনদেন হিটম্যাপ লোড করা যায়নি",
       errorDescription:
         "ইনডেক্সার অনুরোধ ব্যর্থ হয়েছে বা রেট-লিমিটেড হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    },
+    modules: {
+      title: "শীর্ষ মডিউল ও dApps",
+      subtitle: "{count}টি শ্রেণীবদ্ধ লেনদেনে সর্বাধিক কল করা স্মার্ট কন্ট্রাক্ট",
+      tableAriaLabel: "শীর্ষ মডিউল ও dApps সারণি",
+      kpi: {
+        uniqueContracts: "কন্ট্রাক্ট / dApps",
+        uniqueContractsTooltip: "নমুনা লেনদেনে কল করা স্বতন্ত্র কন্ট্রাক্ট ঠিকানা।",
+        uniqueModules: "স্বতন্ত্র মডিউল",
+        uniqueModulesTooltip: "নমুনা লেনদেনে কল করা স্বতন্ত্র Move মডিউল।",
+        topModule: "শীর্ষ মডিউল / dApp",
+        topModuleTooltip: "{count}টি লেনদেন (শ্রেণীবদ্ধ কার্যক্রমের {share}%)।",
+        categorizedTxns: "শ্রেণীবদ্ধ লেনদেন",
+        categorizedTxnsTooltip: "এন্ট্রি ফাংশন সহ নমুনা ব্যবহারকারী লেনদেন।",
+      },
+      columns: {
+        contract: "কন্ট্রাক্ট / dApp",
+        module: "মডিউল",
+        topFunction: "শীর্ষ ফাংশন",
+        transactions: "লেনদেন",
+        share: "অংশ",
+      },
+      emptyTitle: "কোনো মডিউল ইন্টারঅ্যাকশন পাওয়া যায়নি",
+      emptyDescription: "নমুনা লেনদেনে কোনো এন্ট্রি-ফাংশন মডিউল কল পাওয়া যায়নি।",
+      errorTitle: "মডিউল বিশ্লেষণ লোড করা যায়নি",
+    },
+    counterparties: {
+      title: "শীর্ষ প্রতিপক্ষ",
+      subtitle: "{count}টি নমুনা লেনদেনে সর্বাধিক ব্যবহৃত ঠিকানা",
+      tableAriaLabel: "শীর্ষ প্রতিপক্ষ সারণি",
+      kpi: {
+        unique: "প্রতিপক্ষ",
+        uniqueTooltip: "ট্রান্সফার বা কলে দেখা স্বতন্ত্র বহিরাগত ঠিকানা।",
+        topCounterparty: "শীর্ষ প্রতিপক্ষ",
+        topCounterpartyTooltip: "{count}টি লেনদেন (নমুনা কার্যক্রমের {share}%)।",
+        incoming: "আগত",
+        incomingTooltip: "আগত ট্রান্সফার বা বহিরাগত প্রেরকদের সাথে ইন্টারঅ্যাকশন।",
+        outgoing: "বহির্গামী",
+        outgoingTooltip: "এই অ্যাকাউন্ট থেকে শুরু করা বহির্গামী ট্রান্সফার ইন্টারঅ্যাকশন।",
+      },
+      columns: {
+        address: "ঠিকানা",
+        transactions: "লেনদেন",
+        incoming: "আগত",
+        outgoing: "বহির্গামী",
+        share: "অংশ",
+        lastActive: "সর্বশেষ সক্রিয়",
+      },
+      emptyTitle: "কোনো প্রতিপক্ষ পাওয়া যায়নি",
+      emptyDescription: "নমুনা লেনদেনে কোনো বহিরাগত প্রতিপক্ষ ইন্টারঅ্যাকশন পাওয়া যায়নি।",
+      errorTitle: "প্রতিপক্ষ বিশ্লেষণ লোড করা যায়নি",
+    },
+    gas: {
+      rolling30: "গত ৩০ দিন",
+      rolling90: "গত ৯০ দিন",
+      dailyGasTitle: "দৈনিক গ্যাস ব্যয় (APT)",
+      dailyGasSubtitle: "নির্বাচিত সময়ে প্রতিদিন প্রকৃত অন-চেইন গ্যাস ফি",
+      dailyTxTitle: "দৈনিক লেনদেনের পরিমাণ",
+      dailyTxSubtitle: "নির্বাচিত সময়ে প্রতিদিন ইনডেক্সড ব্যবহারকারী লেনদেন",
+      txGasSourceNotice:
+        "এই অ্যাকাউন্ট নমুনা লেনদেনে সরাসরি গ্যাস পরিশোধ করেনি; প্রেরকদের পরিশোধিত গ্যাস দেখানো হচ্ছে।",
+      kpi: {
+        totalGas: "মোট গ্যাস ব্যয়",
+        totalGasTooltip: "নির্বাচিত সময়ে APT-তে মোট গ্যাস ফি।",
+        totalGasWithUsdTooltip:
+          "নির্বাচিত সময়ে APT-তে মোট গ্যাস ফি (বর্তমান APT মূল্যে ≈ {usd})।",
+        avgGas: "গড় গ্যাস / লেনদেন",
+        avgGasTooltip: "নির্বাচিত সময়ে প্রতি লেনদেনে গড় গ্যাস ফি।",
+        avgGasWithUsdTooltip:
+          "নির্বাচিত সময়ে প্রতি লেনদেনে গড় গ্যাস ফি (বর্তমান APT মূল্যে ≈ {usd})।",
+      },
+      errorTitle: "গ্যাস ও কার্যক্রম বিশ্লেষণ লোড করা যায়নি",
     },
   },
 } as const satisfies MessageTree;

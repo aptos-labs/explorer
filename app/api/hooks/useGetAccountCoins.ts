@@ -35,10 +35,14 @@ const COIN_COUNT_QUERY = `
     }
 `;
 
-export function useGetAccountCoinCount(address: string) {
+export function useGetAccountCoinCount(
+  address: string,
+  options?: {enabled?: boolean},
+) {
   const sdkV2Client = useSdkV2Client();
   const standardizedAddress = tryStandardizeAddress(address);
   const networkValue = useNetworkValue();
+  const isEnabled = (options?.enabled ?? true) && !!standardizedAddress;
 
   return useQuery<number, ResponseError>({
     queryKey: ["coinCount", standardizedAddress ?? address, networkValue],
@@ -60,7 +64,7 @@ export function useGetAccountCoinCount(address: string) {
 
       return response.current_fungible_asset_balances_aggregate.aggregate.count;
     },
-    enabled: !!standardizedAddress,
+    enabled: isEnabled,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -125,13 +129,17 @@ export function useGetAccountCoins(
 }
 
 // Legacy function that fetches all coins at once for backward compatibility
-export function useGetAllAccountCoins(address: string) {
+export function useGetAllAccountCoins(
+  address: string,
+  options?: {enabled?: boolean},
+) {
   const sdkV2Client = useSdkV2Client();
   const standardizedAddress = tryStandardizeAddress(address);
   const networkValue = useNetworkValue();
+  const isEnabled = options?.enabled ?? true;
 
   // Get count first
-  const count = useGetAccountCoinCount(address);
+  const count = useGetAccountCoinCount(address, {enabled: isEnabled});
 
   // Now retrieve all the coins
   const PAGE_SIZE = 100;
@@ -169,7 +177,7 @@ export function useGetAllAccountCoins(address: string) {
       const responses = await Promise.all(promises);
       return responses.flatMap((r) => r.current_fungible_asset_balances);
     },
-    enabled: !!standardizedAddress && count.data !== undefined,
+    enabled: isEnabled && !!standardizedAddress && count.data !== undefined,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,

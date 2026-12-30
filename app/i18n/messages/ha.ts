@@ -2132,6 +2132,11 @@ export const ha = {
       "Wannan ma'auni yana nuna adadin alamun APT a cikin walat ɗin ku.",
     balanceTipWithUsd:
       "Wannan ma'auni yana nuna adadin alamun APT a walat ɗin ku da ƙimarsu ta USD kai tsaye a kan 1 APT = {price}.",
+    totalPortfolio: "Jimlar Fayil ɗin Kadara",
+    totalPortfolioTip:
+      "Kiyasin darajar USD na tsabar kuɗi da kadarorin FA da aka tabbatar ko aka sani. Ba ya haɗa da waɗanda ba a tabbatar ba ko aka hana da DeFi.",
+    portfolioAssetsOne: "Kadara {count} mai farashi",
+    portfolioAssetsMany: "Kadarori {count} masu farashi",
     defiPositionsOn: "Matsayin DeFi a",
     openPortfolioAria: "Buɗe fayil a {name} a sabon shafi",
     transactionCount: "ma'amaloli {count}",
@@ -2398,6 +2403,9 @@ export const ha = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Taswirar Zafin Ma'amaloli",
+      modules: "Manyan Moduls / dApps",
+      counterparties: "Manyan Abokan Mu'amala",
+      gas: "Gas da Ayyuka",
     },
     subTabsAriaLabel: "Sassan binciken asusu",
     heatmap: {
@@ -2453,6 +2461,91 @@ export const ha = {
       errorTitle: "Ba a iya loda taswirar zafin ma'amaloli ba",
       errorDescription:
         "Buƙatar indexer ta gaza ko an iyakance ta. Sake gwadawa nan gaba kaɗan.",
+    },
+    modules: {
+      title: "Manyan Moduls da dApps",
+      subtitle:
+        "Kwangilolin da aka fi kira a cikin ma'amaloli {count} da aka rarraba",
+      tableAriaLabel: "Teburin manyan moduls da dApps",
+      kpi: {
+        uniqueContracts: "Kwangiloli / dApps",
+        uniqueContractsTooltip:
+          "Adiresoshin kwangila daban-daban da aka kira a cikin samfurin.",
+        uniqueModules: "Moduls Daban-daban",
+        uniqueModulesTooltip:
+          "Moduls na Move daban-daban da aka kira a cikin samfurin.",
+        topModule: "Babban Modul / dApp",
+        topModuleTooltip:
+          "Ma'amaloli {count} ({share}% na ayyukan da aka rarraba).",
+        categorizedTxns: "Ma'amaloli Rarrabbu",
+        categorizedTxnsTooltip:
+          "Ma'amalolin samfuri masu aikin shiga da aka rubuta.",
+      },
+      columns: {
+        contract: "Kwangila / dApp",
+        module: "Modul",
+        topFunction: "Babban Aiki",
+        transactions: "Ma'amala",
+        share: "Kashi",
+      },
+      emptyTitle: "Ba a sami mu'amalar modul ba",
+      emptyDescription: "Ba a sami kiran modul ba a cikin samfurin ma'amaloli.",
+      errorTitle: "Ba a iya loda nazarin moduls ba",
+    },
+    counterparties: {
+      title: "Manyan Abokan Mu'amala",
+      subtitle:
+        "Adiresoshin da aka fi hulɗa da su a cikin ma'amaloli {count} na samfuri",
+      tableAriaLabel: "Teburin manyan abokan mu'amala",
+      kpi: {
+        unique: "Abokan Mu'amala",
+        uniqueTooltip:
+          "Adiresoshin waje daban-daban da aka gani a canja wuri ko kira.",
+        topCounterparty: "Babban Abokin Mu'amala",
+        topCounterpartyTooltip: "Ma'amaloli {count} ({share}% na samfurin).",
+        incoming: "Masu Shigowa",
+        incomingTooltip:
+          "Hulɗar da ta shafi kuɗi masu shigowa ko masu aikawa na waje.",
+        outgoing: "Masu Fita",
+        outgoingTooltip:
+          "Hulɗar da ta shafi canja wuri da wannan asusun ya fara.",
+      },
+      columns: {
+        address: "Adireshi",
+        transactions: "Ma'amala",
+        incoming: "Shigo",
+        outgoing: "Fita",
+        share: "Kashi",
+        lastActive: "Aiki na Ƙarshe",
+      },
+      emptyTitle: "Ba a sami abokan mu'amala ba",
+      emptyDescription:
+        "Ba a sami hulɗa da adireshin waje ba a cikin samfurin.",
+      errorTitle: "Ba a iya loda nazarin abokan mu'amala ba",
+    },
+    gas: {
+      rolling30: "Kwanaki 30 da suka wuce",
+      rolling90: "Kwanaki 90 da suka wuce",
+      dailyGasTitle: "Gas na Kullum (APT)",
+      dailyGasSubtitle:
+        "Haƙiƙanin kuɗin gas a kowace rana a lokacin da aka zaɓa",
+      dailyTxTitle: "Yawan Ma'amaloli na Kullum",
+      dailyTxSubtitle:
+        "Ma'amalolin masu amfani a kowace rana a lokacin da aka zaɓa",
+      txGasSourceNotice:
+        "Wannan asusun bai biya gas kai tsaye ba a samfurin; ana nuna gas da masu aikawa suka biya.",
+      kpi: {
+        totalGas: "Jimlar Gas",
+        totalGasTooltip: "Jimlar kuɗin gas a APT a lokacin da aka zaɓa.",
+        totalGasWithUsdTooltip:
+          "Jimlar kuɗin gas a APT a lokacin da aka zaɓa (≈ {usd} a farashin APT na yanzu).",
+        avgGas: "Matsakaicin Gas / Tx",
+        avgGasTooltip:
+          "Matsakaicin kuɗin gas ga kowace ma'amala a lokacin da aka zaɓa.",
+        avgGasWithUsdTooltip:
+          "Matsakaicin kuɗin gas ga kowace ma'amala a lokacin da aka zaɓa (≈ {usd} a farashin APT na yanzu).",
+      },
+      errorTitle: "Ba a iya loda nazarin gas da ayyuka ba",
     },
   },
 } as const satisfies MessageTree;

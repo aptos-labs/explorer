@@ -48,15 +48,25 @@ export async function getPrice(
   }
 }
 
+export const PRICE_STALE_TIME = 5 * 60 * 1000;
+export const PRICE_GC_TIME = 30 * 60 * 1000;
+
 /**
  * Fetches the USD price for a cryptocurrency using its CoinGecko ID.
  *
  * @param coinId - The CoinGecko ID of the cryptocurrency (defaults to "aptos")
  * @returns React Query result object containing the price data and query state
  */
-export function useGetPrice(coinId: string = "aptos") {
+export function useGetPrice(
+  coinId: string = "aptos",
+  options?: {enabled?: boolean},
+) {
   return useQuery({
     queryKey: ["price", coinId],
     queryFn: () => getPrice(coinId),
+    enabled: options?.enabled ?? true,
+    staleTime: PRICE_STALE_TIME,
+    gcTime: PRICE_GC_TIME,
+    refetchOnWindowFocus: false,
   });
 }

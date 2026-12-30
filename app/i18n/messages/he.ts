@@ -2056,6 +2056,11 @@ export const he = {
     balanceTip: "יתרה זו משקפת את כמות טוקני APT המוחזקים בארנק שלך.",
     balanceTipWithUsd:
       "יתרה זו משקפת את כמות טוקני APT המוחזקים בארנק שלך ואת ערכם החי ב-USD לפי שער של 1 APT = {price}.",
+    totalPortfolio: "סך התיק",
+    totalPortfolioTip:
+      "שווי משוער בדולר של מטבעות ונכסים ברי-החלפה מאומתים ומוכרים. לא כולל טוקנים לא מאומתים או חסומים ופוזיציות DeFi.",
+    portfolioAssetsOne: "נכס מתומחר {count}",
+    portfolioAssetsMany: "{count} נכסים מתומחרים",
     defiPositionsOn: "פוזיציות DeFi ב-",
     openPortfolioAria: "פתח תיק ב-{name} בלשונית חדשה",
     transactionCount: "{count} עסקאות",
@@ -2314,6 +2319,9 @@ export const he = {
   accountAnalytics: {
     subTabs: {
       heatmap: "מפת חום של עסקאות",
+      modules: "מודולים / dApps מובילים",
+      counterparties: "צדדים נגדיים מובילים",
+      gas: "גז ופעילות",
     },
     subTabsAriaLabel: "מדורי אנליטיקה לחשבון",
     heatmap: {
@@ -2367,6 +2375,79 @@ export const he = {
       errorTitle: "לא ניתן לטעון את מפת החום",
       errorDescription:
         "הבקשה לאינדקסר נכשלה או הוגבלה בקצב. נסו שוב בעוד רגע.",
+    },
+    modules: {
+      title: "מודולים ו-dApps מובילים",
+      subtitle: "החוזים הנקראים ביותר ב-{count} עסקאות מסווגות",
+      tableAriaLabel: "טבלת מודולים ו-dApps מובילים",
+      kpi: {
+        uniqueContracts: "חוזים / dApps",
+        uniqueContractsTooltip: "כתובות חוזים ייחודיות שהופעלו במדגם.",
+        uniqueModules: "מודולים ייחודיים",
+        uniqueModulesTooltip: "מודולי Move ייחודיים שנקראו במדגם.",
+        topModule: "מודול / dApp מוביל",
+        topModuleTooltip: "{count} עסקאות ({share}% מהפעילות המסווגת).",
+        categorizedTxns: "עסקאות מסווגות",
+        categorizedTxnsTooltip: "עסקאות מדגם עם פונקציית כניסה מתועדת.",
+      },
+      columns: {
+        contract: "חוזה / dApp",
+        module: "מודול",
+        topFunction: "פונקציה מובילה",
+        transactions: "עסקאות",
+        share: "חלק",
+      },
+      emptyTitle: "לא נמצאו אינטראקציות עם מודולים",
+      emptyDescription: "לא נמצאו קריאות מודול בעסקאות המדגם.",
+      errorTitle: "לא ניתן לטעון ניתוח מודולים",
+    },
+    counterparties: {
+      title: "צדדים נגדיים מובילים",
+      subtitle: "הכתובות הנפוצות ביותר ב-{count} עסקאות מדגם",
+      tableAriaLabel: "טבלת צדדים נגדיים מובילים",
+      kpi: {
+        unique: "צדדים נגדיים",
+        uniqueTooltip: "כתובות חיצוניות ייחודיות בהעברות או קריאות.",
+        topCounterparty: "צד נגדי מוביל",
+        topCounterpartyTooltip: "{count} עסקאות ({share}% מפעילות המדגם).",
+        incoming: "נכנסות",
+        incomingTooltip:
+          "אינטראקציות הכוללות העברות נכנסות או שולחים חיצוניים.",
+        outgoing: "יוצאות",
+        outgoingTooltip: "אינטראקציות הכוללות העברות יוצאות מחשבון זה.",
+      },
+      columns: {
+        address: "כתובת",
+        transactions: "עסקאות",
+        incoming: "נכנס",
+        outgoing: "יוצא",
+        share: "חלק",
+        lastActive: "פעילות אחרונה",
+      },
+      emptyTitle: "לא נמצאו צדדים נגדיים",
+      emptyDescription: "לא נמצאו אינטראקציות עם כתובות חיצוניות במדגם.",
+      errorTitle: "לא ניתן לטעון ניתוח צדדים נגדיים",
+    },
+    gas: {
+      rolling30: "30 הימים האחרונים",
+      rolling90: "90 הימים האחרונים",
+      dailyGasTitle: "גז יומי (APT)",
+      dailyGasSubtitle: "עמלות גז בפועל ליום בחלון הזמן שנבחר",
+      dailyTxTitle: "נפח עסקאות יומי",
+      dailyTxSubtitle: "עסקאות משתמש מאונדקסות ליום בחלון הזמן שנבחר",
+      txGasSourceNotice:
+        "חשבון זה לא שילם גז ישירות במדגם; מוצג הגז ששולם על ידי השולחים.",
+      kpi: {
+        totalGas: "סך הגז ששולם",
+        totalGasTooltip: "סך עמלות הגז ב-APT בחלון הזמן שנבחר.",
+        totalGasWithUsdTooltip:
+          "סך עמלות הגז ב-APT בחלון הזמן שנבחר (≈ {usd} לפי מחיר APT הנוכחי).",
+        avgGas: "גז ממוצע / עסקה",
+        avgGasTooltip: "עמלת גז ממוצעת לעסקה בחלון הזמן שנבחר.",
+        avgGasWithUsdTooltip:
+          "עמלת גז ממוצעת לעסקה בחלון הזמן שנבחר (≈ {usd} לפי מחיר APT הנוכחי).",
+      },
+      errorTitle: "לא ניתן לטעון ניתוח גז ופעילות",
     },
   },
 } as const satisfies MessageTree;

@@ -2154,6 +2154,11 @@ export const fr = {
       "Ce solde reflète la quantité de jetons APT détenue dans votre portefeuille.",
     balanceTipWithUsd:
       "Ce solde reflète la quantité de jetons APT détenue dans votre portefeuille et leur valeur en USD en temps réel au taux de 1 APT = {price}.",
+    totalPortfolio: "Portefeuille total",
+    totalPortfolioTip:
+      "Valeur estimée en USD des pièces et actifs fongibles vérifiés et reconnus. Exclut les jetons non vérifiés ou bannis et les positions DeFi.",
+    portfolioAssetsOne: "{count} actif valorisé",
+    portfolioAssetsMany: "{count} actifs valorisés",
     defiPositionsOn: "Positions DeFi sur",
     openPortfolioAria:
       "Ouvrir le portefeuille sur {name} dans un nouvel onglet",
@@ -2428,6 +2433,9 @@ export const fr = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Carte de chaleur des transactions",
+      modules: "Modules / dApps",
+      counterparties: "Contreparties",
+      gas: "Gas et activité",
     },
     subTabsAriaLabel: "Sections d’analytique du compte",
     heatmap: {
@@ -2483,6 +2491,93 @@ export const fr = {
       errorTitle: "Impossible de charger la carte de chaleur",
       errorDescription:
         "La requête vers l’indexeur a échoué ou a été limitée. Réessayez dans un instant.",
+    },
+    modules: {
+      title: "Principaux modules et dApps",
+      subtitle:
+        "Contrats les plus appelés sur {count} transactions catégorisées",
+      tableAriaLabel: "Tableau des principaux modules et dApps",
+      kpi: {
+        uniqueContracts: "Contrats / dApps",
+        uniqueContractsTooltip:
+          "Adresses de contrat distinctes appelées dans l'échantillon.",
+        uniqueModules: "Modules uniques",
+        uniqueModulesTooltip:
+          "Modules Move distincts appelés dans l'échantillon.",
+        topModule: "Module / dApp principal",
+        topModuleTooltip:
+          "{count} transactions ({share}% de l'activité catégorisée).",
+        categorizedTxns: "Txns catégorisées",
+        categorizedTxnsTooltip:
+          "Transactions échantillonnées comportant une fonction d'entrée.",
+      },
+      columns: {
+        contract: "Contrat / dApp",
+        module: "Module",
+        topFunction: "Fonction principale",
+        transactions: "Txns",
+        share: "Part",
+      },
+      emptyTitle: "Aucune interaction de module",
+      emptyDescription:
+        "Aucun appel de module n'a été trouvé dans les transactions échantillonnées.",
+      errorTitle: "Impossible de charger l'analyse des modules",
+    },
+    counterparties: {
+      title: "Principales contreparties",
+      subtitle:
+        "Adresses les plus sollicitées sur {count} transactions échantillonnées",
+      tableAriaLabel: "Tableau des principales contreparties",
+      kpi: {
+        unique: "Contreparties",
+        uniqueTooltip:
+          "Adresses externes distinctes observées dans les transferts ou appels.",
+        topCounterparty: "Contrepartie principale",
+        topCounterpartyTooltip:
+          "{count} transactions ({share}% de l'activité échantillonnée).",
+        incoming: "Entrantes",
+        incomingTooltip:
+          "Interactions impliquant des transferts entrants ou des expéditeurs externes.",
+        outgoing: "Sortantes",
+        outgoingTooltip:
+          "Interactions impliquant des transferts sortants initiés par ce compte.",
+      },
+      columns: {
+        address: "Adresse",
+        transactions: "Txns",
+        incoming: "Entr.",
+        outgoing: "Sort.",
+        share: "Part",
+        lastActive: "Dernière activité",
+      },
+      emptyTitle: "Aucune contrepartie trouvée",
+      emptyDescription:
+        "Aucune interaction avec une contrepartie externe dans l'échantillon.",
+      errorTitle: "Impossible de charger l'analyse des contreparties",
+    },
+    gas: {
+      rolling30: "30 derniers jours",
+      rolling90: "90 derniers jours",
+      dailyGasTitle: "Gas quotidien dépensé (APT)",
+      dailyGasSubtitle:
+        "Frais de gas réels sur la chaîne par jour sur la période choisie",
+      dailyTxTitle: "Volume quotidien de transactions",
+      dailyTxSubtitle:
+        "Transactions utilisateur indexées par jour sur la période choisie",
+      txGasSourceNotice:
+        "Ce compte n'a pas payé de gas directement dans l'échantillon ; affichage du gas payé par les expéditeurs.",
+      kpi: {
+        totalGas: "Gas total dépensé",
+        totalGasTooltip: "Frais de gas totaux en APT sur la période choisie.",
+        totalGasWithUsdTooltip:
+          "Frais de gas totaux en APT sur la période choisie (≈ {usd} au cours actuel d'APT).",
+        avgGas: "Gas moy. / Tx",
+        avgGasTooltip:
+          "Frais de gas moyen par transaction sur la période choisie.",
+        avgGasWithUsdTooltip:
+          "Frais de gas moyen par transaction sur la période choisie (≈ {usd} au cours actuel d'APT).",
+      },
+      errorTitle: "Impossible de charger l'analyse du gas et de l'activité",
     },
   },
 } as const satisfies MessageTree;

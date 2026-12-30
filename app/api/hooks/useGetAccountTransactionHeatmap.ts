@@ -31,9 +31,32 @@ function throwIfAborted(signal: AbortSignal | undefined): void {
   throw new DOMException("The operation was aborted.", "AbortError");
 }
 
+export type CounterpartyDirection = "in" | "out" | "interaction";
+
+export type CounterpartyInteraction = {
+  address: string;
+  direction: CounterpartyDirection;
+};
+
 export type AccountHeatmapTransaction = {
   version: number;
   timestampMs: number;
+  /** Standardized sender address of the user transaction, when available. */
+  sender?: string;
+  /** Full entry function identifier (`0x...::module::function`), if any. */
+  entryFunctionId?: string;
+  /** Standardized contract address of the entry function, if any. */
+  contractAddress?: string;
+  /** Module name of the entry function, if any. */
+  moduleName?: string;
+  /** Entry function name, if any. */
+  functionName?: string;
+  /** Actual gas fee in octas paid by this account on this transaction. */
+  gasFeeOctas?: number;
+  /** Total gas fee in octas recorded on this transaction (including sponsored/other-sender gas). */
+  txGasFeeOctas?: number;
+  /** Distinct counterparty addresses derived from transfer activities and sender/contract interactions. */
+  counterparties?: CounterpartyInteraction[];
 };
 
 export type AccountTransactionHeatmapData = {
@@ -45,12 +68,149 @@ export type AccountTransactionHeatmapData = {
   maxTransactions: number;
 };
 
+type FungibleAssetActivityRow = {
+  owner_address?: string | null;
+  is_gas_fee?: boolean | null;
+  amount?: number | string | null;
+  type?: string | null;
+  gas_fee_payer_address?: string | null;
+};
+
 type AccountTxnHeatmapRow = {
   transaction_version: number | string;
   user_transaction?: {
     timestamp?: string | null;
+    sender?: string | null;
+    entry_function_id_str?: string | null;
+    entry_function_contract_address?: string | null;
+    entry_function_module_name?: string | null;
+    entry_function_function_name?: string | null;
   } | null;
+  fungible_asset_activities?: FungibleAssetActivityRow[] | null;
 };
+
+const FRAMEWORK_ADDRESS =
+  "0x0000000000000000000000000000000000000000000000000000000000000001";
+
+function parseEntryFunctionParts(entryFunctionId: string | undefined): {
+  contractAddress?: string;
+  moduleName?: string;
+  functionName?: string;
+} {
+  if (!entryFunctionId) return {};
+  const parts = entryFunctionId.split("::");
+  if (parts.length < 3) return {};
+  return {
+    contractAddress: tryStandardizeAddress(parts[0]),
+    moduleName: parts[1] || undefined,
+    functionName: parts.slice(2).join("::") || undefined,
+  };
+}
+
+function isWithdrawActivityType(type: string | null | undefined): boolean {
+  if (!type) return false;
+  return /Withdraw(?:Event)?$/i.test(type);
+}
+
+function isDepositActivityType(type: string | null | undefined): boolean {
+  if (!type) return false;
+  return /Deposit(?:Event)?$/i.test(type);
+}
+
+function extractGasAndCounterparties(
+  selfAddr64: string,
+  sender: string | undefined,
+  contractAddress: string | undefined,
+  activities: readonly FungibleAssetActivityRow[] | null | undefined,
+): {
+  gasFeeOctas: number;
+  txGasFeeOctas: number;
+  counterparties: CounterpartyInteraction[];
+} {
+  let gasFeeOctas = 0;
+  let txGasFeeOctas = 0;
+  let selfWithdrew = false;
+  let selfDeposited = false;
+  const nonGasActivities: Array<{
+    owner: string;
+    isWithdraw: boolean;
+    isDeposit: boolean;
+  }> = [];
+
+  if (Array.isArray(activities)) {
+    for (const act of activities) {
+      if (act.is_gas_fee) {
+        const rawAmount = Number(act.amount);
+        if (Number.isFinite(rawAmount) && rawAmount > 0) {
+          txGasFeeOctas += rawAmount;
+          const payer =
+            tryStandardizeAddress(act.gas_fee_payer_address ?? "") ??
+            tryStandardizeAddress(act.owner_address ?? "") ??
+            sender;
+          if (payer === selfAddr64) {
+            gasFeeOctas += rawAmount;
+          }
+        }
+        continue;
+      }
+
+      const owner = tryStandardizeAddress(act.owner_address ?? "");
+      if (!owner) continue;
+      const isWithdraw = isWithdrawActivityType(act.type);
+      const isDeposit = isDepositActivityType(act.type);
+      if (owner === selfAddr64) {
+        if (isWithdraw) selfWithdrew = true;
+        if (isDeposit) selfDeposited = true;
+      } else {
+        nonGasActivities.push({owner, isWithdraw, isDeposit});
+      }
+    }
+  }
+
+  const directionByAddr = new Map<string, CounterpartyDirection>();
+  const record = (addr: string, direction: CounterpartyDirection) => {
+    if (!addr || addr === selfAddr64) return;
+    const existing = directionByAddr.get(addr);
+    // Prefer directional transfer ("in"/"out") over generic "interaction"
+    if (
+      !existing ||
+      (existing === "interaction" && direction !== "interaction")
+    ) {
+      directionByAddr.set(addr, direction);
+    }
+  };
+
+  for (const act of nonGasActivities) {
+    if (act.isDeposit && (selfWithdrew || sender === selfAddr64)) {
+      record(act.owner, "out");
+    } else if (act.isWithdraw && (selfDeposited || sender !== selfAddr64)) {
+      record(act.owner, "in");
+    } else {
+      record(act.owner, "interaction");
+    }
+  }
+
+  if (sender && sender !== selfAddr64 && !directionByAddr.has(sender)) {
+    record(sender, "in");
+  }
+
+  if (
+    sender === selfAddr64 &&
+    contractAddress &&
+    contractAddress !== selfAddr64 &&
+    contractAddress !== FRAMEWORK_ADDRESS &&
+    directionByAddr.size === 0
+  ) {
+    record(contractAddress, "interaction");
+  }
+
+  const counterparties: CounterpartyInteraction[] = [];
+  for (const [address, direction] of directionByAddr.entries()) {
+    counterparties.push({address, direction});
+  }
+
+  return {gasFeeOctas, txGasFeeOctas, counterparties};
+}
 
 /**
  * Parse an Aptos Indexer timestamp string into UTC epoch milliseconds.
@@ -108,6 +268,18 @@ export function buildHeatmapBatchQuery(
     transaction_version
     user_transaction {
       timestamp
+      sender
+      entry_function_id_str
+      entry_function_contract_address
+      entry_function_module_name
+      entry_function_function_name
+    }
+    fungible_asset_activities(limit: 6) {
+      owner_address
+      is_gas_fee
+      amount
+      type
+      gas_fee_payer_address
     }
   }`);
   }
@@ -189,11 +361,40 @@ export async function fetchAccountTransactionHeatmap(
         if (seenVersions.has(version)) continue;
         seenVersions.add(version);
 
-        const timestampMs = parseIndexerTimestampMs(
-          row.user_transaction?.timestamp,
-        );
+        const ut = row.user_transaction;
+        const timestampMs = parseIndexerTimestampMs(ut?.timestamp);
         if (timestampMs !== null) {
-          transactions.push({version, timestampMs});
+          const sender = tryStandardizeAddress(ut?.sender ?? "");
+          const entryFunctionId =
+            ut?.entry_function_id_str?.trim() || undefined;
+          const parsedFn = parseEntryFunctionParts(entryFunctionId);
+          const contractAddress =
+            tryStandardizeAddress(ut?.entry_function_contract_address ?? "") ??
+            parsedFn.contractAddress;
+          const moduleName =
+            ut?.entry_function_module_name?.trim() || parsedFn.moduleName;
+          const functionName =
+            ut?.entry_function_function_name?.trim() || parsedFn.functionName;
+          const {gasFeeOctas, txGasFeeOctas, counterparties} =
+            extractGasAndCounterparties(
+              addr64Hash,
+              sender,
+              contractAddress,
+              row.fungible_asset_activities,
+            );
+
+          transactions.push({
+            version,
+            timestampMs,
+            ...(sender ? {sender} : {}),
+            ...(entryFunctionId ? {entryFunctionId} : {}),
+            ...(contractAddress ? {contractAddress} : {}),
+            ...(moduleName ? {moduleName} : {}),
+            ...(functionName ? {functionName} : {}),
+            ...(gasFeeOctas > 0 ? {gasFeeOctas} : {}),
+            ...(txGasFeeOctas > 0 ? {txGasFeeOctas} : {}),
+            ...(counterparties.length > 0 ? {counterparties} : {}),
+          });
         }
       }
 

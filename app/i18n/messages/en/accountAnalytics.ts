@@ -1,6 +1,9 @@
 export const accountAnalytics = {
   subTabs: {
     heatmap: "Transaction Heatmap",
+    modules: "Top Modules / dApps",
+    counterparties: "Top Counterparties",
+    gas: "Gas & Activity",
   },
   subTabsAriaLabel: "Account analytics sections",
   heatmap: {
@@ -55,5 +58,89 @@ export const accountAnalytics = {
     errorTitle: "Unable to load transaction heatmap",
     errorDescription:
       "The indexer request failed or was rate-limited. Try again in a moment.",
+  },
+  modules: {
+    title: "Top Modules & dApps",
+    subtitle:
+      "Most called smart contracts across {count} categorized transactions",
+    tableAriaLabel: "Top modules and dApps table",
+    kpi: {
+      uniqueContracts: "Contracts / dApps",
+      uniqueContractsTooltip:
+        "Distinct contract addresses invoked in the sampled transactions.",
+      uniqueModules: "Unique Modules",
+      uniqueModulesTooltip:
+        "Distinct Move modules called across the sampled transactions.",
+      topModule: "Top Module / dApp",
+      topModuleTooltip:
+        "{count} transactions ({share}% of categorized activity).",
+      categorizedTxns: "Categorized Txns",
+      categorizedTxnsTooltip:
+        "Sampled user transactions with a recorded entry function.",
+    },
+    columns: {
+      contract: "Contract / dApp",
+      module: "Module",
+      topFunction: "Top Function",
+      transactions: "Txns",
+      share: "Share",
+    },
+    emptyTitle: "No module interactions found",
+    emptyDescription:
+      "No entry-function module calls were found in the sampled transactions.",
+    errorTitle: "Unable to load module analytics",
+  },
+  counterparties: {
+    title: "Top Counterparties",
+    subtitle:
+      "Most frequently interacted addresses across {count} sampled transactions",
+    tableAriaLabel: "Top counterparties table",
+    kpi: {
+      unique: "Counterparties",
+      uniqueTooltip:
+        "Distinct external addresses observed in transfers or transaction calls.",
+      topCounterparty: "Top Counterparty",
+      topCounterpartyTooltip:
+        "{count} transactions ({share}% of sampled activity).",
+      incoming: "Incoming",
+      incomingTooltip:
+        "Counterparty interactions involving inbound transfers or external senders.",
+      outgoing: "Outgoing",
+      outgoingTooltip:
+        "Counterparty interactions involving outbound transfers initiated by this account.",
+    },
+    columns: {
+      address: "Address",
+      transactions: "Txns",
+      incoming: "In",
+      outgoing: "Out",
+      share: "Share",
+      lastActive: "Last Active",
+    },
+    emptyTitle: "No counterparties found",
+    emptyDescription:
+      "No external counterparty interactions were found in the sampled transactions.",
+    errorTitle: "Unable to load counterparty analytics",
+  },
+  gas: {
+    rolling30: "Last 30 Days",
+    rolling90: "Last 90 Days",
+    dailyGasTitle: "Daily Gas Spent (APT)",
+    dailyGasSubtitle: "Actual on-chain gas fees per day in the selected window",
+    dailyTxTitle: "Daily Transaction Volume",
+    dailyTxSubtitle: "Indexed user transactions per day in the selected window",
+    txGasSourceNotice:
+      "This account did not directly pay gas in the sampled transactions; showing gas paid by senders interacting with it.",
+    kpi: {
+      totalGas: "Total Gas Spent",
+      totalGasTooltip: "Total gas fees in APT across the selected window.",
+      totalGasWithUsdTooltip:
+        "Total gas fees in APT across the selected window (≈ {usd} at current APT price).",
+      avgGas: "Avg Gas / Tx",
+      avgGasTooltip: "Average gas fee per transaction in the selected window.",
+      avgGasWithUsdTooltip:
+        "Average gas fee per transaction in the selected window (≈ {usd} at current APT price).",
+    },
+    errorTitle: "Unable to load gas and activity analytics",
   },
 } as const;

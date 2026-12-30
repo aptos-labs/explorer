@@ -2138,6 +2138,11 @@ export const nl = {
     balanceTip: "Dit saldo geeft het aantal APT-tokens in uw wallet weer.",
     balanceTipWithUsd:
       "Dit saldo geeft het aantal APT-tokens in uw wallet weer en hun actuele waarde in USD tegen een koers van 1 APT = {price}.",
+    totalPortfolio: "Totale portefeuille",
+    totalPortfolioTip:
+      "Geschatte USD-waarde van geverifieerde en erkende coins en FA's. Exclusief niet-geverifieerde/geblokkeerde tokens en DeFi-posities.",
+    portfolioAssetsOne: "{count} geprijsd activum",
+    portfolioAssetsMany: "{count} geprijsde activa",
     defiPositionsOn: "DeFi-posities op",
     openPortfolioAria: "Portfolio openen op {name} in een nieuw tabblad",
     transactionCount: "{count} transacties",
@@ -2410,6 +2415,9 @@ export const nl = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Transactie-heatmap",
+      modules: "Topmodules / dApps",
+      counterparties: "Tegenpartijen",
+      gas: "Gas & activiteit",
     },
     subTabsAriaLabel: "Secties voor accountstatistieken",
     heatmap: {
@@ -2465,6 +2473,92 @@ export const nl = {
       errorTitle: "Transactie-heatmap laden mislukt",
       errorDescription:
         "De indexer-aanvraag is mislukt of beperkt. Probeer het over een moment opnieuw.",
+    },
+    modules: {
+      title: "Topmodules & dApps",
+      subtitle:
+        "Meest aangeroepen smart contracts in {count} gecategoriseerde transacties",
+      tableAriaLabel: "Tabel met topmodules en dApps",
+      kpi: {
+        uniqueContracts: "Contracten / dApps",
+        uniqueContractsTooltip:
+          "Unieke contractadressen aangeroepen in de steekproef.",
+        uniqueModules: "Unieke modules",
+        uniqueModulesTooltip:
+          "Unieke Move-modules aangeroepen in de steekproef.",
+        topModule: "Topmodule / dApp",
+        topModuleTooltip:
+          "{count} transacties ({share}% van gecategoriseerde activiteit).",
+        categorizedTxns: "Gecateg. txns",
+        categorizedTxnsTooltip:
+          "Steekproeftransacties met een geregistreerde entry-functie.",
+      },
+      columns: {
+        contract: "Contract / dApp",
+        module: "Module",
+        topFunction: "Topfunctie",
+        transactions: "Txns",
+        share: "Aandeel",
+      },
+      emptyTitle: "Geen module-interacties gevonden",
+      emptyDescription:
+        "Geen module-aanroepen gevonden in de steekproeftransacties.",
+      errorTitle: "Kan module-analyse niet laden",
+    },
+    counterparties: {
+      title: "Toptegenpartijen",
+      subtitle: "Meest gebruikte adressen in {count} steekproeftransacties",
+      tableAriaLabel: "Tabel met toptegenpartijen",
+      kpi: {
+        unique: "Tegenpartijen",
+        uniqueTooltip:
+          "Unieke externe adressen waargenomen bij overdrachten of aanroepen.",
+        topCounterparty: "Toptegenpartij",
+        topCounterpartyTooltip:
+          "{count} transacties ({share}% van steekproefactiviteit).",
+        incoming: "Inkomend",
+        incomingTooltip:
+          "Interacties met inkomende overdrachten of externe afzenders.",
+        outgoing: "Uitgaand",
+        outgoingTooltip:
+          "Interacties met uitgaande overdrachten vanaf dit account.",
+      },
+      columns: {
+        address: "Adres",
+        transactions: "Txns",
+        incoming: "In",
+        outgoing: "Uit",
+        share: "Aandeel",
+        lastActive: "Laatst actief",
+      },
+      emptyTitle: "Geen tegenpartijen gevonden",
+      emptyDescription:
+        "Geen externe tegenpartij-interacties gevonden in de steekproef.",
+      errorTitle: "Kan tegenpartij-analyse niet laden",
+    },
+    gas: {
+      rolling30: "Laatste 30 dagen",
+      rolling90: "Laatste 90 dagen",
+      dailyGasTitle: "Dagelijks gasverbruik (APT)",
+      dailyGasSubtitle:
+        "Werkelijke on-chain gaskosten per dag in de gekozen periode",
+      dailyTxTitle: "Dagelijks transactievolume",
+      dailyTxSubtitle:
+        "Geïndexeerde gebruikerstransacties per dag in de gekozen periode",
+      txGasSourceNotice:
+        "Dit account betaalde geen direct gas in de steekproef; weergave van gas betaald door afzenders.",
+      kpi: {
+        totalGas: "Totaal gas",
+        totalGasTooltip: "Totale gaskosten in APT in de gekozen periode.",
+        totalGasWithUsdTooltip:
+          "Totale gaskosten in APT in de gekozen periode (≈ {usd} bij huidige APT-prijs).",
+        avgGas: "Gem. gas / Tx",
+        avgGasTooltip:
+          "Gemiddelde gaskosten per transactie in de gekozen periode.",
+        avgGasWithUsdTooltip:
+          "Gemiddelde gaskosten per transactie in de gekozen periode (≈ {usd} bij huidige APT-prijs).",
+      },
+      errorTitle: "Kan gas- en activiteitsanalyse niet laden",
     },
   },
 } as const satisfies MessageTree;

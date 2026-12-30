@@ -2111,6 +2111,11 @@ export const tr = {
     balanceTip: "Bu bakiye cüzdanınızdaki APT token miktarını yansıtır.",
     balanceTipWithUsd:
       "Bu bakiye cüzdanınızdaki APT token miktarını ve 1 APT = {price} kuruyla anlık USD değerini yansıtır.",
+    totalPortfolio: "Toplam Portföy",
+    totalPortfolioTip:
+      "Doğrulanmış ve tanınan coin ile FA varlıklarının tahmini USD değeri. Doğrulanmamış/yasaklı tokenlar ve DeFi pozisyonları hariçtir.",
+    portfolioAssetsOne: "{count} fiyatlandırılmış varlık",
+    portfolioAssetsMany: "{count} fiyatlandırılmış varlık",
     defiPositionsOn: "DeFi pozisyonları:",
     openPortfolioAria: "{name} üzerindeki portföyü yeni sekmede aç",
     transactionCount: "{count} işlem",
@@ -2376,6 +2381,9 @@ export const tr = {
   accountAnalytics: {
     subTabs: {
       heatmap: "İşlem Isı Haritası",
+      modules: "En Çok Kullanılan Modüller / dApp",
+      counterparties: "Karşı Taraflar",
+      gas: "Gas ve Aktivite",
     },
     subTabsAriaLabel: "Hesap analitiği bölümleri",
     heatmap: {
@@ -2431,6 +2439,89 @@ export const tr = {
       errorTitle: "İşlem ısı haritası yüklenemedi",
       errorDescription:
         "İndeksleyici isteği başarısız oldu veya hız sınırına takıldı. Birazdan tekrar deneyin.",
+    },
+    modules: {
+      title: "Öne Çıkan Modüller ve dApp'ler",
+      subtitle:
+        "{count} kategorize edilmiş işlemde en çok çağrılan akıllı sözleşmeler",
+      tableAriaLabel: "Öne çıkan modüller ve dApp tablosu",
+      kpi: {
+        uniqueContracts: "Sözleşme / dApp",
+        uniqueContractsTooltip:
+          "Örneklenen işlemlerde çağrılan farklı sözleşme adresleri.",
+        uniqueModules: "Benzersiz Modül",
+        uniqueModulesTooltip:
+          "Örneklenen işlemlerde çağrılan farklı Move modülleri.",
+        topModule: "En Popüler Modül / dApp",
+        topModuleTooltip: "{count} işlem (kategorize aktivitenin %{share}'i).",
+        categorizedTxns: "Kategorize İşlem",
+        categorizedTxnsTooltip:
+          "Kayıtlı giriş fonksiyonuna sahip örneklenen işlemler.",
+      },
+      columns: {
+        contract: "Sözleşme / dApp",
+        module: "Modül",
+        topFunction: "Başlıca Fonksiyon",
+        transactions: "İşlem",
+        share: "Pay",
+      },
+      emptyTitle: "Modül etkileşimi bulunamadı",
+      emptyDescription: "Örneklenen işlemlerde modül çağrısı bulunamadı.",
+      errorTitle: "Modül analitiği yüklenemedi",
+    },
+    counterparties: {
+      title: "Başlıca Karşı Taraflar",
+      subtitle: "{count} örneklenen işlemde en sık etkileşim kurulan adresler",
+      tableAriaLabel: "Başlıca karşı taraflar tablosu",
+      kpi: {
+        unique: "Karşı Taraf",
+        uniqueTooltip:
+          "Transfer veya çağrılarda görülen farklı harici adresler.",
+        topCounterparty: "En Sık Karşı Taraf",
+        topCounterpartyTooltip:
+          "{count} işlem (örneklenen aktivitenin %{share}'i).",
+        incoming: "Gelen",
+        incomingTooltip:
+          "Gelen transferler veya harici göndericilerle ilgili etkileşimler.",
+        outgoing: "Giden",
+        outgoingTooltip:
+          "Bu hesap tarafından başlatılan giden transfer etkileşimleri.",
+      },
+      columns: {
+        address: "Adres",
+        transactions: "İşlem",
+        incoming: "Gelen",
+        outgoing: "Giden",
+        share: "Pay",
+        lastActive: "Son Aktivite",
+      },
+      emptyTitle: "Karşı taraf bulunamadı",
+      emptyDescription:
+        "Örneklenen işlemlerde harici karşı taraf etkileşimi bulunamadı.",
+      errorTitle: "Karşı taraf analitiği yüklenemedi",
+    },
+    gas: {
+      rolling30: "Son 30 Gün",
+      rolling90: "Son 90 Gün",
+      dailyGasTitle: "Günlük Harcanan Gas (APT)",
+      dailyGasSubtitle:
+        "Seçili aralıkta gün başına gerçek zincir üstü gas ücretleri",
+      dailyTxTitle: "Günlük İşlem Hacmi",
+      dailyTxSubtitle:
+        "Seçili aralıkta gün başına indekslenen kullanıcı işlemleri",
+      txGasSourceNotice:
+        "Bu hesap örneklenen işlemlerde doğrudan gas ödemedi; etkileşime giren göndericilerin ödediği gas gösteriliyor.",
+      kpi: {
+        totalGas: "Toplam Gas",
+        totalGasTooltip: "Seçili aralıktaki toplam APT gas ücreti.",
+        totalGasWithUsdTooltip:
+          "Seçili aralıktaki toplam APT gas ücreti (güncel APT fiyatıyla ≈ {usd}).",
+        avgGas: "Ort. Gas / İşlem",
+        avgGasTooltip: "Seçili aralıkta işlem başına ortalama gas ücreti.",
+        avgGasWithUsdTooltip:
+          "Seçili aralıkta işlem başına ortalama gas ücreti (güncel APT fiyatıyla ≈ {usd}).",
+      },
+      errorTitle: "Gas ve aktivite analitiği yüklenemedi",
     },
   },
 } as const satisfies MessageTree;

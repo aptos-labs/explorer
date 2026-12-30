@@ -2005,6 +2005,11 @@ export const zhHant = {
     balanceTip: "此餘額反映錢包中持有的 APT 代幣數量。",
     balanceTipWithUsd:
       "此餘額反映錢包中持有的 APT 代幣數量，以及按 1 APT = {price} 計算的即時美元價值。",
+    totalPortfolio: "投資組合總值",
+    totalPortfolioTip:
+      "經驗證與已識別代幣及同質化資產持倉的估算美元價值。不包括未驗證或遭封鎖代幣及 DeFi 協議部位。",
+    portfolioAssetsOne: "{count} 項已計價資產",
+    portfolioAssetsMany: "{count} 項已計價資產",
     defiPositionsOn: "DeFi 倉位來自",
     openPortfolioAria: "在新分頁開啟 {name} 上的投資組合",
     transactionCount: "{count} 筆交易",
@@ -2256,6 +2261,9 @@ export const zhHant = {
   accountAnalytics: {
     subTabs: {
       heatmap: "交易熱力圖",
+      modules: "熱門模組 / dApp",
+      counterparties: "主要交易對手",
+      gas: "Gas 與活躍度",
     },
     subTabsAriaLabel: "帳戶分析區段",
     heatmap: {
@@ -2305,6 +2313,78 @@ export const zhHant = {
         "帳戶分析需要 Aptos 索引器 GraphQL API，但此網路未啟用該服務。",
       errorTitle: "無法載入交易熱力圖",
       errorDescription: "索引器請求失敗或達到速率限制，請稍後再試。",
+    },
+    modules: {
+      title: "熱門模組與 dApp",
+      subtitle: "在 {count} 筆已分類交易中最常呼叫的智能合約",
+      tableAriaLabel: "熱門模組與 dApp 表格",
+      kpi: {
+        uniqueContracts: "合約 / dApp",
+        uniqueContractsTooltip: "抽樣交易中呼叫的不同合約地址數量。",
+        uniqueModules: "獨立模組",
+        uniqueModulesTooltip: "抽樣交易中呼叫的不同 Move 模組數量。",
+        topModule: "最常用模組 / dApp",
+        topModuleTooltip: "{count} 筆交易（佔已分類活動的 {share}%）。",
+        categorizedTxns: "已分類交易",
+        categorizedTxnsTooltip: "包含入口函式紀錄的抽樣使用者交易數。",
+      },
+      columns: {
+        contract: "合約 / dApp",
+        module: "模組",
+        topFunction: "常用函式",
+        transactions: "交易數",
+        share: "佔比",
+      },
+      emptyTitle: "找不到模組互動",
+      emptyDescription: "在抽樣交易中未發現入口函式模組呼叫。",
+      errorTitle: "無法載入模組分析",
+    },
+    counterparties: {
+      title: "主要交易對手",
+      subtitle: "在 {count} 筆抽樣交易中互動最頻繁的地址",
+      tableAriaLabel: "主要交易對手表格",
+      kpi: {
+        unique: "交易對手",
+        uniqueTooltip: "在轉帳或交易呼叫中觀察到的不同外部地址數。",
+        topCounterparty: "最頻繁對手方",
+        topCounterpartyTooltip: "{count} 筆交易（佔抽樣活動的 {share}%）。",
+        incoming: "轉入",
+        incomingTooltip: "涉及轉入或外部發送方的交易對手互動。",
+        outgoing: "轉出",
+        outgoingTooltip: "由本帳戶發起的轉出交易對手互動。",
+      },
+      columns: {
+        address: "地址",
+        transactions: "交易數",
+        incoming: "轉入",
+        outgoing: "轉出",
+        share: "佔比",
+        lastActive: "最近活躍",
+      },
+      emptyTitle: "找不到交易對手",
+      emptyDescription: "在抽樣交易中未發現外部交易對手互動。",
+      errorTitle: "無法載入交易對手分析",
+    },
+    gas: {
+      rolling30: "最近 30 天",
+      rolling90: "最近 90 天",
+      dailyGasTitle: "每日 Gas 消耗 (APT)",
+      dailyGasSubtitle: "所選時間範圍內每日實際鏈上 Gas 費用",
+      dailyTxTitle: "每日交易量",
+      dailyTxSubtitle: "所選時間範圍內每日索引使用者交易數",
+      txGasSourceNotice:
+        "此帳戶在抽樣交易中未直接支付 Gas；以下顯示與其互動的發送方所支付的 Gas。",
+      kpi: {
+        totalGas: "總 Gas 消耗",
+        totalGasTooltip: "所選時間範圍內的 APT 總 Gas 費用。",
+        totalGasWithUsdTooltip:
+          "所選時間範圍內的 APT 總 Gas 費用（依目前 APT 價格約 {usd}）。",
+        avgGas: "平均 Gas / 筆",
+        avgGasTooltip: "所選時間範圍內每筆交易的平均 Gas 費用。",
+        avgGasWithUsdTooltip:
+          "所選時間範圍內每筆交易的平均 Gas 費用（依目前 APT 價格約 {usd}）。",
+      },
+      errorTitle: "無法載入 Gas 與活躍度分析",
     },
   },
 } as const satisfies MessageTree;

@@ -2030,6 +2030,11 @@ export const th = {
     balanceTip: "ยอดนี้สะท้อนปริมาณโทเค็น APT ในวอลเล็ตของคุณ",
     balanceTipWithUsd:
       "ยอดนี้สะท้อนปริมาณโทเค็น APT ในวอลเล็ตและมูลค่า USD แบบเรียลไทม์ที่อัตรา 1 APT = {price}",
+    totalPortfolio: "มูลค่าพอร์ตโฟลิโอรวม",
+    totalPortfolioTip:
+      "มูลค่าโดยประมาณเป็น USD ของเหรียญและสินทรัพย์ที่ผ่านการยืนยันและเป็นที่รู้จัก ไม่รวมโทเค็นที่ไม่ยืนยัน/ถูกแบนและสถานะ DeFi",
+    portfolioAssetsOne: "สินทรัพย์ที่มีราคา {count} รายการ",
+    portfolioAssetsMany: "สินทรัพย์ที่มีราคา {count} รายการ",
     defiPositionsOn: "สถานะ DeFi บน",
     openPortfolioAria: "เปิดพอร์ตโฟลิโอบน {name} ในแท็บใหม่",
     transactionCount: "{count} ธุรกรรม",
@@ -2282,6 +2287,9 @@ export const th = {
   accountAnalytics: {
     subTabs: {
       heatmap: "ฮีตแมปธุรกรรม",
+      modules: "โมดูล / dApps ยอดนิยม",
+      counterparties: "คู่ธุรกรรมยอดนิยม",
+      gas: "ก๊าซและกิจกรรม",
     },
     subTabsAriaLabel: "ส่วนการวิเคราะห์บัญชี",
     heatmap: {
@@ -2333,6 +2341,78 @@ export const th = {
       errorTitle: "ไม่สามารถโหลดฮีตแมปธุรกรรมได้",
       errorDescription:
         "คำขอไปยังอินเด็กเซอร์ล้มเหลวหรือถูกจำกัดอัตรา โปรดลองอีกครั้งในอีกสักครู่",
+    },
+    modules: {
+      title: "โมดูลและ dApps ยอดนิยม",
+      subtitle: "สมาร์ทคอนแทรกต์ที่ถูกเรียกใช้มากที่สุดจาก {count} ธุรกรรมที่จำแนกแล้ว",
+      tableAriaLabel: "ตารางโมดูลและ dApps ยอดนิยม",
+      kpi: {
+        uniqueContracts: "คอนแทรกต์ / dApps",
+        uniqueContractsTooltip: "จำนวนที่อยู่คอนแทรกต์ที่ไม่ซ้ำกันในธุรกรรมตัวอย่าง",
+        uniqueModules: "โมดูลที่ไม่ซ้ำ",
+        uniqueModulesTooltip: "จำนวนโมดูล Move ที่ไม่ซ้ำกันในธุรกรรมตัวอย่าง",
+        topModule: "โมดูล / dApp สูงสุด",
+        topModuleTooltip: "{count} ธุรกรรม ({share}% ของกิจกรรมที่จำแนกแล้ว)",
+        categorizedTxns: "ธุรกรรมที่จำแนก",
+        categorizedTxnsTooltip: "ธุรกรรมตัวอย่างที่มีการบันทึก entry function",
+      },
+      columns: {
+        contract: "คอนแทรกต์ / dApp",
+        module: "โมดูล",
+        topFunction: "ฟังก์ชันยอดนิยม",
+        transactions: "ธุรกรรม",
+        share: "สัดส่วน",
+      },
+      emptyTitle: "ไม่พบการโต้ตอบกับโมดูล",
+      emptyDescription: "ไม่พบการเรียกใช้โมดูลในธุรกรรมตัวอย่าง",
+      errorTitle: "ไม่สามารถโหลดการวิเคราะห์โมดูลได้",
+    },
+    counterparties: {
+      title: "คู่ธุรกรรมยอดนิยม",
+      subtitle: "ที่อยู่ที่โต้ตอบบ่อยที่สุดจาก {count} ธุรกรรมตัวอย่าง",
+      tableAriaLabel: "ตารางคู่ธุรกรรมยอดนิยม",
+      kpi: {
+        unique: "คู่ธุรกรรม",
+        uniqueTooltip: "จำนวนที่อยู่ภายนอกที่ไม่ซ้ำกันในการโอนหรือการเรียกใช้",
+        topCounterparty: "คู่ธุรกรรมสูงสุด",
+        topCounterpartyTooltip: "{count} ธุรกรรม ({share}% ของกิจกรรมตัวอย่าง)",
+        incoming: "รับเข้า",
+        incomingTooltip: "การโต้ตอบที่มีการโอนเข้าหรือผู้ส่งภายนอก",
+        outgoing: "ส่งออก",
+        outgoingTooltip: "การโต้ตอบที่มีการโอนออกที่เริ่มต้นจากบัญชีนี้",
+      },
+      columns: {
+        address: "ที่อยู่",
+        transactions: "ธุรกรรม",
+        incoming: "เข้า",
+        outgoing: "ออก",
+        share: "สัดส่วน",
+        lastActive: "ใช้งานล่าสุด",
+      },
+      emptyTitle: "ไม่พบคู่ธุรกรรม",
+      emptyDescription: "ไม่พบการโต้ตอบกับคู่ธุรกรรมภายนอกในธุรกรรมตัวอย่าง",
+      errorTitle: "ไม่สามารถโหลดการวิเคราะห์คู่ธุรกรรมได้",
+    },
+    gas: {
+      rolling30: "30 วันที่ผ่านมา",
+      rolling90: "90 วันที่ผ่านมา",
+      dailyGasTitle: "ค่าก๊าซรายวัน (APT)",
+      dailyGasSubtitle: "ค่าธรรมเนียมก๊าซจริงบนเชนต่อวันในช่วงเวลาที่เลือก",
+      dailyTxTitle: "ปริมาณธุรกรรมรายวัน",
+      dailyTxSubtitle: "ธุรกรรมผู้ใช้ที่จัดทำดัชนีต่อวันในช่วงเวลาที่เลือก",
+      txGasSourceNotice:
+        "บัญชีนี้ไม่ได้จ่ายค่าก๊าซโดยตรงในธุรกรรมตัวอย่าง จึงแสดงค่าก๊าซที่ผู้ส่งจ่ายแทน",
+      kpi: {
+        totalGas: "ค่าก๊าซรวม",
+        totalGasTooltip: "ค่าธรรมเนียมก๊าซรวมเป็น APT ในช่วงเวลาที่เลือก",
+        totalGasWithUsdTooltip:
+          "ค่าธรรมเนียมก๊าซรวมเป็น APT ในช่วงเวลาที่เลือก (≈ {usd} ตามราคา APT ปัจจุบัน)",
+        avgGas: "ก๊าซเฉลี่ย / ธุรกรรม",
+        avgGasTooltip: "ค่าธรรมเนียมก๊าซเฉลี่ยต่อธุรกรรมในช่วงเวลาที่เลือก",
+        avgGasWithUsdTooltip:
+          "ค่าธรรมเนียมก๊าซเฉลี่ยต่อธุรกรรมในช่วงเวลาที่เลือก (≈ {usd} ตามราคา APT ปัจจุบัน)",
+      },
+      errorTitle: "ไม่สามารถโหลดการวิเคราะห์ก๊าซและกิจกรรมได้",
     },
   },
 } as const satisfies MessageTree;

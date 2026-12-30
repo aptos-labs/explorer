@@ -2150,6 +2150,11 @@ export const de = {
     balanceTip: "Dieses Guthaben zeigt die Menge an APT-Token in Ihrer Wallet.",
     balanceTipWithUsd:
       "Dieses Guthaben zeigt die Menge an APT-Token in Ihrer Wallet und ihren aktuellen USD-Wert bei 1 APT = {price}.",
+    totalPortfolio: "Gesamtportfolio",
+    totalPortfolioTip:
+      "Geschätzter USD-Wert verifizierter und anerkannter Coin- und FA-Bestände. Nicht verifizierte oder gesperrte Token sowie DeFi-Positionen sind ausgeschlossen.",
+    portfolioAssetsOne: "{count} bewerteter Vermögenswert",
+    portfolioAssetsMany: "{count} bewertete Vermögenswerte",
     defiPositionsOn: "DeFi-Positionen auf",
     openPortfolioAria: "Portfolio auf {name} in neuem Tab öffnen",
     transactionCount: "{count} Transaktionen",
@@ -2421,6 +2426,9 @@ export const de = {
   accountAnalytics: {
     subTabs: {
       heatmap: "Transaktions-Heatmap",
+      modules: "Top-Module / dApps",
+      counterparties: "Top-Gegenparteien",
+      gas: "Gas & Aktivität",
     },
     subTabsAriaLabel: "Bereiche der Kontoanalysen",
     heatmap: {
@@ -2476,6 +2484,93 @@ export const de = {
       errorTitle: "Transaktions-Heatmap konnte nicht geladen werden",
       errorDescription:
         "Die Indexer-Anfrage ist fehlgeschlagen oder wurde gedrosselt. Bitte versuche es gleich erneut.",
+    },
+    modules: {
+      title: "Top-Module & dApps",
+      subtitle:
+        "Meistaufgerufene Smart Contracts in {count} kategorisierten Transaktionen",
+      tableAriaLabel: "Tabelle der Top-Module und dApps",
+      kpi: {
+        uniqueContracts: "Verträge / dApps",
+        uniqueContractsTooltip:
+          "Verschiedene Vertragsadressen in den Stichproben-Transaktionen.",
+        uniqueModules: "Eindeutige Module",
+        uniqueModulesTooltip:
+          "Verschiedene Move-Module in den Stichproben-Transaktionen.",
+        topModule: "Top-Modul / dApp",
+        topModuleTooltip:
+          "{count} Transaktionen ({share}% der kategorisierten Aktivität).",
+        categorizedTxns: "Kategorisierte Txns",
+        categorizedTxnsTooltip:
+          "Stichproben-Transaktionen mit erfasster Entry-Funktion.",
+      },
+      columns: {
+        contract: "Vertrag / dApp",
+        module: "Modul",
+        topFunction: "Top-Funktion",
+        transactions: "Txns",
+        share: "Anteil",
+      },
+      emptyTitle: "Keine Modul-Interaktionen gefunden",
+      emptyDescription:
+        "In den Stichproben-Transaktionen wurden keine Modulaufrufe gefunden.",
+      errorTitle: "Modul-Analyse konnte nicht geladen werden",
+    },
+    counterparties: {
+      title: "Top-Gegenparteien",
+      subtitle:
+        "Am häufigsten interagierende Adressen in {count} Stichproben-Transaktionen",
+      tableAriaLabel: "Tabelle der Top-Gegenparteien",
+      kpi: {
+        unique: "Gegenparteien",
+        uniqueTooltip:
+          "Verschiedene externe Adressen bei Transfers oder Aufrufen.",
+        topCounterparty: "Top-Gegenpartei",
+        topCounterpartyTooltip:
+          "{count} Transaktionen ({share}% der Stichproben-Aktivität).",
+        incoming: "Eingehend",
+        incomingTooltip:
+          "Interaktionen mit eingehenden Transfers oder externen Absendern.",
+        outgoing: "Ausgehend",
+        outgoingTooltip:
+          "Interaktionen mit ausgehenden Transfers dieses Kontos.",
+      },
+      columns: {
+        address: "Adresse",
+        transactions: "Txns",
+        incoming: "Ein",
+        outgoing: "Aus",
+        share: "Anteil",
+        lastActive: "Zuletzt aktiv",
+      },
+      emptyTitle: "Keine Gegenparteien gefunden",
+      emptyDescription:
+        "Keine externen Gegenpartei-Interaktionen in den Stichproben-Transaktionen.",
+      errorTitle: "Gegenpartei-Analyse konnte nicht geladen werden",
+    },
+    gas: {
+      rolling30: "Letzte 30 Tage",
+      rolling90: "Letzte 90 Tage",
+      dailyGasTitle: "Tägliches Gas (APT)",
+      dailyGasSubtitle:
+        "Tatsächliche On-Chain-Gasgebühren pro Tag im gewählten Zeitraum",
+      dailyTxTitle: "Tägliches Transaktionsvolumen",
+      dailyTxSubtitle:
+        "Indexierte Nutzertransaktionen pro Tag im gewählten Zeitraum",
+      txGasSourceNotice:
+        "Dieses Konto hat in der Stichprobe kein Gas direkt bezahlt; angezeigt wird das von Absendern bezahlte Gas.",
+      kpi: {
+        totalGas: "Gesamt-Gas",
+        totalGasTooltip: "Gesamte Gasgebühren in APT im gewählten Zeitraum.",
+        totalGasWithUsdTooltip:
+          "Gesamte Gasgebühren in APT im gewählten Zeitraum (≈ {usd} zum aktuellen APT-Kurs).",
+        avgGas: "Ø Gas / Tx",
+        avgGasTooltip:
+          "Durchschnittliche Gasgebühr pro Transaktion im gewählten Zeitraum.",
+        avgGasWithUsdTooltip:
+          "Durchschnittliche Gasgebühr pro Transaktion im gewählten Zeitraum (≈ {usd} zum aktuellen APT-Kurs).",
+      },
+      errorTitle: "Gas- und Aktivitätsanalyse konnte nicht geladen werden",
     },
   },
 } as const satisfies MessageTree;
