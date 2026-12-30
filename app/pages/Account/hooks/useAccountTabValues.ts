@@ -7,6 +7,7 @@ const TAB_VALUES_FULL: TabValue[] = [
   "tokens",
   "resources",
   "modules",
+  "analytics",
   "info",
 ];
 
@@ -19,6 +20,7 @@ const TAB_VALUES_MULTISIG_FULL: TabValue[] = [
   "tokens",
   "resources",
   "modules",
+  "analytics",
   "info",
 ];
 
@@ -36,6 +38,7 @@ const OBJECT_VALUES_FULL: TabValue[] = [
   "tokens",
   "resources",
   "modules",
+  "analytics",
   "info",
 ];
 

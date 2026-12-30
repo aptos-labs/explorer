@@ -579,6 +579,7 @@ export const sw = {
       multisig: "Multisig",
       resources: "Rasilimali",
       modules: "Moduli",
+      analytics: "Takwimu",
       info: "Taarifa",
     },
     block: {
@@ -2402,5 +2403,64 @@ export const sw = {
     eventCounters: "Kaunta za matukio",
     rawData: "Data ghafi ya saini nyingi",
     noResource: "Akaunti hii haina rasilimali ya saini nyingi.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Ramani ya Joto ya Miamala",
+    },
+    subTabsAriaLabel: "Sehemu za takwimu za akaunti",
+    heatmap: {
+      title: "Ramani ya Joto ya Miamala",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Chagua kipindi cha muda",
+      rolling365: "Siku 365 Zilizopita",
+      gridAriaLabel: "Ramani ya joto ya shughuli za miamala za kila siku",
+      kpi: {
+        transactions: "Miamala",
+        transactionsTooltip:
+          "Miamala iliyorekodiwa katika kipindi kilichochaguliwa kutoka sampuli ya historia ya akaunti.",
+        activeDays: "Siku Hai",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Siku za kalenda zenye angalau muamala mmoja katika kipindi kilichochaguliwa.",
+        peakDay: "Siku ya Kilele",
+        peakDayTooltip:
+          "Idadi ya juu zaidi ya miamala katika siku moja ndani ya kipindi kilichochaguliwa ({date}).",
+        peakDayEmptyTooltip: "Hakuna miamala katika kipindi kilichochaguliwa.",
+        longestStreak: "Mfululizo Mrefu Zaidi",
+        streakDaysOne: "Siku {count}",
+        streakDaysMany: "Siku {count}",
+        streakTooltip:
+          "Mfululizo mrefu zaidi wa siku hai mfululizo katika kipindi hiki. Mfululizo wa sasa: {current}.",
+      },
+      cell: {
+        noTxns: "Hakuna miamala",
+        oneTxn: "Muamala {count}",
+        manyTxns: "Miamala {count}",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Chache",
+        more: "Zaidi",
+        levelZero: "Miamala 0",
+        levelSingle: "Miamala {count}",
+        levelRange: "Miamala {min}–{max}",
+      },
+      inspectHint: "Weka kishale au lenga siku yoyote kuona idadi ya miamala",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Inaonyesha miamala {count} ya hivi karibuni ({start} – {end}). Shughuli za zamani nje ya sampuli hii hazijajumuishwa.",
+      partialErrorNotice:
+        "Inaonyesha miamala {count} ya hivi karibuni ({start} – {end}). Historia zaidi haikuweza kupakiwa sasa hivi.",
+      emptyTitle: "Hakuna shughuli za miamala",
+      emptyDescription:
+        "Akaunti hii haina miamala ya mtumiaji iliyoorodheshwa ya kuonyesha kwenye ramani ya joto.",
+      unsupportedTitle: "Kiorodheshaji hakipatikani kwenye mtandao huu",
+      unsupportedDescription:
+        "Takwimu za akaunti zinahitaji Aptos Indexer GraphQL API, ambayo haijawashwa kwenye mtandao huu.",
+      errorTitle: "Imeshindwa kupakia ramani ya joto ya miamala",
+      errorDescription:
+        "Ombi la kiorodheshaji limeshindwa au limezuiwa kwa kiwango. Jaribu tena baada ya muda mfupi.",
+    },
   },
 } as const satisfies MessageTree;

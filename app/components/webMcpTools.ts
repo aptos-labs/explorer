@@ -161,7 +161,7 @@ export function buildWebMcpTools(navigate: NavigateFn): WebMCPTool[] {
       name: "open_account",
       title: "Open account",
       description:
-        "Open the Aptos Explorer account page for a given 0x-prefixed address or ANS .apt name. Optional tab selects the account view (transactions, coins, tokens, resources, modules, info, multisig).",
+        "Open the Aptos Explorer account page for a given 0x-prefixed address or ANS .apt name. Optional tab selects the account view (transactions, coins, tokens, resources, modules, analytics, info, multisig).",
       inputSchema: {
         type: "object",
         required: ["address"],
@@ -179,6 +179,7 @@ export function buildWebMcpTools(navigate: NavigateFn): WebMCPTool[] {
               "tokens",
               "resources",
               "modules",
+              "analytics",
               "multisig",
               "info",
             ],

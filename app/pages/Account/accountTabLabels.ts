@@ -18,6 +18,8 @@ export function getAccountTabHeadLabel(
       return t("tabs.account.resources");
     case "modules":
       return t("tabs.account.modules");
+    case "analytics":
+      return t("tabs.account.analytics");
     case "multisig":
       return t("tabs.account.multisig");
     case "info":

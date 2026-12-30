@@ -14,7 +14,7 @@ Canonical URL templates for [Aptos Explorer](https://explorer.aptoslabs.com). Al
 - **Transaction**: `/txn/{version}` or `/txn/{hash}`
   - Tabs: `/txn/{id}/overview`, `/events`, `/payload`, `/modules` (when applicable), `/changes`, `/balanceChange`, `/payments` (when a payment is identified), `/trace`
 - **Account**: `/account/{address}` (redirects to `/transactions`)
-  - Tabs: `/transactions`, `/coins`, `/tokens`, `/resources`, `/modules`, `/multisig`, `/info`
+  - Tabs: `/transactions`, `/coins`, `/tokens`, `/resources`, `/modules`, `/analytics`, `/multisig`, `/info`
   - Modules: `/modules/packages`, `/modules/code/{moduleName}`, `/modules/run/{moduleName}/{functionName}`, `/modules/view/{moduleName}/{functionName}`
 - **Block**: `/block/{height}`; tabs `/overview`, `/transactions`
 - **Validators list**: `/validators/all` | `/validators/delegation`
@@ -22,7 +22,7 @@ Canonical URL templates for [Aptos Explorer](https://explorer.aptoslabs.com). Al
 - **Coin**: `/coin/{type}` (e.g. `/coin/0x1::aptos_coin::AptosCoin`); tabs `/info`, `/transactions`, `/holders`
 - **Fungible asset**: `/fungible_asset/{address}`; tabs `/info`, `/transactions`, `/holders`
 - **NFT token (Digital Asset v2)**: `/token/{tokenId}`; tabs `/overview`, `/activities`
-- **Move object**: `/object/{address}`; tabs `/info`, `/transactions`, `/coins`, `/tokens`, `/resources`, `/modules`
+- **Move object**: `/object/{address}`; tabs `/info`, `/transactions`, `/coins`, `/tokens`, `/resources`, `/modules`, `/analytics`
 - **Releases hub**: `/releases` (redirects to default tab `networks`); tabs `/releases/networks`, `/releases/aips`, `/releases/sdks`
   - `/releases/networks` — live network deployment status, `aptos-node` git commit/version per chain, and a "Feature Flags by Network" comparison table
   - `/releases/aips` — Aptos Improvement Proposals index sourced from `aptos-foundation/AIPs`

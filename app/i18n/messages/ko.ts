@@ -574,6 +574,7 @@ export const ko = {
       multisig: "멀티시그",
       resources: "리소스",
       modules: "모듈",
+      analytics: "분석",
       info: "정보",
     },
     block: {
@@ -2338,5 +2339,64 @@ export const ko = {
     eventCounters: "이벤트 카운터",
     rawData: "원시 멀티시그 데이터",
     noResource: "이 계정에는 멀티시그 리소스가 없습니다.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "트랜잭션 히트맵",
+    },
+    subTabsAriaLabel: "계정 분석 섹션",
+    heatmap: {
+      title: "트랜잭션 히트맵",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "기간 선택",
+      rolling365: "최근 365일",
+      gridAriaLabel: "일별 트랜잭션 활동 히트맵",
+      kpi: {
+        transactions: "트랜잭션",
+        transactionsTooltip:
+          "수집된 계정 내역 중 선택한 기간에 기록된 트랜잭션 수입니다.",
+        activeDays: "활성 일수",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "선택한 기간 중 트랜잭션이 1건 이상 발생한 달력 일수입니다.",
+        peakDay: "최고 활동일",
+        peakDayTooltip:
+          "선택한 기간에서 하루 트랜잭션 수가 가장 많았던 날({date})입니다.",
+        peakDayEmptyTooltip: "선택한 기간에 트랜잭션이 없습니다.",
+        longestStreak: "최장 연속 활동",
+        streakDaysOne: "{count}일",
+        streakDaysMany: "{count}일",
+        streakTooltip:
+          "이 기간에서 가장 긴 연속 활성 일수입니다. 현재 연속 기록: {current}.",
+      },
+      cell: {
+        noTxns: "트랜잭션 없음",
+        oneTxn: "트랜잭션 {count}건",
+        manyTxns: "트랜잭션 {count}건",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "적음",
+        more: "많음",
+        levelZero: "트랜잭션 0건",
+        levelSingle: "트랜잭션 {count}건",
+        levelRange: "트랜잭션 {min}–{max}건",
+      },
+      inspectHint: "날짜에 마우스를 올리거나 포커스해 트랜잭션 수를 확인하세요",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "최근 {count}건의 트랜잭션을 표시합니다({start} – {end}). 이 샘플 이전의 오래된 활동은 포함되지 않습니다.",
+      partialErrorNotice:
+        "최근 {count}건의 트랜잭션을 표시합니다({start} – {end}). 지금은 추가 내역을 불러올 수 없습니다.",
+      emptyTitle: "트랜잭션 활동 없음",
+      emptyDescription:
+        "이 계정에는 히트맵에 표시할 색인된 사용자 트랜잭션이 없습니다.",
+      unsupportedTitle: "이 네트워크에서는 인덱서를 사용할 수 없습니다",
+      unsupportedDescription:
+        "계정 분석에는 Aptos Indexer GraphQL API가 필요하지만 이 네트워크에서는 활성화되어 있지 않습니다.",
+      errorTitle: "트랜잭션 히트맵을 불러올 수 없습니다",
+      errorDescription:
+        "인덱서 요청이 실패했거나 속도 제한에 도달했습니다. 잠시 후 다시 시도하세요.",
+    },
   },
 } as const satisfies MessageTree;

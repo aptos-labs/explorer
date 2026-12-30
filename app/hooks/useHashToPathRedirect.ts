@@ -21,6 +21,7 @@ const ROUTE_TABS: Record<string, Set<string>> = {
     "multisig",
     "resources",
     "modules",
+    "analytics",
     "info",
   ]),
   "/object/": new Set([
@@ -29,6 +30,7 @@ const ROUTE_TABS: Record<string, Set<string>> = {
     "tokens",
     "resources",
     "modules",
+    "analytics",
     "info",
   ]),
   // /txn/:hashOrVersion

@@ -565,6 +565,7 @@ export const zhHant = {
       multisig: "多簽",
       resources: "資源",
       modules: "模組",
+      analytics: "分析",
       info: "資訊",
     },
     block: {
@@ -2251,5 +2252,59 @@ export const zhHant = {
     eventCounters: "事件計數器",
     rawData: "原始多重簽章資料",
     noResource: "此帳戶沒有多重簽章資源。",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "交易熱力圖",
+    },
+    subTabsAriaLabel: "帳戶分析區段",
+    heatmap: {
+      title: "交易熱力圖",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "選擇時間範圍",
+      rolling365: "過去 365 天",
+      gridAriaLabel: "每日交易活動熱力圖",
+      kpi: {
+        transactions: "交易數",
+        transactionsTooltip: "所選時間視窗內從已取樣帳戶歷史記錄統計的交易數。",
+        activeDays: "活躍天數",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip: "所選時間視窗內至少包含一筆交易的日曆天數。",
+        peakDay: "峰值單日",
+        peakDayTooltip: "所選時間視窗內的單日最高交易數（{date}）。",
+        peakDayEmptyTooltip: "所選時間視窗內無交易記錄。",
+        longestStreak: "最長連續活躍",
+        streakDaysOne: "{count} 天",
+        streakDaysMany: "{count} 天",
+        streakTooltip:
+          "此時間視窗內最長的連續活躍天數。目前連續活躍：{current}。",
+      },
+      cell: {
+        noTxns: "無交易",
+        oneTxn: "{count} 筆交易",
+        manyTxns: "{count} 筆交易",
+        ariaLabel: "{date}：{activity}",
+      },
+      legend: {
+        less: "少",
+        more: "多",
+        levelZero: "0 筆交易",
+        levelSingle: "{count} 筆交易",
+        levelRange: "{min}–{max} 筆交易",
+      },
+      inspectHint: "將游標移至或聚焦任一日期以檢視交易數量",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "目前顯示最近 {count} 筆交易（{start} – {end}）。超出此樣本範圍的較早活動未包含在內。",
+      partialErrorNotice:
+        "目前顯示最近 {count} 筆交易（{start} – {end}）。目前無法載入更多歷史記錄。",
+      emptyTitle: "無交易活動",
+      emptyDescription: "此帳戶在索引器中沒有可顯示於熱力圖上的使用者交易。",
+      unsupportedTitle: "此網路無法使用索引器",
+      unsupportedDescription:
+        "帳戶分析需要 Aptos 索引器 GraphQL API，但此網路未啟用該服務。",
+      errorTitle: "無法載入交易熱力圖",
+      errorDescription: "索引器請求失敗或達到速率限制，請稍後再試。",
+    },
   },
 } as const satisfies MessageTree;

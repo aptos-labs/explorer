@@ -579,6 +579,7 @@ export const ru = {
       multisig: "Мультиподпись",
       resources: "Ресурсы",
       modules: "Модули",
+      analytics: "Аналитика",
       info: "Сведения",
     },
     block: {
@@ -2372,5 +2373,65 @@ export const ru = {
     eventCounters: "Счётчики событий",
     rawData: "Сырые данные мультиподписи",
     noResource: "У этого счёта нет ресурса мультиподписи.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Тепловая карта транзакций",
+    },
+    subTabsAriaLabel: "Разделы аналитики аккаунта",
+    heatmap: {
+      title: "Тепловая карта транзакций",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Выбрать период",
+      rolling365: "Последние 365 дней",
+      gridAriaLabel: "Тепловая карта ежедневной активности транзакций",
+      kpi: {
+        transactions: "Транзакции",
+        transactionsTooltip:
+          "Транзакции, зафиксированные в выбранном периоде из загруженной выборки истории аккаунта.",
+        activeDays: "Активные дни",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Календарные дни с хотя бы одной транзакцией в выбранном периоде.",
+        peakDay: "Пиковый день",
+        peakDayTooltip:
+          "Максимальное число транзакций за один день в выбранном периоде ({date}).",
+        peakDayEmptyTooltip: "Нет транзакций в выбранном периоде.",
+        longestStreak: "Самая длинная серия",
+        streakDaysOne: "{count} день",
+        streakDaysMany: "{count} дн.",
+        streakTooltip:
+          "Наибольшее число последовательных активных дней за период. Текущая серия: {current}.",
+      },
+      cell: {
+        noTxns: "Нет транзакций",
+        oneTxn: "{count} транзакция",
+        manyTxns: "{count} транз.",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Меньше",
+        more: "Больше",
+        levelZero: "0 транзакций",
+        levelSingle: "{count} транз.",
+        levelRange: "{min}–{max} транз.",
+      },
+      inspectHint:
+        "Наведите курсор или выберите день, чтобы увидеть число транзакций",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Показаны последние {count} транзакций ({start} – {end}). Более ранняя активность за пределами выборки не включена.",
+      partialErrorNotice:
+        "Показано {count} последних транзакций ({start} – {end}). Не удалось загрузить дополнительную историю.",
+      emptyTitle: "Нет транзакционной активности",
+      emptyDescription:
+        "У этого аккаунта нет проиндексированных пользовательских транзакций для отображения на тепловой карте.",
+      unsupportedTitle: "Индексатор недоступен в этой сети",
+      unsupportedDescription:
+        "Для аналитики аккаунта требуется GraphQL API индексатора Aptos, который не включён в этой сети.",
+      errorTitle: "Не удалось загрузить тепловую карту",
+      errorDescription:
+        "Запрос к индексатору завершился ошибкой или превысил лимит запросов. Повторите попытку позже.",
+    },
   },
 } as const satisfies MessageTree;

@@ -580,6 +580,7 @@ export const nl = {
       multisig: "Multisig",
       resources: "Resources",
       modules: "Modules",
+      analytics: "Statistieken",
       info: "Info",
     },
     block: {
@@ -2405,5 +2406,65 @@ export const nl = {
     eventCounters: "Eventtellers",
     rawData: "Ruwe multisig-gegevens",
     noResource: "Dit account heeft geen multisig-resource.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Transactie-heatmap",
+    },
+    subTabsAriaLabel: "Secties voor accountstatistieken",
+    heatmap: {
+      title: "Transactie-heatmap",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Selecteer periode",
+      rolling365: "Laatste 365 dagen",
+      gridAriaLabel: "Heatmap van dagelijkse transactieactiviteit",
+      kpi: {
+        transactions: "Transacties",
+        transactionsTooltip:
+          "Transacties geregistreerd binnen de gekozen periode uit de opgehaalde accountgeschiedenis.",
+        activeDays: "Actieve dagen",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Kalenderdagen met minstens één transactie in de gekozen periode.",
+        peakDay: "Piekdag",
+        peakDayTooltip:
+          "Hoogste aantal transacties op één dag binnen de gekozen periode ({date}).",
+        peakDayEmptyTooltip: "Geen transacties in de gekozen periode.",
+        longestStreak: "Langste reeks",
+        streakDaysOne: "{count} dag",
+        streakDaysMany: "{count} dagen",
+        streakTooltip:
+          "Langste reeks opeenvolgende actieve dagen in deze periode. Huidige reeks: {current}.",
+      },
+      cell: {
+        noTxns: "Geen transacties",
+        oneTxn: "{count} transactie",
+        manyTxns: "{count} transacties",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Minder",
+        more: "Meer",
+        levelZero: "0 transacties",
+        levelSingle: "{count} transacties",
+        levelRange: "{min}–{max} transacties",
+      },
+      inspectHint:
+        "Beweeg over of focus op een dag om het aantal transacties te bekijken",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Toont de meest recente {count} transacties ({start} – {end}). Oudere activiteit buiten deze steekproef is niet opgenomen.",
+      partialErrorNotice:
+        "Toont {count} recente transacties ({start} – {end}). Extra geschiedenis kon nu niet worden geladen.",
+      emptyTitle: "Geen transactieactiviteit",
+      emptyDescription:
+        "Dit account heeft geen geïndexeerde gebruikerstransacties om op de heatmap te tonen.",
+      unsupportedTitle: "Indexer niet beschikbaar op dit netwerk",
+      unsupportedDescription:
+        "Accountstatistieken vereisen de Aptos Indexer GraphQL API, die niet is ingeschakeld voor dit netwerk.",
+      errorTitle: "Transactie-heatmap laden mislukt",
+      errorDescription:
+        "De indexer-aanvraag is mislukt of beperkt. Probeer het over een moment opnieuw.",
+    },
   },
 } as const satisfies MessageTree;

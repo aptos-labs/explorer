@@ -568,6 +568,7 @@ export const am = {
       multisig: "ሙልቲሲግ",
       resources: "ምንጮች",
       modules: "ሞዱሎች",
+      analytics: "ትንታኔ",
       info: "መረጃ",
     },
     block: {
@@ -2267,5 +2268,61 @@ export const am = {
     eventCounters: "የክስተት ቆጣሪዎች",
     rawData: "ጥሬ የብዙ ፊርማ ውሂብ",
     noResource: "ይህ መለያ የብዙ ፊርማ ሀብት የለውም።",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "የግብይት ሙቀት ካርታ",
+    },
+    subTabsAriaLabel: "የመለያ ትንታኔ ክፍሎች",
+    heatmap: {
+      title: "የግብይት ሙቀት ካርታ",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "የጊዜ ክልል ይምረጡ",
+      rolling365: "ያለፉት 365 ቀናት",
+      gridAriaLabel: "የዕለታዊ የግብይት እንቅስቃሴ ሙቀት ካርታ",
+      kpi: {
+        transactions: "ግብይቶች",
+        transactionsTooltip: "ከተወሰደው የመለያ ታሪክ ናሙና በተመረጠው ክልል ውስጥ የተመዘገቡ ግብይቶች።",
+        activeDays: "ንቁ ቀናት",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "በተመረጠው ክልል ውስጥ ቢያንስ አንድ ግብይት የተፈጸመባቸው የቀን መቁጠሪያ ቀናት።",
+        peakDay: "ከፍተኛው ቀን",
+        peakDayTooltip:
+          "በተመረጠው ክልል ውስጥ በአንድ ቀን የተመዘገበ ከፍተኛ የግብይት ብዛት ({date})።",
+        peakDayEmptyTooltip: "በተመረጠው ክልል ውስጥ ምንም ግብይት የለም።",
+        longestStreak: "ረጅሙ ተከታታይ ቀናት",
+        streakDaysOne: "{count} ቀን",
+        streakDaysMany: "{count} ቀናት",
+        streakTooltip: "በዚህ ክልል ውስጥ ረጅሙ ተከታታይ ንቁ ቀናት። የአሁኑ ተከታታይ: {current}።",
+      },
+      cell: {
+        noTxns: "ምንም ግብይት የለም",
+        oneTxn: "{count} ግብይት",
+        manyTxns: "{count} ግብይቶች",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "ያነሰ",
+        more: "የበለጠ",
+        levelZero: "0 ግብይቶች",
+        levelSingle: "{count} ግብይቶች",
+        levelRange: "{min}–{max} ግብይቶች",
+      },
+      inspectHint: "የግብይት ብዛት ለማየት በአንድ ቀን ላይ ያንዣብቡ ወይም ይምረጡ",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "የቅርብ ጊዜ {count} ግብይቶችን በማሳየት ላይ ({start} – {end})። ከዚህ ናሙና በፊት ያለው የቆየ እንቅስቃሴ አልተካተተም።",
+      partialErrorNotice:
+        "{count} የቅርብ ጊዜ ግብይቶችን በማሳየት ላይ ({start} – {end})። ተጨማሪ ታሪክ አሁን መጫን አልተቻለም።",
+      emptyTitle: "የግብይት እንቅስቃሴ የለም",
+      emptyDescription: "ይህ መለያ በሙቀት ካርታው ላይ የሚታይ የተመዘገበ የተጠቃሚ ግብይት የለውም።",
+      unsupportedTitle: "በዚህ አውታረ መረብ ላይ ኢንዴክሰር አይገኝም",
+      unsupportedDescription:
+        "የመለያ ትንታኔ Aptos Indexer GraphQL API ያስፈልገዋል፤ ይህ በዚህ አውታረ መረብ ላይ አልነቃም።",
+      errorTitle: "የግብይት ሙቀት ካርታውን መጫን አልተቻለም",
+      errorDescription:
+        "የኢንዴክሰር ጥያቄው አልተሳካም ወይም በፍጥነት ተገድቧል። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
+    },
   },
 } as const satisfies MessageTree;

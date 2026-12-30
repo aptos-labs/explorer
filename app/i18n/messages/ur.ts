@@ -577,6 +577,7 @@ export const ur = {
       multisig: "ملٹی سگ",
       resources: "ریسورسز",
       modules: "ماڈیولز",
+      analytics: "تجزیات",
       info: "معلومات",
     },
     block: {
@@ -2336,5 +2337,65 @@ export const ur = {
     eventCounters: "ایونٹ کاؤنٹرز",
     rawData: "خام ملٹی سگ ڈیٹا",
     noResource: "اس اکاؤنٹ کے پاس ملٹی سگ ریسورس نہیں ہے۔",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "ٹرانزیکشن ہیٹ میپ",
+    },
+    subTabsAriaLabel: "اکاؤنٹ تجزیات کے حصے",
+    heatmap: {
+      title: "ٹرانزیکشن ہیٹ میپ",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "وقت کا دورانیہ منتخب کریں",
+      rolling365: "گزشتہ 365 دن",
+      gridAriaLabel: "روزانہ ٹرانزیکشن سرگرمی کا ہیٹ میپ",
+      kpi: {
+        transactions: "ٹرانزیکشنز",
+        transactionsTooltip:
+          "اکاؤنٹ کے نمونہ ریکارڈ میں منتخب مدت کے دوران درج ٹرانزیکشنز۔",
+        activeDays: "فعال دن",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "منتخب مدت میں وہ کیلنڈر دن جن میں کم از کم ایک ٹرانزیکشن ہوئی۔",
+        peakDay: "عروج کا دن",
+        peakDayTooltip:
+          "منتخب مدت میں ایک دن میں سب سے زیادہ ٹرانزیکشنز ({date})۔",
+        peakDayEmptyTooltip: "منتخب مدت میں کوئی ٹرانزیکشن نہیں۔",
+        longestStreak: "طویل ترین تسلسل",
+        streakDaysOne: "{count} دن",
+        streakDaysMany: "{count} دن",
+        streakTooltip:
+          "اس مدت میں مسلسل فعال دنوں کا سب سے طویل سلسلہ۔ موجودہ تسلسل: {current}۔",
+      },
+      cell: {
+        noTxns: "کوئی ٹرانزیکشن نہیں",
+        oneTxn: "{count} ٹرانزیکشن",
+        manyTxns: "{count} ٹرانزیکشنز",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "کم",
+        more: "زیادہ",
+        levelZero: "0 ٹرانزیکشنز",
+        levelSingle: "{count} ٹرانزیکشنز",
+        levelRange: "{min}–{max} ٹرانزیکشنز",
+      },
+      inspectHint:
+        "ٹرانزیکشن کی تعداد دیکھنے کے لیے کسی دن پر ہوور یا فوکس کریں",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "تازہ ترین {count} ٹرانزیکشنز دکھائی جا رہی ہیں ({start} – {end})۔ اس نمونے سے پہلے کی سرگرمی شامل نہیں ہے۔",
+      partialErrorNotice:
+        "{count} حالیہ ٹرانزیکشنز دکھائی جا رہی ہیں ({start} – {end})۔ فی الحال مزید ریکارڈ لوڈ نہیں ہو سکا۔",
+      emptyTitle: "کوئی ٹرانزیکشن سرگرمی نہیں",
+      emptyDescription:
+        "اس اکاؤنٹ میں ہیٹ میپ پر دکھانے کے لیے کوئی انڈیکس شدہ صارف ٹرانزیکشن نہیں ہے۔",
+      unsupportedTitle: "اس نیٹ ورک پر انڈیکسر دستیاب نہیں",
+      unsupportedDescription:
+        "اکاؤنٹ تجزیات کے لیے Aptos Indexer GraphQL API درکار ہے، جو اس نیٹ ورک پر فعال نہیں ہے۔",
+      errorTitle: "ٹرانزیکشن ہیٹ میپ لوڈ نہیں ہو سکا",
+      errorDescription:
+        "انڈیکسر کی درخواست ناکام ہو گئی یا حد سے تجاوز کر گئی۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+    },
   },
 } as const satisfies MessageTree;

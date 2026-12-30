@@ -1,0 +1,325 @@
+// @vitest-environment jsdom
+// Covers FEAT-ACCOUNT-015 — Account Analytics tab & Transaction Heatmap UI
+import {createTheme, ThemeProvider} from "@mui/material/styles";
+import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import type {ReactNode} from "react";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import type {AccountTransactionHeatmapData} from "../../../../api/hooks/useGetAccountTransactionHeatmap";
+import getDesignTokens from "../../../../themes/theme";
+import AnalyticsTab from "./index";
+
+const mockUseGetIsGraphqlClientSupported = vi.fn<() => boolean>();
+const mockUseGetAccountTransactionHeatmap = vi.fn();
+
+vi.mock("../../../../api/hooks/useGraphqlClient", () => ({
+  useGetIsGraphqlClientSupported: () => mockUseGetIsGraphqlClientSupported(),
+}));
+
+vi.mock("../../../../api/hooks/useGetAccountTransactionHeatmap", () => ({
+  useGetAccountTransactionHeatmap: (...args: unknown[]) =>
+    mockUseGetAccountTransactionHeatmap(...args),
+}));
+
+const lightTheme = createTheme(getDesignTokens("light"));
+const darkTheme = createTheme(getDesignTokens("dark"));
+
+function renderWithTheme(ui: ReactNode, mode: "light" | "dark" = "light") {
+  return render(
+    <ThemeProvider theme={mode === "dark" ? darkTheme : lightTheme}>
+      {ui}
+    </ThemeProvider>,
+  );
+}
+
+describe("FEAT-ACCOUNT-015 — AnalyticsTab & TransactionHeatmap", () => {
+  const sampleAddress =
+    "0x0000000000000000000000000000000000000000000000000000000000000001";
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-29T15:00:00Z"));
+    mockUseGetIsGraphqlClientSupported.mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    mockUseGetIsGraphqlClientSupported.mockReset();
+    mockUseGetAccountTransactionHeatmap.mockReset();
+  });
+
+  it("renders indexer-unavailable notice when GraphQL is not supported", () => {
+    mockUseGetIsGraphqlClientSupported.mockReturnValue(false);
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />);
+
+    expect(
+      screen.getByText("Indexer unavailable on this network"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/requires the Aptos Indexer GraphQL API/i),
+    ).toBeTruthy();
+  });
+
+  it("renders loading skeleton while heatmap transactions are fetching", () => {
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />);
+
+    // Sub-tab is visible while data loads
+    expect(screen.getByRole("tab", {name: "Transaction Heatmap"})).toBeTruthy();
+    // Grid not rendered until data arrives
+    expect(screen.queryByRole("grid")).toBeNull();
+  });
+
+  it("renders error state and triggers refetch on retry click", () => {
+    const refetch = vi.fn().mockResolvedValue(undefined);
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch,
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />);
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.getByText("Unable to load transaction heatmap")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try Again"}));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders empty state when account has zero transactions", () => {
+    const data: AccountTransactionHeatmapData = {
+      transactions: [],
+      isTruncated: false,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />);
+
+    expect(screen.getByText("No transaction activity")).toBeTruthy();
+  });
+
+  it("renders KPIs, calendar heatmap grid, tooltips, keyboard nav, and legend in dark & light mode", () => {
+    const data: AccountTransactionHeatmapData = {
+      transactions: [
+        {version: 10, timestampMs: Date.parse("2026-12-29T10:00:00Z")},
+        {version: 9, timestampMs: Date.parse("2026-12-29T09:00:00Z")},
+        {version: 8, timestampMs: Date.parse("2026-12-28T10:00:00Z")},
+        {version: 7, timestampMs: Date.parse("2026-06-15T12:00:00Z")},
+        {version: 6, timestampMs: Date.parse("2026-06-15T13:00:00Z")},
+        {version: 5, timestampMs: Date.parse("2026-06-15T14:00:00Z")},
+      ],
+      isTruncated: false,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />, "dark");
+
+    // Sub-tab + heading
+    expect(screen.getByRole("tab", {name: "Transaction Heatmap"})).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {name: "Transaction Heatmap"}),
+    ).toBeTruthy();
+
+    // KPI values
+    expect(screen.getByText("6")).toBeTruthy(); // Total transactions
+    expect(screen.getByText("3 / 365")).toBeTruthy(); // Active days
+    expect(screen.getByText("3")).toBeTruthy(); // Peak day count
+    expect(screen.getByText("2 days")).toBeTruthy(); // Longest streak
+
+    // Grid has 365 focusable gridcells
+    const grid = screen.getByRole("grid", {
+      name: "Daily transaction activity heatmap",
+    });
+    expect(grid).toBeTruthy();
+    const cells = screen.getAllByRole("gridcell");
+    expect(cells).toHaveLength(365);
+
+    // Inspect a populated day cell via click + keyboard arrow nav
+    const dec29Cell = cells.find(
+      (el) => el.getAttribute("data-date") === "2026-12-29",
+    );
+    expect(dec29Cell).toBeTruthy();
+    expect(dec29Cell?.getAttribute("data-count")).toBe("2");
+
+    fireEvent.click(dec29Cell!);
+    expect(dec29Cell?.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(/2 transactions/i)).toBeTruthy();
+
+    // ArrowUp moves focus to Dec 28
+    dec29Cell!.focus();
+    fireEvent.keyDown(dec29Cell!, {key: "ArrowUp"});
+    expect(document.activeElement?.getAttribute("data-date")).toBe(
+      "2026-12-28",
+    );
+
+    // Legend labels
+    expect(screen.getByText("Less")).toBeTruthy();
+    expect(screen.getByText("More")).toBeTruthy();
+  });
+
+  it("displays bounded sampling disclosure when account history is truncated", () => {
+    const data: AccountTransactionHeatmapData = {
+      transactions: [
+        {version: 2500, timestampMs: Date.parse("2026-12-29T10:00:00Z")},
+        {version: 1, timestampMs: Date.parse("2026-11-01T10:00:00Z")},
+      ],
+      isTruncated: true,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />);
+
+    expect(
+      screen.getByText(
+        /Showing the most recent 2 transactions.*Older activity beyond this sample is not included/i,
+      ),
+    ).toBeTruthy();
+  });
+
+  it("displays partial-error disclosure when a follow-up batch fails", () => {
+    const data: AccountTransactionHeatmapData = {
+      transactions: [
+        {version: 500, timestampMs: Date.parse("2026-12-29T10:00:00Z")},
+        {version: 1, timestampMs: Date.parse("2026-12-20T10:00:00Z")},
+      ],
+      isTruncated: true,
+      isPartialError: true,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />);
+
+    expect(
+      screen.getByText(/Additional history could not be loaded right now/i),
+    ).toBeTruthy();
+  });
+
+  it("renders skeleton when address is not yet resolved", () => {
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address="" />);
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(screen.queryByRole("tab")).toBeNull();
+  });
+
+  it("supports hover/focus tooltips, full keyboard navigation, toggle deselect, and range switching", () => {
+    const data: AccountTransactionHeatmapData = {
+      transactions: [
+        {version: 20, timestampMs: Date.parse("2026-12-29T10:00:00Z")},
+        {version: 19, timestampMs: Date.parse("2026-12-20T10:00:00Z")},
+        {version: 18, timestampMs: Date.parse("2025-07-04T12:00:00Z")},
+      ],
+      isTruncated: false,
+      isPartialError: false,
+      maxTransactions: 2500,
+    };
+    mockUseGetAccountTransactionHeatmap.mockReturnValue({
+      data,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderWithTheme(<AnalyticsTab address={sampleAddress} />, "light");
+
+    const grid = screen.getByRole("grid");
+    const cells = screen.getAllByRole("gridcell");
+    const dec29Cell = cells.find(
+      (el) => el.getAttribute("data-date") === "2026-12-29",
+    )!;
+
+    // Hover opens tooltip and updates live readout; mouseleave clears it
+    fireEvent.mouseEnter(dec29Cell);
+    expect(screen.getByRole("tooltip")).toBeTruthy();
+    expect(screen.getAllByText(/1 transaction/i).length).toBeGreaterThan(0);
+    fireEvent.mouseLeave(grid);
+
+    // Focus/blur + ArrowLeft/ArrowRight/ArrowDown/Home/End navigation
+    dec29Cell.focus();
+    fireEvent.focus(dec29Cell);
+    fireEvent.keyDown(dec29Cell, {key: "ArrowLeft"});
+    expect(document.activeElement?.getAttribute("data-date")).toBe(
+      "2026-12-22",
+    );
+    fireEvent.keyDown(document.activeElement!, {key: "ArrowRight"});
+    expect(document.activeElement?.getAttribute("data-date")).toBe(
+      "2026-12-29",
+    );
+    fireEvent.keyDown(document.activeElement!, {key: "Home"});
+    expect(document.activeElement?.getAttribute("data-date")).toBe(
+      "2025-12-30",
+    );
+    fireEvent.keyDown(document.activeElement!, {key: "ArrowDown"});
+    expect(document.activeElement?.getAttribute("data-date")).toBe(
+      "2025-12-31",
+    );
+    fireEvent.keyDown(document.activeElement!, {key: "End"});
+    expect(document.activeElement?.getAttribute("data-date")).toBe(
+      "2026-12-29",
+    );
+    fireEvent.blur(dec29Cell);
+
+    // Click selects and second click deselects
+    fireEvent.click(dec29Cell);
+    expect(dec29Cell.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(dec29Cell);
+    expect(dec29Cell.getAttribute("aria-pressed")).toBe("false");
+
+    // Switch range to calendar year 2025
+    const selectButton = screen.getByRole("combobox");
+    fireEvent.mouseDown(selectButton);
+    fireEvent.click(screen.getByRole("option", {name: "2025"}));
+    expect(screen.getByText("1 / 365")).toBeTruthy();
+
+    // Switch back to Last 365 Days
+    fireEvent.mouseDown(screen.getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", {name: "Last 365 Days"}));
+    expect(screen.getByText("2 / 365")).toBeTruthy();
+  });
+});

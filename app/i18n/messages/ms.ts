@@ -580,6 +580,7 @@ export const ms = {
       multisig: "Multisig",
       resources: "Sumber",
       modules: "Modul",
+      analytics: "Analitik",
       info: "Maklumat",
     },
     block: {
@@ -2381,5 +2382,65 @@ export const ms = {
     eventCounters: "Pembilang peristiwa",
     rawData: "Data multisig mentah",
     noResource: "Akaun ini tidak mempunyai sumber multisig.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Peta Haba Transaksi",
+    },
+    subTabsAriaLabel: "Bahagian analitik akaun",
+    heatmap: {
+      title: "Peta Haba Transaksi",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Pilih julat masa",
+      rolling365: "365 Hari Lalu",
+      gridAriaLabel: "Peta haba aktiviti transaksi harian",
+      kpi: {
+        transactions: "Transaksi",
+        transactionsTooltip:
+          "Transaksi yang direkodkan dalam julat dipilih daripada sampel sejarah akaun.",
+        activeDays: "Hari Aktif",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Hari kalendar dengan sekurang-kurangnya satu transaksi dalam julat dipilih.",
+        peakDay: "Hari Puncak",
+        peakDayTooltip:
+          "Bilangan transaksi tertinggi dalam sehari bagi julat dipilih ({date}).",
+        peakDayEmptyTooltip: "Tiada transaksi dalam julat dipilih.",
+        longestStreak: "Rentetan Terpanjang",
+        streakDaysOne: "{count} hari",
+        streakDaysMany: "{count} hari",
+        streakTooltip:
+          "Rentetan hari aktif berturut-turut terpanjang dalam julat ini. Rentetan semasa: {current}.",
+      },
+      cell: {
+        noTxns: "Tiada transaksi",
+        oneTxn: "{count} transaksi",
+        manyTxns: "{count} transaksi",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Kurang",
+        more: "Lebih",
+        levelZero: "0 transaksi",
+        levelSingle: "{count} transaksi",
+        levelRange: "{min}–{max} transaksi",
+      },
+      inspectHint:
+        "Tuding atau fokus pada hari untuk melihat bilangan transaksi",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Memaparkan {count} transaksi terkini ({start} – {end}). Aktiviti lebih lama di luar sampel ini tidak disertakan.",
+      partialErrorNotice:
+        "Memaparkan {count} transaksi terkini ({start} – {end}). Sejarah tambahan tidak dapat dimuatkan buat masa ini.",
+      emptyTitle: "Tiada aktiviti transaksi",
+      emptyDescription:
+        "Akaun ini tiada transaksi pengguna terindeks untuk dipaparkan pada peta haba.",
+      unsupportedTitle: "Pengindeks tidak tersedia pada rangkaian ini",
+      unsupportedDescription:
+        "Analitik akaun memerlukan Aptos Indexer GraphQL API yang tidak diaktifkan pada rangkaian ini.",
+      errorTitle: "Tidak dapat memuatkan peta haba transaksi",
+      errorDescription:
+        "Permintaan pengindeks gagal atau dihadkan kadarnya. Cuba lagi sebentar lagi.",
+    },
   },
 } as const satisfies MessageTree;

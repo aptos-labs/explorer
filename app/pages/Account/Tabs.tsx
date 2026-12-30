@@ -1,4 +1,5 @@
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DynamicFeedIcon from "@mui/icons-material/DynamicFeed";
 import ExtensionIcon from "@mui/icons-material/Extension";
@@ -8,8 +9,10 @@ import WysiwygIcon from "@mui/icons-material/Wysiwyg";
 import {Box} from "@mui/material";
 import {useParams} from "@tanstack/react-router";
 import type * as React from "react";
+import {lazy, Suspense} from "react";
 import type {Types} from "~/types/aptos";
 import {
+  AnalyticsTabSkeleton,
   ContentRowsSkeleton,
   ResourcesListSkeleton,
   TabStripSkeleton,
@@ -28,6 +31,8 @@ import ResourcesTab from "./Tabs/ResourcesTab";
 import TokensTab from "./Tabs/TokensTab";
 import TransactionsTab from "./Tabs/TransactionsTab";
 
+const AnalyticsTab = lazy(() => import("./Tabs/AnalyticsTab"));
+
 const TAB_VALUES: TabValue[] = ["transactions", "resources", "modules", "info"];
 
 const TabComponents = Object.freeze({
@@ -37,6 +42,7 @@ const TabComponents = Object.freeze({
   multisig: MultisigTab,
   resources: ResourcesTab,
   modules: ModulesTab,
+  analytics: AnalyticsTab,
   info: InfoTab,
 });
 
@@ -56,6 +62,8 @@ function getTabLabel(value: TabValue, t: (key: string) => string): string {
       return t("tabs.account.resources");
     case "modules":
       return t("tabs.account.modules");
+    case "analytics":
+      return t("tabs.account.analytics");
     case "info":
       return t("tabs.account.info");
     default:
@@ -77,6 +85,8 @@ function getTabIcon(value: TabValue) {
       return <DynamicFeedIcon fontSize="small" />;
     case "modules":
       return <ExtensionIcon fontSize="small" />;
+    case "analytics":
+      return <BarChartOutlinedIcon fontSize="small" />;
     case "info":
       return <DescriptionOutlinedIcon fontSize="small" />;
     default:
@@ -111,6 +121,19 @@ function TabPanel({
         resourceData={resourceData}
         isLoading={resourcesIsLoading}
       />
+    );
+  }
+  if (value === "analytics") {
+    return (
+      <Suspense fallback={<AnalyticsTabSkeleton />}>
+        <AnalyticsTab
+          address={address}
+          accountData={accountData}
+          objectData={objectData}
+          resourceData={resourceData}
+          isObject={isObject}
+        />
+      </Suspense>
     );
   }
   const TabComponent = TabComponents[value];

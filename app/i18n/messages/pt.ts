@@ -580,6 +580,7 @@ export const pt = {
       multisig: "Multisig",
       resources: "Recursos",
       modules: "Módulos",
+      analytics: "Análises",
       info: "Informações",
     },
     block: {
@@ -2395,5 +2396,65 @@ export const pt = {
     eventCounters: "Contadores de eventos",
     rawData: "Dados brutos de multisig",
     noResource: "Esta conta não tem um recurso multisig.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Mapa de calor de transações",
+    },
+    subTabsAriaLabel: "Seções de análise da conta",
+    heatmap: {
+      title: "Mapa de calor de transações",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Selecionar período",
+      rolling365: "Últimos 365 dias",
+      gridAriaLabel: "Mapa de calor de atividade diária de transações",
+      kpi: {
+        transactions: "Transações",
+        transactionsTooltip:
+          "Transações registradas no período selecionado a partir do histórico amostrado da conta.",
+        activeDays: "Dias ativos",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Dias do calendário com pelo menos uma transação no período selecionado.",
+        peakDay: "Dia de pico",
+        peakDayTooltip:
+          "Maior número de transações em um único dia no período selecionado ({date}).",
+        peakDayEmptyTooltip: "Nenhuma transação no período selecionado.",
+        longestStreak: "Maior sequência",
+        streakDaysOne: "{count} dia",
+        streakDaysMany: "{count} dias",
+        streakTooltip:
+          "Maior sequência de dias ativos consecutivos neste período. Sequência atual: {current}.",
+      },
+      cell: {
+        noTxns: "Sem transações",
+        oneTxn: "{count} transação",
+        manyTxns: "{count} transações",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Menos",
+        more: "Mais",
+        levelZero: "0 transações",
+        levelSingle: "{count} transações",
+        levelRange: "{min}–{max} transações",
+      },
+      inspectHint:
+        "Passe o cursor ou foque um dia para ver o número de transações",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Exibindo as {count} transações mais recentes ({start} – {end}). Atividades anteriores a esta amostra não estão incluídas.",
+      partialErrorNotice:
+        "Exibindo {count} transações recentes ({start} – {end}). Não foi possível carregar mais histórico agora.",
+      emptyTitle: "Nenhuma atividade de transação",
+      emptyDescription:
+        "Esta conta não possui transações de usuário indexadas para exibir no mapa de calor.",
+      unsupportedTitle: "Indexador indisponível nesta rede",
+      unsupportedDescription:
+        "As análises da conta exigem a API GraphQL do indexador Aptos, que não está ativada nesta rede.",
+      errorTitle: "Não foi possível carregar o mapa de calor",
+      errorDescription:
+        "A solicitação ao indexador falhou ou atingiu o limite de taxa. Tente novamente em instantes.",
+    },
   },
 } as const satisfies MessageTree;

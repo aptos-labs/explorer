@@ -586,6 +586,7 @@ export const de = {
       multisig: "Multisig",
       resources: "Ressourcen",
       modules: "Module",
+      analytics: "Analysen",
       info: "Info",
     },
     block: {
@@ -2416,5 +2417,65 @@ export const de = {
     eventCounters: "Ereigniszähler",
     rawData: "Rohe Multisig-Daten",
     noResource: "Dieses Konto hat keine Multisig-Ressource.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Transaktions-Heatmap",
+    },
+    subTabsAriaLabel: "Bereiche der Kontoanalysen",
+    heatmap: {
+      title: "Transaktions-Heatmap",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Zeitraum auswählen",
+      rolling365: "Letzte 365 Tage",
+      gridAriaLabel: "Heatmap der täglichen Transaktionsaktivität",
+      kpi: {
+        transactions: "Transaktionen",
+        transactionsTooltip:
+          "Transaktionen im ausgewählten Zeitraum aus der erfassten Kontohistorie.",
+        activeDays: "Aktive Tage",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Kalendertage mit mindestens einer Transaktion im ausgewählten Zeitraum.",
+        peakDay: "Spitzentag",
+        peakDayTooltip:
+          "Höchste Anzahl an Transaktionen an einem einzelnen Tag im ausgewählten Zeitraum ({date}).",
+        peakDayEmptyTooltip: "Keine Transaktionen im ausgewählten Zeitraum.",
+        longestStreak: "Längste Serie",
+        streakDaysOne: "{count} Tag",
+        streakDaysMany: "{count} Tage",
+        streakTooltip:
+          "Längste Folge aufeinanderfolgender aktiver Tage in diesem Zeitraum. Aktuelle Serie: {current}.",
+      },
+      cell: {
+        noTxns: "Keine Transaktionen",
+        oneTxn: "{count} Transaktion",
+        manyTxns: "{count} Transaktionen",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Weniger",
+        more: "Mehr",
+        levelZero: "0 Transaktionen",
+        levelSingle: "{count} Transaktionen",
+        levelRange: "{min}–{max} Transaktionen",
+      },
+      inspectHint:
+        "Bewege den Mauszeiger über einen Tag oder fokussiere ihn für Details",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Es werden die letzten {count} Transaktionen angezeigt ({start} – {end}). Ältere Aktivitäten außerhalb dieser Stichprobe sind nicht enthalten.",
+      partialErrorNotice:
+        "Es werden {count} aktuelle Transaktionen angezeigt ({start} – {end}). Weitere Historie konnte derzeit nicht geladen werden.",
+      emptyTitle: "Keine Transaktionsaktivität",
+      emptyDescription:
+        "Für dieses Konto liegen keine indexierten Benutzertransaktionen für die Heatmap vor.",
+      unsupportedTitle: "Indexer in diesem Netzwerk nicht verfügbar",
+      unsupportedDescription:
+        "Kontoanalysen erfordern die Aptos Indexer GraphQL API, die für dieses Netzwerk nicht aktiviert ist.",
+      errorTitle: "Transaktions-Heatmap konnte nicht geladen werden",
+      errorDescription:
+        "Die Indexer-Anfrage ist fehlgeschlagen oder wurde gedrosselt. Bitte versuche es gleich erneut.",
+    },
   },
 } as const satisfies MessageTree;

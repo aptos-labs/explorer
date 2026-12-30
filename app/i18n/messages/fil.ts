@@ -582,6 +582,7 @@ export const fil = {
       multisig: "Multisig",
       resources: "Mga resource",
       modules: "Mga module",
+      analytics: "Analytics",
       info: "Impormasyon",
     },
     block: {
@@ -2403,5 +2404,65 @@ export const fil = {
     eventCounters: "Mga event counter",
     rawData: "Hilaw na datos ng multisig",
     noResource: "Walang multisig resource ang account na ito.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Heatmap ng Transaksyon",
+    },
+    subTabsAriaLabel: "Mga seksyon ng analytics ng account",
+    heatmap: {
+      title: "Heatmap ng Transaksyon",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Pumili ng saklaw ng oras",
+      rolling365: "Nakaraang 365 Araw",
+      gridAriaLabel: "Heatmap ng pang-araw-araw na aktibidad ng transaksyon",
+      kpi: {
+        transactions: "Mga Transaksyon",
+        transactionsTooltip:
+          "Mga transaksyong naitala sa napiling panahon mula sa na-sample na kasaysayan ng account.",
+        activeDays: "Mga Aktibong Araw",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Mga araw sa kalendaryo na may hindi bababa sa isang transaksyon sa napiling panahon.",
+        peakDay: "Pinakamataas na Araw",
+        peakDayTooltip:
+          "Pinakamataas na bilang ng transaksyon sa isang araw sa napiling panahon ({date}).",
+        peakDayEmptyTooltip: "Walang transaksyon sa napiling panahon.",
+        longestStreak: "Pinakamahabang Streak",
+        streakDaysOne: "{count} araw",
+        streakDaysMany: "{count} araw",
+        streakTooltip:
+          "Pinakamahabang sunod-sunod na aktibong araw sa panahong ito. Kasalukuyang streak: {current}.",
+      },
+      cell: {
+        noTxns: "Walang transaksyon",
+        oneTxn: "{count} transaksyon",
+        manyTxns: "{count} transaksyon",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Kaunti",
+        more: "Marami",
+        levelZero: "0 transaksyon",
+        levelSingle: "{count} transaksyon",
+        levelRange: "{min}–{max} transaksyon",
+      },
+      inspectHint:
+        "I-hover o i-focus ang isang araw upang tingnan ang bilang ng transaksyon",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Ipinapakita ang pinakabagong {count} transaksyon ({start} – {end}). Hindi kasama ang mas lumang aktibidad lampas sa sample na ito.",
+      partialErrorNotice:
+        "Ipinapakita ang {count} kamakailang transaksyon ({start} – {end}). Hindi ma-load ang karagdagang kasaysayan sa ngayon.",
+      emptyTitle: "Walang aktibidad ng transaksyon",
+      emptyDescription:
+        "Walang naka-index na transaksyon ng user ang account na ito upang ipakita sa heatmap.",
+      unsupportedTitle: "Hindi available ang indexer sa network na ito",
+      unsupportedDescription:
+        "Kinakailangan ng account analytics ang Aptos Indexer GraphQL API, na hindi naka-enable para sa network na ito.",
+      errorTitle: "Hindi ma-load ang heatmap ng transaksyon",
+      errorDescription:
+        "Nabigo o na-rate-limit ang kahilingan sa indexer. Subukan muli makalipas ang ilang sandali.",
+    },
   },
 } as const satisfies MessageTree;

@@ -577,6 +577,7 @@ export const ja = {
       multisig: "マルチシグ",
       resources: "リソース",
       modules: "モジュール",
+      analytics: "分析",
       info: "情報",
     },
     block: {
@@ -2369,5 +2370,64 @@ export const ja = {
     eventCounters: "イベント カウンター",
     rawData: "生のマルチシグ データ",
     noResource: "このアカウントにはマルチシグ リソースがありません。",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "トランザクションヒートマップ",
+    },
+    subTabsAriaLabel: "アカウント分析セクション",
+    heatmap: {
+      title: "トランザクションヒートマップ",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "期間を選択",
+      rolling365: "過去 365 日間",
+      gridAriaLabel: "日別トランザクション活動ヒートマップ",
+      kpi: {
+        transactions: "トランザクション数",
+        transactionsTooltip:
+          "取得したアカウント履歴のうち、選択した期間内に記録されたトランザクション数です。",
+        activeDays: "アクティブ日数",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "選択した期間内に 1 件以上のトランザクションがあった日数です。",
+        peakDay: "ピーク日",
+        peakDayTooltip:
+          "選択した期間内で 1 日のトランザクション数が最も多かった日（{date}）。",
+        peakDayEmptyTooltip: "選択した期間内にトランザクションはありません。",
+        longestStreak: "最長連続日数",
+        streakDaysOne: "{count} 日",
+        streakDaysMany: "{count} 日",
+        streakTooltip:
+          "この期間内で最も長い連続アクティブ日数です。現在の連続日数：{current}。",
+      },
+      cell: {
+        noTxns: "トランザクションなし",
+        oneTxn: "{count} 件のトランザクション",
+        manyTxns: "{count} 件のトランザクション",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "少",
+        more: "多",
+        levelZero: "0 件のトランザクション",
+        levelSingle: "{count} 件のトランザクション",
+        levelRange: "{min}–{max} 件のトランザクション",
+      },
+      inspectHint: "日付にカーソルを合わせるかフォーカスして件数を確認できます",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "直近 {count} 件のトランザクションを表示しています（{start} – {end}）。この範囲より古い履歴は含まれません。",
+      partialErrorNotice:
+        "直近 {count} 件のトランザクションを表示しています（{start} – {end}）。追加の履歴を現在読み込めませんでした。",
+      emptyTitle: "トランザクション履歴がありません",
+      emptyDescription:
+        "このアカウントにはヒートマップに表示できるインデックス済みユーザートランザクションがありません。",
+      unsupportedTitle: "このネットワークではインデクサーを利用できません",
+      unsupportedDescription:
+        "アカウント分析には Aptos Indexer GraphQL API が必要ですが、このネットワークでは有効になっていません。",
+      errorTitle: "トランザクションヒートマップを読み込めません",
+      errorDescription:
+        "インデクサーへのリクエストが失敗したかレート制限に達しました。しばらくしてから再試行してください。",
+    },
   },
 } as const satisfies MessageTree;

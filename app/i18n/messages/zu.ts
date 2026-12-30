@@ -583,6 +583,7 @@ export const zu = {
       multisig: "I-Multisig",
       resources: "Izinsiza",
       modules: "Ama-Module",
+      analytics: "Ukuhlaziya",
       info: "Ulwazi",
     },
     block: {
@@ -2401,5 +2402,66 @@ export const zu = {
     eventCounters: "Izibali zezehlakalo",
     rawData: "Idatha eluhlaza ye-multisig",
     noResource: "Le akhawunti ayinaso insiza ye-multisig.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "Imephu Yokushisa Yezokuthengiselana",
+    },
+    subTabsAriaLabel: "Izigaba zokuhlaziya i-akhawunti",
+    heatmap: {
+      title: "Imephu Yokushisa Yezokuthengiselana",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Khetha ububanzi besikhathi",
+      rolling365: "Izinsuku Ezingama-365 Ezedlule",
+      gridAriaLabel:
+        "Imephu yokushisa yemisebenzi yezokuthengiselana yansuku zonke",
+      kpi: {
+        transactions: "Ukuthengiselana",
+        transactionsTooltip:
+          "Ukuthengiselana okurekhodiwe esikhathini esikhethiwe kusuka kusampula yomlando we-akhawunti.",
+        activeDays: "Izinsuku Ezisebenzayo",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Izinsuku zekhalenda ezinokungenani ukuthengiselana okukodwa esikhathini esikhethiwe.",
+        peakDay: "Usuku Oluphezulu",
+        peakDayTooltip:
+          "Inani eliphezulu lokuthengiselana ngosuku olulodwa esikhathini esikhethiwe ({date}).",
+        peakDayEmptyTooltip: "Akukho kuthengiselana esikhathini esikhethiwe.",
+        longestStreak: "Uchungechunge Olude Kakhulu",
+        streakDaysOne: "Usuku olungu-{count}",
+        streakDaysMany: "Izinsuku ezingama-{count}",
+        streakTooltip:
+          "Uchungechunge olude kakhulu lwezinsuku ezisebenzayo ezilandelanayo kulesi sikhathi. Olwamanje: {current}.",
+      },
+      cell: {
+        noTxns: "Akukho kuthengiselana",
+        oneTxn: "Ukuthengiselana okungu-{count}",
+        manyTxns: "Ukuthengiselana okungu-{count}",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Kancane",
+        more: "Kuningi",
+        levelZero: "0 ukuthengiselana",
+        levelSingle: "{count} ukuthengiselana",
+        levelRange: "{min}–{max} ukuthengiselana",
+      },
+      inspectHint:
+        "Hambisa isikhombisi noma gxila osukwini ukuze uhlole inani lokuthengiselana",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "Kubonisa ukuthengiselana kwakamuva okungu-{count} ({start} – {end}). Umsebenzi omdala ngale kwalesi sampula awufakiwe.",
+      partialErrorNotice:
+        "Kubonisa ukuthengiselana kwakamuva okungu-{count} ({start} – {end}). Umlando owengeziwe awukwazanga ukulayishwa okwamanje.",
+      emptyTitle: "Akukho msebenzi wokuthengiselana",
+      emptyDescription:
+        "Le akhawunti ayinakho ukuthengiselana komsebenzisi okufakwe ohlwini okungaboniswa kumephu yokushisa.",
+      unsupportedTitle: "I-indexer ayitholakali kule nethiwekhi",
+      unsupportedDescription:
+        "Ukuhlaziywa kwe-akhawunti kudinga i-Aptos Indexer GraphQL API engavuliwe kule nethiwekhi.",
+      errorTitle: "Ayikwazanga ukulayisha imephu yokushisa",
+      errorDescription:
+        "Isicelo se-indexer sihlulekile noma sikhawulelwe. Zama futhi ngemva kwesikhashana.",
+    },
   },
 } as const satisfies MessageTree;

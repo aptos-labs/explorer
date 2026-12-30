@@ -577,6 +577,7 @@ export const ta = {
       multisig: "மல்டிசிக்",
       resources: "வளங்கள்",
       modules: "மாட்யூல்கள்",
+      analytics: "பகுப்பாய்வு",
       info: "தகவல்",
     },
     block: {
@@ -2349,5 +2350,65 @@ export const ta = {
     eventCounters: "நிகழ்வு எண்ணிக்கைகள்",
     rawData: "மூல பல கையொப்ப தரவு",
     noResource: "இந்தக் கணக்கில் பல கையொப்ப வளம் இல்லை.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "பரிவர்த்தனை வெப்ப வரைபடம்",
+    },
+    subTabsAriaLabel: "கணக்கு பகுப்பாய்வு பிரிவுகள்",
+    heatmap: {
+      title: "பரிவர்த்தனை வெப்ப வரைபடம்",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "கால அளவைத் தேர்ந்தெடுக்கவும்",
+      rolling365: "கடந்த 365 நாட்கள்",
+      gridAriaLabel: "தினசரி பரிவர்த்தனை செயல்பாட்டு வெப்ப வரைபடம்",
+      kpi: {
+        transactions: "பரிவர்த்தனைகள்",
+        transactionsTooltip:
+          "மாதிரி எடுக்கப்பட்ட கணக்கு வரலாற்றிலிருந்து தேர்ந்தெடுத்த காலத்தில் பதிவான பரிவர்த்தனைகள்.",
+        activeDays: "செயலில் உள்ள நாட்கள்",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "தேர்ந்தெடுத்த காலத்தில் குறைந்தது ஒரு பரிவர்த்தனையாவது நடைபெற்ற நாட்கள்.",
+        peakDay: "உச்ச நாள்",
+        peakDayTooltip:
+          "தேர்ந்தெடுத்த காலத்தில் ஒரே நாளில் நடைபெற்ற அதிகபட்ச பரிவர்த்தனைகள் ({date}).",
+        peakDayEmptyTooltip: "தேர்ந்தெடுத்த காலத்தில் பரிவர்த்தனைகள் இல்லை.",
+        longestStreak: "நீண்ட தொடர்ச்சி",
+        streakDaysOne: "{count} நாள்",
+        streakDaysMany: "{count} நாட்கள்",
+        streakTooltip:
+          "இந்தக் காலத்தில் தொடர்ச்சியாக செயலில் இருந்த அதிகபட்ச நாட்கள். தற்போதைய தொடர்ச்சி: {current}.",
+      },
+      cell: {
+        noTxns: "பரிவர்த்தனைகள் இல்லை",
+        oneTxn: "{count} பரிவர்த்தனை",
+        manyTxns: "{count} பரிவர்த்தனைகள்",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "குறைவு",
+        more: "அதிகம்",
+        levelZero: "0 பரிவர்த்தனைகள்",
+        levelSingle: "{count} பரிவர்த்தனைகள்",
+        levelRange: "{min}–{max} பரிவர்த்தனைகள்",
+      },
+      inspectHint:
+        "பரிவர்த்தனை எண்ணிக்கையைப் பார்க்க ஒரு நாளைக் குறிக்கவும் அல்லது கவனம் செலுத்தவும்",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "சமீபத்திய {count} பரிவர்த்தனைகள் காட்டப்படுகின்றன ({start} – {end}). இந்த மாதிரிக்கு முந்தைய செயல்பாடுகள் சேர்க்கப்படவில்லை.",
+      partialErrorNotice:
+        "சமீபத்திய {count} பரிவர்த்தனைகள் காட்டப்படுகின்றன ({start} – {end}). கூடுதல் வரலாற்றை இப்போது ஏற்ற முடியவில்லை.",
+      emptyTitle: "பரிவர்த்தனை செயல்பாடு இல்லை",
+      emptyDescription:
+        "வெப்ப வரைபடத்தில் காட்ட இந்தக் கணக்கில் அட்டவணைப்படுத்தப்பட்ட பயனர் பரிவர்த்தனைகள் இல்லை.",
+      unsupportedTitle: "இந்தப் பிணையத்தில் அட்டவணையாளர் இல்லை",
+      unsupportedDescription:
+        "கணக்கு பகுப்பாய்வுக்கு Aptos Indexer GraphQL API தேவை; இது இந்தப் பிணையத்தில் இயக்கப்படவில்லை.",
+      errorTitle: "பரிவர்த்தனை வெப்ப வரைபடத்தை ஏற்ற முடியவில்லை",
+      errorDescription:
+        "அட்டவணையாளர் கோரிக்கை தோல்வியடைந்தது அல்லது வரம்பு மீறியது. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
+    },
   },
 } as const satisfies MessageTree;

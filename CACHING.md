@@ -132,10 +132,15 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 |---|---|---|---|---|---|
 | `useGetAnalyticsData` | `useGetAnalyticsData.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1` | GCS JSON |
 | `useGetFullnodeCount` | `useGetFullnodeCount.ts` | — | — | — | Delegates to `useGetAnalyticsData` |
+| `useGetAccountTransactionHeatmap` | `useGetAccountTransactionHeatmap.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false` | Lazy-loaded on Account Analytics tab only (never prefetched in route loaders); batched keyset indexer query capped at 2,500 txns |
 
 **Constants** in `useGetAnalyticsData.ts`:
 - `ANALYTICS_DATA_STALE_TIME = 10 * 60 * 1000` (10 min)
 - `ANALYTICS_DATA_GC_TIME = 60 * 60 * 1000` (1 h)
+
+**Constants** in `useGetAccountTransactionHeatmap.ts`:
+- `HEATMAP_STALE_TIME = 10 * 60 * 1000` (10 min)
+- `HEATMAP_GC_TIME = 60 * 60 * 1000` (1 h)
 
 ### Network & Chain IDs
 
@@ -276,6 +281,7 @@ Some hooks disable themselves based on network:
 | `useGetCoinMarketData` | Not mainnet **or** empty coin list | `enabled: false` |
 | `useGetValidators` | Not mainnet / testnet | `enabled: false` |
 | `useGetAnalyticsData` | Not mainnet | `enabled: false` |
+| `useGetAccountTransactionHeatmap` | GraphQL indexer unsupported or invalid address | `enabled: false` |
 | `useGetANS` | Invalid network or address | Returns `null` immediately |
 | `useGetChainIdAndCache` | Non-local network | Caches to localStorage |
 

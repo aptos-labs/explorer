@@ -12,6 +12,7 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
+        "analytics",
         "info",
       ]);
     });
@@ -32,6 +33,7 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
+        "analytics",
         "info",
       ]);
     });
@@ -57,6 +59,7 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
+        "analytics",
         "info",
       ]);
     });
@@ -90,12 +93,13 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
       }
     });
 
-    it("never includes coins or tokens without GraphQL", () => {
+    it("never includes coins, tokens, or analytics without GraphQL", () => {
       for (const obj of [true, false]) {
         for (const ms of [true, false]) {
           const tabs = getTabValues(false, obj, ms);
           expect(tabs).not.toContain("coins");
           expect(tabs).not.toContain("tokens");
+          expect(tabs).not.toContain("analytics");
         }
       }
     });

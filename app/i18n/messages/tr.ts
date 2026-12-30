@@ -578,6 +578,7 @@ export const tr = {
       multisig: "Multisig",
       resources: "Kaynaklar",
       modules: "Modüller",
+      analytics: "Analitik",
       info: "Bilgi",
     },
     block: {
@@ -2371,5 +2372,65 @@ export const tr = {
     eventCounters: "Olay sayaçları",
     rawData: "Ham çoklu imza verisi",
     noResource: "Bu hesabın çoklu imza kaynağı yok.",
+  },
+  accountAnalytics: {
+    subTabs: {
+      heatmap: "İşlem Isı Haritası",
+    },
+    subTabsAriaLabel: "Hesap analitiği bölümleri",
+    heatmap: {
+      title: "İşlem Isı Haritası",
+      subtitle: "{start} – {end} · {timeZone}",
+      rangeAriaLabel: "Zaman aralığı seçin",
+      rolling365: "Son 365 Gün",
+      gridAriaLabel: "Günlük işlem aktivitesi ısı haritası",
+      kpi: {
+        transactions: "İşlemler",
+        transactionsTooltip:
+          "Örneklenen hesap geçmişinden seçili aralıkta kaydedilen işlemler.",
+        activeDays: "Aktif Günler",
+        activeDaysValue: "{active} / {total}",
+        activeDaysTooltip:
+          "Seçili aralıkta en az bir işlem içeren takvim günleri.",
+        peakDay: "Zirve Gün",
+        peakDayTooltip:
+          "Seçili aralıkta tek bir günde kaydedilen en yüksek işlem sayısı ({date}).",
+        peakDayEmptyTooltip: "Seçili aralıkta işlem yok.",
+        longestStreak: "En Uzun Seri",
+        streakDaysOne: "{count} gün",
+        streakDaysMany: "{count} gün",
+        streakTooltip:
+          "Bu aralıktaki en uzun kesintisiz aktif gün serisi. Mevcut seri: {current}.",
+      },
+      cell: {
+        noTxns: "İşlem yok",
+        oneTxn: "{count} işlem",
+        manyTxns: "{count} işlem",
+        ariaLabel: "{date}: {activity}",
+      },
+      legend: {
+        less: "Az",
+        more: "Çok",
+        levelZero: "0 işlem",
+        levelSingle: "{count} işlem",
+        levelRange: "{min}–{max} işlem",
+      },
+      inspectHint:
+        "İşlem sayısını görmek için bir günün üzerine gelin veya odaklanın",
+      selectedDay: "{date} — {activity}",
+      truncatedNotice:
+        "En son {count} işlem gösteriliyor ({start} – {end}). Bu örneklemin dışındaki eski etkinlikler dahil değildir.",
+      partialErrorNotice:
+        "Son {count} işlem gösteriliyor ({start} – {end}). Ek geçmiş şu anda yüklenemedi.",
+      emptyTitle: "İşlem aktivitesi yok",
+      emptyDescription:
+        "Bu hesabın ısı haritasında gösterilecek indekslenmiş kullanıcı işlemi yok.",
+      unsupportedTitle: "Bu ağda indeksleyici kullanılamıyor",
+      unsupportedDescription:
+        "Hesap analitiği, bu ağda etkin olmayan Aptos Indexer GraphQL API gerektirir.",
+      errorTitle: "İşlem ısı haritası yüklenemedi",
+      errorDescription:
+        "İndeksleyici isteği başarısız oldu veya hız sınırına takıldı. Birazdan tekrar deneyin.",
+    },
   },
 } as const satisfies MessageTree;
