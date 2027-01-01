@@ -5,7 +5,9 @@ import type {AptosSdkClient} from "./aptosSdkClient";
 import {
   fetchTransactionFromArchival,
   headersFromAptosClient,
+  isKnownPrunedVersion,
   networkNameFromAptosClient,
+  seedArchivalInfoFromError,
 } from "./archivalNode";
 import {getTransactionFromIndexer} from "./indexerTransaction";
 import {isPrunedOrNotFoundError} from "./prunedTransaction";
@@ -256,9 +258,23 @@ export async function getTransaction(
   txnHashOrVersion: string,
   client: AptosSdkClient,
 ): Promise<Types.Transaction> {
+  const fullnode = client.config?.fullnode;
+  if (fullnode && isKnownPrunedVersion(fullnode, txnHashOrVersion)) {
+    try {
+      const archived = await fetchTransactionFromArchiveNode(
+        txnHashOrVersion,
+        client,
+      );
+      if (archived) return archived;
+    } catch {
+      // Fall through to fullnode + indexer recovery when direct archival misses.
+    }
+  }
+
   try {
     return await fetchTransactionFromFullnode(txnHashOrVersion, client);
   } catch (error) {
+    seedArchivalInfoFromError(fullnode, txnHashOrVersion, error);
     const recovered = await recoverHistoricalData(
       error,
       () => fetchTransactionFromArchiveNode(txnHashOrVersion, client),

@@ -34,6 +34,8 @@ export function accountTxnCountQueryOptions(
         },
       }),
     enabled: !!addr64Hash,
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -92,6 +94,8 @@ export function accountTxnVersionsQueryOptions(
         },
       }),
     enabled: !!addr64Hash,
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -99,12 +103,18 @@ export function useGetAccountAllTransactionVersions(
   address: string,
   limit: number,
   offset?: number,
-): {versions: number[]; isLoading: boolean} {
+): {
+  versions: number[];
+  isLoading: boolean;
+  isError: boolean;
+  error: unknown;
+  refetch: () => Promise<unknown>;
+} {
   const addr64Hash = tryStandardizeAddress(address);
   const client = useSdkV2Client();
   const networkValue = useNetworkValue();
 
-  const {data, isLoading} = useQuery(
+  const {data, isLoading, isError, error, refetch} = useQuery(
     accountTxnVersionsQueryOptions(
       addr64Hash,
       client,
@@ -114,16 +124,19 @@ export function useGetAccountAllTransactionVersions(
     ),
   );
 
-  if (!data) return {versions: [], isLoading};
+  if (!data) return {versions: [], isLoading, isError, error, refetch};
   const rows = data.account_transactions;
   if (!Array.isArray(rows)) {
-    return {versions: [], isLoading};
+    return {versions: [], isLoading, isError, error, refetch};
   }
   return {
     versions: rows.map(
       (resource: {transaction_version: number}) => resource.transaction_version,
     ),
     isLoading,
+    isError,
+    error,
+    refetch,
   };
 }
 

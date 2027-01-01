@@ -3,6 +3,7 @@
 import {createTheme, ThemeProvider} from "@mui/material/styles";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, render, screen, waitFor} from "@testing-library/react";
+import {renderToString} from "react-dom/server";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import getDesignTokens from "../../themes/theme";
 import {getAccountTabHeadLabel} from "./accountTabLabels";
@@ -128,5 +129,25 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics lazy loading & caching", ()
 
   it("returns localized head label for the analytics tab", () => {
     expect(getAccountTabHeadLabel("analytics")).toBe("Analytics");
+  });
+
+  it("renders AnalyticsTabSkeleton during SSR without triggering React lazy Suspense errors (#419)", () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const html = renderToString(
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider theme={lightTheme}>
+          <AccountTabs
+            address={sampleAddress}
+            currentTab="analytics"
+            tabValues={["transactions", "analytics", "info"]}
+          />
+        </ThemeProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(html).toContain("analytics-tab-skeleton");
+    expect(mockQueryIndexer).not.toHaveBeenCalled();
   });
 });

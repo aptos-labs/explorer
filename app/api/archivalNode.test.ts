@@ -1,13 +1,16 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {
+  defaultArchiveNodeUrl,
+  fallbackArchiveNodeUrl,
+  fetchBlockFromArchival,
+  fetchTransactionFromArchival,
+  headersFromAptosClient,
+  isKnownPrunedVersion,
   parseArchivalEndpoint,
   resetArchivalEndpointCache,
   resolveArchivalEndpoint,
+  seedArchivalInfoFromError,
   transactionHashExists,
-  fetchTransactionFromArchival,
-  fetchBlockFromArchival,
-  defaultArchiveNodeUrl,
-  fallbackArchiveNodeUrl,
 } from "./archivalNode";
 
 // Covers FEAT-SEARCH-002 / FEAT-TXN-014 — pruned txn hashes are confirmed
@@ -322,5 +325,134 @@ describe("fetchBlockFromArchival", () => {
         {Authorization: "Bearer secret"},
       ),
     ).resolves.toEqual(block);
+  });
+});
+
+describe("headersFromAptosClient", () => {
+  it("builds Authorization Bearer header from API_KEY or AUTH_TOKEN", () => {
+    expect(
+      headersFromAptosClient({
+        config: {clientConfig: {API_KEY: "AG-test-key"}},
+      }),
+    ).toEqual({Authorization: "Bearer AG-test-key"});
+
+    expect(
+      headersFromAptosClient({
+        config: {clientConfig: {AUTH_TOKEN: "tok-123"}},
+      }),
+    ).toEqual({Authorization: "Bearer tok-123"});
+  });
+
+  it("preserves explicit Authorization header over API_KEY", () => {
+    expect(
+      headersFromAptosClient({
+        config: {
+          clientConfig: {
+            HEADERS: {Authorization: "Bearer explicit", "X-Custom": 42},
+            API_KEY: "AG-ignored",
+          },
+        },
+      }),
+    ).toEqual({Authorization: "Bearer explicit", "X-Custom": "42"});
+  });
+});
+
+describe("resolveArchivalEndpoint deduplication & pruned watermark", () => {
+  afterEach(() => {
+    resetArchivalEndpointCache();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("deduplicates concurrent version-0 probes for the same fullnode", async () => {
+    let resolveProbe!: (res: ReturnType<typeof jsonResponse>) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<ReturnType<typeof jsonResponse>>((resolve) => {
+          resolveProbe = resolve;
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const p1 = resolveArchivalEndpoint("https://api.mainnet.aptoslabs.com/v1");
+    const p2 = resolveArchivalEndpoint("https://api.mainnet.aptoslabs.com/v1");
+    const p3 = resolveArchivalEndpoint("https://api.mainnet.aptoslabs.com/v1");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    resolveProbe(
+      jsonResponse(
+        410,
+        {error_code: "version_pruned"},
+        {"x-aptos-ledger-oldest-version": "5000"},
+      ),
+    );
+
+    const results = await Promise.all([p1, p2, p3]);
+    expect(results).toEqual([
+      "https://archive.mainnet.aptoslabs.com/v1",
+      "https://archive.mainnet.aptoslabs.com/v1",
+      "https://archive.mainnet.aptoslabs.com/v1",
+    ]);
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "4999"),
+    ).toBe(true);
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "5000"),
+    ).toBe(false);
+  });
+
+  it("allows one caller to abort without cancelling the shared probe for peers", async () => {
+    let resolveProbe!: (res: ReturnType<typeof jsonResponse>) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<ReturnType<typeof jsonResponse>>((resolve) => {
+          resolveProbe = resolve;
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const controller = new AbortController();
+    const abortedCaller = resolveArchivalEndpoint(
+      "https://api.mainnet.aptoslabs.com/v1",
+      undefined,
+      controller.signal,
+    );
+    const healthyCaller = resolveArchivalEndpoint(
+      "https://api.mainnet.aptoslabs.com/v1",
+    );
+
+    controller.abort();
+    await expect(abortedCaller).resolves.toBeUndefined();
+
+    resolveProbe(
+      jsonResponse(410, {
+        archival_endpoint: "https://archive.mainnet.aptoslabs.com/v1",
+      }),
+    );
+    await expect(healthyCaller).resolves.toBe(
+      "https://archive.mainnet.aptoslabs.com/v1",
+    );
+  });
+
+  it("seeds endpoint and pruned watermark directly from a 410 error", () => {
+    seedArchivalInfoFromError("https://api.mainnet.aptoslabs.com/v1", "1200", {
+      status: 410,
+      data: {
+        error_code: "version_pruned",
+        archival_endpoint: "https://archive.mainnet.aptoslabs.com/v1",
+        oldest_ledger_version: "2000",
+      },
+    });
+
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "1999"),
+    ).toBe(true);
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "2000"),
+    ).toBe(false);
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "0xdead"),
+    ).toBe(false);
   });
 });

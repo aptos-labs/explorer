@@ -16,6 +16,30 @@ import type {ResponseError} from "../client";
 // ANS names rarely change - cache for 30 minutes
 const TTL = 30 * 60 * 1000; // 30 minutes
 
+const ACCOUNT_FIRST_ANS_NAME_QUERY = `
+  query AccountFirstAnsName(
+    $owner_address: String!
+    $expiration_timestamp: timestamp!
+  ) {
+    current_aptos_names(
+      limit: 1
+      where: {
+        owner_address: {_eq: $owner_address}
+        expiration_timestamp: {_gte: $expiration_timestamp}
+      }
+    ) {
+      domain
+      subdomain
+    }
+  }
+`;
+
+const ansLookupInFlight = new Map<string, Promise<string | null>>();
+
+export function resetAnsLookupInFlight(): void {
+  ansLookupInFlight.clear();
+}
+
 function isAnsSupportedNetwork(network: NetworkName): boolean {
   return network === "testnet" || network === "mainnet";
 }
@@ -37,53 +61,74 @@ async function genANSName(
     return null;
   }
   const cacheKey = `${standardizedAddress}:name`;
+  const inFlightKey = `${networkName}:${standardizedAddress}:${isValidator ? "1" : "0"}`;
+
+  const existing = ansLookupInFlight.get(inFlightKey);
+  if (existing) {
+    const resolved = await existing;
+    if (resolved && shouldCache) {
+      setLocalStorageWithExpiry(cacheKey, resolved, TTL);
+    }
+    return resolved;
+  }
 
   const client = getCachedV2Client(networkName);
 
-  try {
-    const primaryName = await client.getPrimaryName({
-      address: standardizedAddress,
-    });
+  const lookupPromise = (async (): Promise<string | null> => {
+    try {
+      const primaryName = await client.getPrimaryName({
+        address: standardizedAddress,
+      });
 
-    if (primaryName) {
-      if (shouldCache) {
-        setLocalStorageWithExpiry(cacheKey, primaryName, TTL);
+      if (primaryName) {
+        return primaryName;
       }
-      return primaryName;
-    }
 
-    if (isValidator) {
+      if (isValidator) {
+        return null;
+      }
+
+      const data = await client.queryIndexer<{
+        current_aptos_names?: Array<{
+          domain: string;
+          subdomain?: string | null;
+        }>;
+      }>({
+        query: {
+          query: ACCOUNT_FIRST_ANS_NAME_QUERY,
+          variables: {
+            owner_address: standardizedAddress,
+            expiration_timestamp: new Date().toISOString(),
+          },
+        },
+      });
+      const first = data?.current_aptos_names?.[0];
+      return first
+        ? first.subdomain
+          ? `${first.subdomain}.${first.domain}`
+          : first.domain
+        : null;
+    } catch (error) {
+      console.error(
+        "ERROR! Couldn't find ANS name for %s on %s",
+        address,
+        networkName,
+        error,
+        typeof error,
+      );
       return null;
     }
+  })().finally(() => {
+    ansLookupInFlight.delete(inFlightKey);
+  });
 
-    const {names: ansNames} = await client.getAccountNames({
-      accountAddress: standardizedAddress,
-    });
-    const first = ansNames[0];
-    const fallbackName = first
-      ? first.subdomain
-        ? `${first.subdomain}.${first.domain}`
-        : first.domain
-      : null;
+  ansLookupInFlight.set(inFlightKey, lookupPromise);
 
-    if (fallbackName) {
-      if (shouldCache) {
-        setLocalStorageWithExpiry(cacheKey, fallbackName, TTL);
-      }
-      return fallbackName;
-    }
-
-    return null;
-  } catch (error) {
-    console.error(
-      "ERROR! Couldn't find ANS name for %s on %s",
-      address,
-      networkName,
-      error,
-      typeof error,
-    );
-    return null;
+  const resolvedName = await lookupPromise;
+  if (resolvedName && shouldCache) {
+    setLocalStorageWithExpiry(cacheKey, resolvedName, TTL);
   }
+  return resolvedName;
 }
 
 export function useGetNameFromAddress(
@@ -109,6 +154,7 @@ export function useGetNameFromAddress(
     // ANS names rarely change - cache for 30 minutes
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000, // Keep in cache for 1 hour
+    refetchOnWindowFocus: false,
     enabled: isEnabled,
     queryFn: () => {
       if (!standardizedAddress) {
@@ -158,6 +204,7 @@ export function useGetAddressFromName(name: string) {
     // ANS addresses rarely change - cache for 30 minutes
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000, // Keep in cache for 1 hour
+    refetchOnWindowFocus: false,
     queryFn: async (): Promise<string | null> => {
       if (!normalizedName?.endsWith(".apt")) {
         return null;

@@ -1,5 +1,5 @@
 import {useMemo} from "react";
-import {useGetAllAccountCoins} from "../../../api/hooks/useGetAccountCoins";
+import {useGetAccountNonZeroCoins} from "../../../api/hooks/useGetAccountCoins";
 import {useGetCoinList} from "../../../api/hooks/useGetCoinList";
 import {useGetPrice} from "../../../api/hooks/useGetPrice";
 import {useGetIsGraphqlClientSupported} from "../../../api/hooks/useGraphqlClient";
@@ -29,7 +29,7 @@ export function useGetAccountPortfolioUsd(
   const isMainnet = networkName === "mainnet";
   const enabled = isMainnet && isGraphqlSupported && Boolean(address);
 
-  const coinsQuery = useGetAllAccountCoins(address, {enabled});
+  const coinsQuery = useGetAccountNonZeroCoins(address, {enabled});
   const coinListQuery = useGetCoinList();
   const aptPriceQuery = useGetPrice("aptos", {enabled: isMainnet});
   const aptPriceUsd = aptPriceQuery.data ?? null;

@@ -9,7 +9,7 @@ import WysiwygIcon from "@mui/icons-material/Wysiwyg";
 import {Box} from "@mui/material";
 import {useParams} from "@tanstack/react-router";
 import type * as React from "react";
-import {lazy, Suspense} from "react";
+import {lazy, Suspense, useEffect, useState} from "react";
 import type {Types} from "~/types/aptos";
 import {
   AnalyticsTabSkeleton,
@@ -105,6 +105,42 @@ type TabPanelProps = {
   accountInfoPending?: boolean;
 };
 
+function ClientOnlyAnalyticsTab({
+  address,
+  accountData,
+  objectData,
+  resourceData,
+  isObject,
+}: {
+  address: string;
+  accountData: Types.AccountData | undefined;
+  objectData: Types.MoveResource | undefined;
+  resourceData: Types.MoveResource[] | undefined;
+  isObject: boolean;
+}): React.JSX.Element {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <AnalyticsTabSkeleton />;
+  }
+
+  return (
+    <Suspense fallback={<AnalyticsTabSkeleton />}>
+      <AnalyticsTab
+        address={address}
+        accountData={accountData}
+        objectData={objectData}
+        resourceData={resourceData}
+        isObject={isObject}
+      />
+    </Suspense>
+  );
+}
+
 function TabPanel({
   value,
   address,
@@ -125,15 +161,13 @@ function TabPanel({
   }
   if (value === "analytics") {
     return (
-      <Suspense fallback={<AnalyticsTabSkeleton />}>
-        <AnalyticsTab
-          address={address}
-          accountData={accountData}
-          objectData={objectData}
-          resourceData={resourceData}
-          isObject={isObject}
-        />
-      </Suspense>
+      <ClientOnlyAnalyticsTab
+        address={address}
+        accountData={accountData}
+        objectData={objectData}
+        resourceData={resourceData}
+        isObject={isObject}
+      />
     );
   }
   const TabComponent = TabComponents[value];

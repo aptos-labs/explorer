@@ -12,10 +12,23 @@
  * is same-site with `api.*.aptoslabs.com`, so the SDK forwards it).
  */
 
+export const ARCHIVAL_FETCH_TIMEOUT_MS = 10_000;
+const PRUNED_WATERMARK_TTL_MS = 5 * 60 * 1000;
+
 const archivalEndpointCache = new Map<string, string | null>();
+const archivalEndpointInFlight = new Map<
+  string,
+  Promise<string | null | undefined>
+>();
+const prunedWatermarkCache = new Map<
+  string,
+  {maxPrunedVersion: bigint; updatedAt: number}
+>();
 
 export function resetArchivalEndpointCache(): void {
   archivalEndpointCache.clear();
+  archivalEndpointInFlight.clear();
+  prunedWatermarkCache.clear();
 }
 
 export function toStringHeaders(
@@ -29,10 +42,26 @@ export function toStringHeaders(
 
 export function headersFromAptosClient(client: {
   config?: {
-    clientConfig?: {HEADERS?: Record<string, string | number | boolean>};
+    clientConfig?: {
+      HEADERS?: Record<string, string | number | boolean>;
+      API_KEY?: string;
+      AUTH_TOKEN?: string;
+    };
   };
 }): Record<string, string> | undefined {
-  return toStringHeaders(client.config?.clientConfig?.HEADERS);
+  const headers = toStringHeaders(client.config?.clientConfig?.HEADERS) ?? {};
+  const hasAuthorization = Object.keys(headers).some(
+    (key) => key.toLowerCase() === "authorization",
+  );
+  if (!hasAuthorization) {
+    const token =
+      client.config?.clientConfig?.API_KEY?.trim() ||
+      client.config?.clientConfig?.AUTH_TOKEN?.trim();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return Object.keys(headers).length > 0 ? headers : undefined;
 }
 
 export function normalizeNodeUrl(url: string): string {
@@ -158,11 +187,169 @@ function cacheAndReturn(key: string, endpoint: string | null): string | null {
   return endpoint;
 }
 
+function parsePositiveBigInt(value: unknown): bigint | undefined {
+  if (typeof value === "bigint") {
+    return value >= 0n ? value : undefined;
+  }
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value) || value < 0) return undefined;
+    return BigInt(value);
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) {
+      return BigInt(trimmed);
+    }
+  }
+  return undefined;
+}
+
+function recordMaxPrunedVersion(
+  fullnodeUrl: string,
+  maxPrunedVersion: bigint,
+): void {
+  if (maxPrunedVersion < 0n) return;
+  const key = normalizeNodeUrl(fullnodeUrl);
+  const now = Date.now();
+  const existing = prunedWatermarkCache.get(key);
+  if (
+    existing &&
+    now - existing.updatedAt < PRUNED_WATERMARK_TTL_MS &&
+    existing.maxPrunedVersion >= maxPrunedVersion
+  ) {
+    return;
+  }
+  prunedWatermarkCache.set(key, {maxPrunedVersion, updatedAt: now});
+}
+
+function recordOldestLedgerVersion(
+  fullnodeUrl: string,
+  oldestLedgerVersion: unknown,
+): void {
+  const oldest = parsePositiveBigInt(oldestLedgerVersion);
+  if (oldest !== undefined && oldest > 0n) {
+    recordMaxPrunedVersion(fullnodeUrl, oldest - 1n);
+  }
+}
+
+/**
+ * Seed the archival endpoint and pruned-version watermark directly from a
+ * fullnode error (e.g. a 410 `version_pruned` response) so subsequent reads of
+ * older versions can route directly to the archive node without repeating 410s.
+ */
+export function seedArchivalInfoFromError(
+  fullnodeUrl: string | undefined,
+  txnHashOrVersion: string,
+  error: unknown,
+): void {
+  if (!fullnodeUrl || !error || typeof error !== "object") return;
+  const key = normalizeNodeUrl(fullnodeUrl);
+  const errObj = error as {
+    status?: unknown;
+    data?: Record<string, unknown>;
+    headers?: Headers | Record<string, unknown>;
+  };
+  const data = errObj.data;
+
+  const advertised = parseArchivalEndpoint(data, key);
+  if (advertised && !archivalEndpointCache.has(key)) {
+    archivalEndpointCache.set(key, advertised);
+  }
+
+  if (data && "oldest_ledger_version" in data) {
+    recordOldestLedgerVersion(key, data.oldest_ledger_version);
+  }
+
+  const isPrunedStatus =
+    errObj.status === 410 ||
+    (typeof data?.error_code === "string" &&
+      (data.error_code === "version_pruned" ||
+        data.error_code === "transaction_pruned"));
+
+  if (isPrunedStatus && /^\d+$/.test(txnHashOrVersion)) {
+    const version = parsePositiveBigInt(txnHashOrVersion);
+    if (version !== undefined) {
+      recordMaxPrunedVersion(key, version);
+    }
+  }
+}
+
+/**
+ * True when `txnHashOrVersion` is a numeric version already known to be older
+ * than the fullnode's pruning watermark and an archive URL is cached.
+ */
+export function isKnownPrunedVersion(
+  fullnodeUrl: string | undefined,
+  txnHashOrVersion: string,
+): boolean {
+  if (!fullnodeUrl || !/^\d+$/.test(txnHashOrVersion)) return false;
+  const key = normalizeNodeUrl(fullnodeUrl);
+  const cachedEndpoint = archivalEndpointCache.get(key);
+  if (!cachedEndpoint) return false;
+  const entry = prunedWatermarkCache.get(key);
+  if (!entry) return false;
+  if (Date.now() - entry.updatedAt > PRUNED_WATERMARK_TTL_MS) {
+    prunedWatermarkCache.delete(key);
+    return false;
+  }
+  const version = parsePositiveBigInt(txnHashOrVersion);
+  return version !== undefined && version <= entry.maxPrunedVersion;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number = ARCHIVAL_FETCH_TIMEOUT_MS,
+): Promise<Response> {
+  const externalSignal = init.signal;
+  if (externalSignal?.aborted) {
+    throw externalSignal.reason ?? new DOMException("Aborted", "AbortError");
+  }
+
+  const controller = new AbortController();
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  externalSignal?.addEventListener("abort", onExternalAbort, {once: true});
+  const timeoutId = setTimeout(() => {
+    controller.abort(new DOMException("Request timed out", "TimeoutError"));
+  }, timeoutMs);
+
+  try {
+    return await fetch(url, {...init, signal: controller.signal});
+  } finally {
+    clearTimeout(timeoutId);
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+async function raceWithAbortSignal<T>(
+  promise: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T | undefined> {
+  if (!signal) return promise;
+  if (signal.aborted) return undefined;
+  return new Promise<T | undefined>((resolve, reject) => {
+    const onAbort = () => resolve(undefined);
+    signal.addEventListener("abort", onAbort, {once: true});
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
 /**
  * Discover the node's advertised archival endpoint, or `null` when the node
  * still holds genesis (no pruning). Returns `undefined` on probe failure.
  * A 410 without `archival_endpoint` uses the Aptos Labs archive host derived
  * from the fullnode URL (or the network default).
+ *
+ * Concurrent probes for the same fullnode URL share a single in-flight request.
  */
 export async function resolveArchivalEndpoint(
   fullnodeUrl: string,
@@ -175,39 +362,59 @@ export async function resolveArchivalEndpoint(
     return archivalEndpointCache.get(key);
   }
 
-  const probeUrl = `${key}/transactions/by_version/0`;
-  let resp: Response;
-  try {
-    resp = await fetch(probeUrl, {
-      signal,
-      credentials: "omit",
-      headers: fullnodeHeaders,
-    });
-  } catch {
+  const existing = archivalEndpointInFlight.get(key);
+  if (existing) {
+    return raceWithAbortSignal(existing, signal);
+  }
+
+  const probePromise = (async (): Promise<string | null | undefined> => {
+    const probeUrl = `${key}/transactions/by_version/0`;
+    let resp: Response;
+    try {
+      resp = await fetchWithTimeout(probeUrl, {
+        credentials: "omit",
+        headers: fullnodeHeaders,
+      });
+    } catch {
+      const fallback = fallbackArchiveNodeUrl(key, network);
+      if (fallback) return cacheAndReturn(key, fallback);
+      return undefined;
+    }
+
+    const headerOldest = resp.headers.get("x-aptos-ledger-oldest-version");
+    if (headerOldest) {
+      recordOldestLedgerVersion(key, headerOldest);
+    }
+
+    if (resp.status === 410) {
+      const body = await readJsonBody(resp);
+      if (body && typeof body === "object" && "oldest_ledger_version" in body) {
+        recordOldestLedgerVersion(
+          key,
+          (body as {oldest_ledger_version?: unknown}).oldest_ledger_version,
+        );
+      }
+      const advertised = archivalEndpointFromResponse(resp, body, key);
+      const endpoint =
+        advertised ?? fallbackArchiveNodeUrl(key, network) ?? null;
+      return cacheAndReturn(key, endpoint);
+    }
+
+    if (resp.ok) {
+      await cancelBody(resp);
+      return cacheAndReturn(key, null);
+    }
+
+    await cancelBody(resp);
     const fallback = fallbackArchiveNodeUrl(key, network);
     if (fallback) return cacheAndReturn(key, fallback);
     return undefined;
-  }
+  })().finally(() => {
+    archivalEndpointInFlight.delete(key);
+  });
 
-  if (resp.status === 410) {
-    const advertised = archivalEndpointFromResponse(
-      resp,
-      await readJsonBody(resp),
-      key,
-    );
-    const endpoint = advertised ?? fallbackArchiveNodeUrl(key, network) ?? null;
-    return cacheAndReturn(key, endpoint);
-  }
-
-  if (resp.ok) {
-    await cancelBody(resp);
-    return cacheAndReturn(key, null);
-  }
-
-  await cancelBody(resp);
-  const fallback = fallbackArchiveNodeUrl(key, network);
-  if (fallback) return cacheAndReturn(key, fallback);
-  return undefined;
+  archivalEndpointInFlight.set(key, probePromise);
+  return raceWithAbortSignal(probePromise, signal);
 }
 
 /**
@@ -262,7 +469,7 @@ async function fetchArchivalJson(
 ): Promise<unknown | null> {
   let resp: Response;
   try {
-    resp = await fetch(`${archivalBase}/${path}`, {
+    resp = await fetchWithTimeout(`${archivalBase}/${path}`, {
       signal,
       credentials: "omit",
     });
