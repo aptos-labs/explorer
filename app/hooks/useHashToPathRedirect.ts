@@ -9,7 +9,11 @@
 import {useLocation} from "@tanstack/react-router";
 import {useEffect} from "react";
 import {useNavigate} from "../routing";
-import {rewriteTxnTab, rewriteValidatorsTab} from "../utils/routeRedirects";
+import {
+  rewriteAccountTab,
+  rewriteTxnTab,
+  rewriteValidatorsTab,
+} from "../utils/routeRedirects";
 
 // Valid tabs for each route pattern
 const ROUTE_TABS: Record<string, Set<string>> = {
@@ -129,7 +133,9 @@ export function useHashToPathRedirect(): void {
         ? rewriteTxnTab(hash)
         : isValidatorsRoute
           ? rewriteValidatorsTab(hash)
-          : hash;
+          : routePrefix === "/account/" || routePrefix === "/object/"
+            ? rewriteAccountTab(hash)
+            : hash;
     const newPath = isValidatorsRoute
       ? `/validators/${tabSegment}`
       : `${pathname}/${tabSegment}`;

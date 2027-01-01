@@ -1,6 +1,6 @@
 # Aptos Explorer — Full LLM Reference
 
-> Last updated: 2026-12-29 (rev 41)
+> Last updated: 2027-01-01 (rev 42)
 
 > Comprehensive reference for AI systems interacting with or answering questions about the Aptos Explorer at [explorer.aptoslabs.com](https://explorer.aptoslabs.com).
 
@@ -61,9 +61,9 @@ Each detail page has tabs accessible via path segments:
     - `/account/{address}/modules/code/{moduleName}` — code viewer for one module (published source + client-side WASM decompiled bytecode + disassembly)
     - `/account/{address}/modules/run/{moduleName}/{functionName}` — execute entry functions
     - `/account/{address}/modules/view/{moduleName}/{functionName}` — call read-only view functions
-  - `/account/{address}/analytics` — account analytics with 4 sub-tabs powered by a shared bounded recent-transaction sample (requires indexer GraphQL): **Transaction Heatmap** (default; rolling 365-day or calendar year view, activity intensity legend, peak day, active days, and streaks), **Top Modules / dApps** (most interacted contracts, Move modules, and entry functions with known-address branding and share breakdown), **Top Counterparties** (incoming/outgoing address interactions with known-address and ANS name resolution), and **Gas & Activity** (daily APT/USD gas spent and transaction volume bar charts with 30D/90D/365D/year ranges and KPIs)
   - `/account/{address}/multisig` — multisig transaction queue (if account is a multisig)
   - `/account/{address}/info` — sequence number, authentication key, account type
+  - Note: `/account/{address}/analytics` is temporarily disabled and redirects to `/account/{address}/transactions`.
 
 #### Blocks
 - `/blocks` — recent blocks. Previous and Next move between inclusive height ranges (`?start={oldest}&end={newest}`). Omit both to follow the chain tip (it moves continuously, so page numbers are not used). `?start={newest}` alone is a legacy cursor for the newest height of the default 20-block window. Requested ranges are capped at 100 heights.
@@ -91,7 +91,7 @@ Each detail page has tabs accessible via path segments:
 
 #### Move Objects
 - `/object/{address}` — Move object detail page (objects implementing the Aptos Object model)
-  - Tab paths: `/object/{address}/info`, `/object/{address}/transactions`, `/object/{address}/coins`, `/object/{address}/tokens`, `/object/{address}/resources`, `/object/{address}/modules`, `/object/{address}/analytics`
+  - Tab paths: `/object/{address}/info`, `/object/{address}/transactions`, `/object/{address}/coins`, `/object/{address}/tokens`, `/object/{address}/resources`, `/object/{address}/modules` (`/object/{address}/analytics` is temporarily disabled and redirects to `/object/{address}/transactions`)
   - Modules sub-tabs:
     - `/object/{address}/modules/packages`
     - `/object/{address}/modules/code/{moduleName}`

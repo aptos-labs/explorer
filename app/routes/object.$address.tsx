@@ -1,4 +1,5 @@
 import {createFileRoute, Outlet, redirect} from "@tanstack/react-router";
+import {rewriteAccountTab} from "../utils/routeRedirects";
 
 // Layout route for /object/:address/*
 // Handles backward compatibility redirects from query params to path-based tabs
@@ -16,13 +17,14 @@ export const Route = createFileRoute("/object/$address")({
 
     // If there's a tab query param, redirect to path-based route
     if (searchParams?.tab) {
+      const {tab: _tab, ...restSearch} = search as Record<string, unknown>;
       throw redirect({
         to: "/object/$address/$tab",
-        params: {address: params.address, tab: searchParams.tab},
-        search: {
-          ...(searchParams.modulesTab && {modulesTab: searchParams.modulesTab}),
-          ...(searchParams.network && {network: searchParams.network}),
+        params: {
+          address: params.address,
+          tab: rewriteAccountTab(searchParams.tab),
         },
+        search: Object.keys(restSearch).length > 0 ? restSearch : undefined,
       });
     }
     // If there's a modulesTab query param, redirect to modules tab

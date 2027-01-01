@@ -6,7 +6,7 @@
  * signs a transaction or mutates chain state.
  */
 
-import {rewriteTxnTab} from "../utils/routeRedirects";
+import {rewriteAccountTab, rewriteTxnTab} from "../utils/routeRedirects";
 
 export type NetworkName = "mainnet" | "testnet" | "devnet" | "local";
 
@@ -161,7 +161,7 @@ export function buildWebMcpTools(navigate: NavigateFn): WebMCPTool[] {
       name: "open_account",
       title: "Open account",
       description:
-        "Open the Aptos Explorer account page for a given 0x-prefixed address or ANS .apt name. Optional tab selects the account view (transactions, coins, tokens, resources, modules, analytics, info, multisig).",
+        "Open the Aptos Explorer account page for a given 0x-prefixed address or ANS .apt name. Optional tab selects the account view (transactions, coins, tokens, resources, modules, info, multisig).",
       inputSchema: {
         type: "object",
         required: ["address"],
@@ -179,7 +179,6 @@ export function buildWebMcpTools(navigate: NavigateFn): WebMCPTool[] {
               "tokens",
               "resources",
               "modules",
-              "analytics",
               "multisig",
               "info",
             ],
@@ -200,7 +199,10 @@ export function buildWebMcpTools(navigate: NavigateFn): WebMCPTool[] {
             "open_account: 'address' must be a 0x-prefixed hex address or .apt name",
           );
         }
-        const to = tab ? `/account/${address}/${tab}` : `/account/${address}`;
+        const tabPath = tab ? rewriteAccountTab(tab) : undefined;
+        const to = tabPath
+          ? `/account/${address}/${tabPath}`
+          : `/account/${address}`;
         const search = networkSearch(network);
         await navigate({to, search});
         return {ok: true, path: buildPath(to, search)};

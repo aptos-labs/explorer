@@ -1,4 +1,5 @@
 import {useGetIsGraphqlClientSupported} from "../../../api/hooks/useGraphqlClient";
+import {ACCOUNT_ANALYTICS_ENABLED} from "../../../utils/routeRedirects";
 import type {TabValue} from "../Tabs";
 
 const TAB_VALUES_FULL: TabValue[] = [
@@ -56,6 +57,7 @@ export function getTabValues(
   isGraphqlClientSupported: boolean,
   isObject: boolean,
   isMultisig: boolean,
+  analyticsEnabled: boolean = ACCOUNT_ANALYTICS_ENABLED,
 ): TabValue[] {
   let tabs: TabValue[];
   if (isObject) {
@@ -69,7 +71,7 @@ export function getTabValues(
   } else {
     tabs = isGraphqlClientSupported ? [...TAB_VALUES_FULL] : [...TAB_VALUES];
   }
-  return tabs;
+  return analyticsEnabled ? tabs : tabs.filter((tab) => tab !== "analytics");
 }
 
 /**

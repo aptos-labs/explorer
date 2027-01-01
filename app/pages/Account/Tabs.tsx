@@ -22,6 +22,10 @@ import StyledTabs from "../../components/StyledTabs";
 import {useTranslation} from "../../i18n";
 import {useNavigate} from "../../routing";
 import {assertNever} from "../../utils";
+import {
+  ACCOUNT_ANALYTICS_ENABLED,
+  rewriteAccountTab,
+} from "../../utils/routeRedirects";
 import {accountPagePath} from "./Index";
 import CoinsTab from "./Tabs/CoinsTab";
 import InfoTab from "./Tabs/InfoTab";
@@ -199,10 +203,66 @@ type AccountTabsProps = {
   tabsPending?: boolean;
   /** Stateless account info (funds or sent transactions) is still loading */
   accountInfoPending?: boolean;
+  /** Toggle for the Analytics tab; defaults to ACCOUNT_ANALYTICS_ENABLED */
+  analyticsEnabled?: boolean;
 };
 
 function isTabValue(tab: string | undefined): tab is TabValue {
   return !!tab && tab in TabComponents;
+}
+
+export function resolveAccountTabsState({
+  tabValues,
+  currentTab,
+  urlTab,
+  analyticsEnabled = ACCOUNT_ANALYTICS_ENABLED,
+}: {
+  tabValues: TabValue[];
+  currentTab?: TabValue;
+  urlTab?: string;
+  analyticsEnabled?: boolean;
+}): {
+  visibleTabValues: TabValue[];
+  effectiveTab: TabValue;
+} {
+  const baseTabs = analyticsEnabled
+    ? tabValues
+    : tabValues.filter((tab) => tab !== "analytics");
+  const fallbackTab = baseTabs[0] ?? TAB_VALUES[0];
+  const resolvedCurrentTab =
+    currentTab !== undefined
+      ? !analyticsEnabled && currentTab === "analytics"
+        ? fallbackTab
+        : currentTab
+      : undefined;
+  const normalizedUrlTab =
+    urlTab !== undefined
+      ? rewriteAccountTab(urlTab, analyticsEnabled)
+      : undefined;
+
+  const visibleTabValues: TabValue[] = (() => {
+    if (resolvedCurrentTab !== undefined) return baseTabs;
+    if (isTabValue(normalizedUrlTab) && !baseTabs.includes(normalizedUrlTab)) {
+      return baseTabs.length > 0
+        ? [baseTabs[0], normalizedUrlTab, ...baseTabs.slice(1)]
+        : [normalizedUrlTab];
+    }
+    return baseTabs;
+  })();
+
+  let effectiveTab: TabValue;
+  if (resolvedCurrentTab !== undefined) {
+    effectiveTab = resolvedCurrentTab;
+  } else if (
+    isTabValue(normalizedUrlTab) &&
+    visibleTabValues.includes(normalizedUrlTab)
+  ) {
+    effectiveTab = normalizedUrlTab;
+  } else {
+    effectiveTab = visibleTabValues[0] ?? TAB_VALUES[0];
+  }
+
+  return {visibleTabValues, effectiveTab};
 }
 
 // TODO: create reusable Tabs for all pages
@@ -218,6 +278,7 @@ export default function AccountTabs({
   children,
   tabsPending = false,
   accountInfoPending = false,
+  analyticsEnabled = ACCOUNT_ANALYTICS_ENABLED,
 }: AccountTabsProps) {
   // Use path params for tab selection in TanStack Router
   const params = useParams({strict: false}) as {tab?: string};
@@ -225,22 +286,12 @@ export default function AccountTabs({
   const {t} = useTranslation();
   const urlTab = params?.tab;
 
-  const visibleTabValues: TabValue[] = (() => {
-    if (currentTab !== undefined) return tabValues;
-    if (isTabValue(urlTab) && !tabValues.includes(urlTab)) {
-      return [tabValues[0], urlTab, ...tabValues.slice(1)];
-    }
-    return tabValues;
-  })();
-
-  let effectiveTab: TabValue;
-  if (currentTab !== undefined) {
-    effectiveTab = currentTab;
-  } else if (isTabValue(urlTab) && visibleTabValues.includes(urlTab)) {
-    effectiveTab = urlTab;
-  } else {
-    effectiveTab = visibleTabValues[0] ?? TAB_VALUES[0];
-  }
+  const {visibleTabValues, effectiveTab} = resolveAccountTabsState({
+    tabValues,
+    currentTab,
+    urlTab,
+    analyticsEnabled,
+  });
 
   const handleChange = (_event: React.SyntheticEvent, newValue: TabValue) => {
     const basePath = accountPagePath(isObject);
