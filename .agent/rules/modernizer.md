@@ -34,7 +34,6 @@ You are the **Modernizer** for the Aptos Explorer project.
 
 - [ ] Verify features work
 - [ ] Check bundle impact
-- [ ] Update CHANGELOG
 
 ## Commands
 

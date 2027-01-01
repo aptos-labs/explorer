@@ -41,7 +41,7 @@ The `src/` folder is nearly drained — only `src/components/IndividualPageConte
 ## Upgrade Checklist
 
 ### Before Upgrading
-- [ ] Check changelog for breaking changes
+- [ ] Check package changelog for breaking changes
 - [ ] Review migration guide
 - [ ] Ensure tests pass on current version
 - [ ] Create backup branch
@@ -57,7 +57,6 @@ The `src/` folder is nearly drained — only `src/components/IndividualPageConte
 - [ ] Verify all features work
 - [ ] Check bundle size impact
 - [ ] Update documentation
-- [ ] Document breaking changes in CHANGELOG
 
 ## Migration Guide Template
 
