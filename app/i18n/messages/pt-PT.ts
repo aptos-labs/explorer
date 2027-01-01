@@ -2450,9 +2450,13 @@ export const ptPT = {
         "A mostrar as {count} transações mais recentes ({start} – {end}). A atividade anterior a esta amostra não está incluída.",
       partialErrorNotice:
         "A mostrar {count} transações recentes ({start} – {end}). Não foi possível carregar mais histórico neste momento.",
+      loadOlderHistory: "Carregar histórico anterior",
+      loadingOlderHistory: "A carregar histórico anterior...",
       emptyTitle: "Sem atividade de transações",
       emptyDescription:
         "Esta conta não tem transações de utilizador indexadas para apresentar no mapa de calor.",
+      systemOnlyDescription:
+        "Os {count} registos indexados mais recentes desta conta são transações não de utilizador (como transações de validador ou do sistema).",
       unsupportedTitle: "Indexador indisponível nesta rede",
       unsupportedDescription:
         "A análise da conta requer a API GraphQL do indexador Aptos, que não está ativada nesta rede.",
@@ -2540,6 +2544,7 @@ export const ptPT = {
         avgGasWithUsdTooltip:
           "Taxa média de gás por transação no período selecionado (≈ {usd} ao preço atual do APT).",
       },
+      loadingFees: "A carregar taxas de gás...",
       errorTitle: "Não foi possível carregar a análise de gás e atividade",
     },
   },

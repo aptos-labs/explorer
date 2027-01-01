@@ -2475,9 +2475,13 @@ export const de = {
         "Es werden die letzten {count} Transaktionen angezeigt ({start} – {end}). Ältere Aktivitäten außerhalb dieser Stichprobe sind nicht enthalten.",
       partialErrorNotice:
         "Es werden {count} aktuelle Transaktionen angezeigt ({start} – {end}). Weitere Historie konnte derzeit nicht geladen werden.",
+      loadOlderHistory: "Älteren Verlauf laden",
+      loadingOlderHistory: "Älterer Verlauf wird geladen...",
       emptyTitle: "Keine Transaktionsaktivität",
       emptyDescription:
         "Für dieses Konto liegen keine indexierten Benutzertransaktionen für die Heatmap vor.",
+      systemOnlyDescription:
+        "Die {count} neuesten indexierten Einträge dieses Kontos sind Nicht-Benutzertransaktionen (z. B. Validator- oder Systemtransaktionen).",
       unsupportedTitle: "Indexer in diesem Netzwerk nicht verfügbar",
       unsupportedDescription:
         "Kontoanalysen erfordern die Aptos Indexer GraphQL API, die für dieses Netzwerk nicht aktiviert ist.",
@@ -2570,6 +2574,7 @@ export const de = {
         avgGasWithUsdTooltip:
           "Durchschnittliche Gasgebühr pro Transaktion im gewählten Zeitraum (≈ {usd} zum aktuellen APT-Kurs).",
       },
+      loadingFees: "Gasgebühren werden geladen...",
       errorTitle: "Gas- und Aktivitätsanalyse konnte nicht geladen werden",
     },
   },

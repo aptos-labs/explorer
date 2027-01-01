@@ -2396,9 +2396,13 @@ export const ko = {
         "최근 {count}건의 트랜잭션을 표시합니다({start} – {end}). 이 샘플 이전의 오래된 활동은 포함되지 않습니다.",
       partialErrorNotice:
         "최근 {count}건의 트랜잭션을 표시합니다({start} – {end}). 지금은 추가 내역을 불러올 수 없습니다.",
+      loadOlderHistory: "이전 내역 불러오기",
+      loadingOlderHistory: "이전 내역 불러오는 중...",
       emptyTitle: "트랜잭션 활동 없음",
       emptyDescription:
         "이 계정에는 히트맵에 표시할 색인된 사용자 트랜잭션이 없습니다.",
+      systemOnlyDescription:
+        "이 계정의 최근 색인된 기록 {count}건은 사용자 트랜잭션이 아닙니다(예: 밸리데이터 또는 시스템 트랜잭션).",
       unsupportedTitle: "이 네트워크에서는 인덱서를 사용할 수 없습니다",
       unsupportedDescription:
         "계정 분석에는 Aptos Indexer GraphQL API가 필요하지만 이 네트워크에서는 활성화되어 있지 않습니다.",
@@ -2481,6 +2485,7 @@ export const ko = {
         avgGasWithUsdTooltip:
           "선택한 기간의 트랜잭션당 평균 가스 수수료 (현재 APT 가격 기준 약 {usd}).",
       },
+      loadingFees: "가스 수수료 불러오는 중...",
       errorTitle: "가스 및 활동 분석을 불러올 수 없습니다",
     },
   },

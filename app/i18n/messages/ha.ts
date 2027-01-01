@@ -2452,9 +2452,13 @@ export const ha = {
         "Ana nuna ma'amaloli {count} na baya-bayan nan ({start} – {end}). Ba a haɗa tsofaffin ayyuka fiye da wannan samfurin ba.",
       partialErrorNotice:
         "Ana nuna ma'amaloli {count} na baya-bayan nan ({start} – {end}). Ba a iya loda ƙarin tarihi yanzu ba.",
+      loadOlderHistory: "Loda tsohon tarihi",
+      loadingOlderHistory: "Ana loda tsohon tarihi...",
       emptyTitle: "Babu ayyukan ma'amaloli",
       emptyDescription:
         "Wannan asusun ba shi da ma'amalolin mai amfani da aka yi wa fihirisa don nunawa a taswirar zafi.",
+      systemOnlyDescription:
+        "Bayanai {count} mafi kwanan nan da aka yi wa fihirisa na wannan asusu ba ma'amalolin mai amfani ba ne (kamar ma'amalolin mai tabbatarwa ko tsari).",
       unsupportedTitle: "Indexer ba ya samuwa a wannan hanyar sadarwar",
       unsupportedDescription:
         "Binciken asusu yana buƙatar Aptos Indexer GraphQL API, wanda ba a kunna shi a wannan hanyar sadarwar ba.",
@@ -2545,6 +2549,7 @@ export const ha = {
         avgGasWithUsdTooltip:
           "Matsakaicin kuɗin gas ga kowace ma'amala a lokacin da aka zaɓa (≈ {usd} a farashin APT na yanzu).",
       },
+      loadingFees: "Ana loda kuɗin gas...",
       errorTitle: "Ba a iya loda nazarin gas da ayyuka ba",
     },
   },

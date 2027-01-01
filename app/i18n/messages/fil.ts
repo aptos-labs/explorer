@@ -2462,9 +2462,13 @@ export const fil = {
         "Ipinapakita ang pinakabagong {count} transaksyon ({start} – {end}). Hindi kasama ang mas lumang aktibidad lampas sa sample na ito.",
       partialErrorNotice:
         "Ipinapakita ang {count} kamakailang transaksyon ({start} – {end}). Hindi ma-load ang karagdagang kasaysayan sa ngayon.",
+      loadOlderHistory: "Mag-load ng mas lumang kasaysayan",
+      loadingOlderHistory: "Nilo-load ang mas lumang kasaysayan...",
       emptyTitle: "Walang aktibidad ng transaksyon",
       emptyDescription:
         "Walang naka-index na transaksyon ng user ang account na ito upang ipakita sa heatmap.",
+      systemOnlyDescription:
+        "Ang pinakabagong {count} naka-index na tala para sa account na ito ay hindi transaksyon ng user (tulad ng mga transaksyon ng validator o sistema).",
       unsupportedTitle: "Hindi available ang indexer sa network na ito",
       unsupportedDescription:
         "Kinakailangan ng account analytics ang Aptos Indexer GraphQL API, na hindi naka-enable para sa network na ito.",
@@ -2556,6 +2560,7 @@ export const fil = {
         avgGasWithUsdTooltip:
           "Karaniwang gas fee bawat transaksyon sa napiling panahon (≈ {usd} sa kasalukuyang presyo ng APT).",
       },
+      loadingFees: "Nilo-load ang mga gas fee...",
       errorTitle: "Hindi ma-load ang analytics ng gas at aktibidad",
     },
   },

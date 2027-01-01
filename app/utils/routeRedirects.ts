@@ -44,11 +44,12 @@ export function rewriteValidatorsTab(tab: string): string {
 }
 
 /**
- * Temporarily disable the Account / Object Analytics tab while upstream
- * loading issues are resolved. Flip to `true` to re-enable the tab and
- * direct `/account/:address/analytics` / `/object/:address/analytics` routes.
+ * Feature flag controlling whether the Account / Object Analytics tab and its
+ * direct `/account/:address/analytics` / `/object/:address/analytics` routes
+ * are enabled. Set to `false` to hide the tab and redirect analytics URLs to
+ * `transactions`.
  */
-export const ACCOUNT_ANALYTICS_ENABLED: boolean = false;
+export const ACCOUNT_ANALYTICS_ENABLED: boolean = true;
 
 /**
  * Rewrite an account or object `$tab` segment to the active tab name.

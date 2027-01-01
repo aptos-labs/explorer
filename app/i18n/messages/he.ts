@@ -2367,8 +2367,12 @@ export const he = {
         "מוצגות {count} העסקאות האחרונות ({start} – {end}). פעילות מוקדמת יותר מעבר למדגם זה אינה כלולה.",
       partialErrorNotice:
         "מוצגות {count} עסקאות אחרונות ({start} – {end}). לא ניתן לטעון היסטוריה נוספת כרגע.",
+      loadOlderHistory: "טעינת היסטוריה ישנה יותר",
+      loadingOlderHistory: "טוען היסטוריה ישנה יותר...",
       emptyTitle: "אין פעילות עסקאות",
       emptyDescription: "לחשבון זה אין עסקאות משתמש מאונדקסות להצגה במפת החום.",
+      systemOnlyDescription:
+        "{count} הרשומות האחרונות המאונדקסות לחשבון זה הן עסקאות שאינן עסקאות משתמש (כגון עסקאות מאמתים או מערכת).",
       unsupportedTitle: "האינדקסר אינו זמין ברשת זו",
       unsupportedDescription:
         "אנליטיקת חשבון דורשת את ממשק Aptos Indexer GraphQL API שאינו מופעל ברשת זו.",
@@ -2447,6 +2451,7 @@ export const he = {
         avgGasWithUsdTooltip:
           "עמלת גז ממוצעת לעסקה בחלון הזמן שנבחר (≈ {usd} לפי מחיר APT הנוכחי).",
       },
+      loadingFees: "טוען עמלות גז...",
       errorTitle: "לא ניתן לטעון ניתוח גז ופעילות",
     },
   },

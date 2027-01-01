@@ -48,6 +48,12 @@ describe("QueryClient retry and caching defaults", () => {
     expect(
       shouldRetryQuery(0, {type: ResponseErrorType.TOO_MANY_REQUESTS}),
     ).toBe(false);
+    expect(
+      shouldRetryQuery(0, new DOMException("Timed out", "TimeoutError")),
+    ).toBe(false);
+    expect(shouldRetryQuery(0, new DOMException("Aborted", "AbortError"))).toBe(
+      false,
+    );
   });
 
   it("retries transient 5xx/network errors at most once and respects Retry-After", () => {

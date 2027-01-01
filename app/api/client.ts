@@ -98,8 +98,9 @@ export function parseRetryAfterMs(
 }
 
 /**
- * True for client/rate-limit/pruned failures that must fail fast instead of
- * amplifying upstream request volume (`400`, `401`, `403`, `404`, `410`, `429`).
+ * True for client/rate-limit/pruned/timeout/abort failures that must fail fast
+ * instead of amplifying upstream request volume (`400`, `401`, `403`, `404`,
+ * `410`, `429`, `TimeoutError`, `AbortError`).
  */
 export function isNonRetryableError(error: unknown): boolean {
   if (!error) return false;
@@ -107,6 +108,12 @@ export function isNonRetryableError(error: unknown): boolean {
     return true;
   }
   if (typeof error === "object" && error !== null) {
+    if ("name" in error) {
+      const name = (error as {name?: unknown}).name;
+      if (name === "TimeoutError" || name === "AbortError") {
+        return true;
+      }
+    }
     if ("type" in error) {
       const errorType = (error as ResponseError).type;
       if (

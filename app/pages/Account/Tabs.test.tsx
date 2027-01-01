@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Covers FEAT-ACCOUNT-015 — Lazy loading of Account Analytics tab and cached data reuse across tab switches
+// Covers FEAT-ACCOUNT-015 — Lazy loading of Account Analytics tab, error recovery, and cached data reuse across tab switches
 import {createTheme, ThemeProvider} from "@mui/material/styles";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, render, screen, waitFor} from "@testing-library/react";
@@ -61,7 +61,7 @@ const lightTheme = createTheme(getDesignTokens("light"));
 const sampleAddress =
   "0x0000000000000000000000000000000000000000000000000000000000000001";
 
-describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavior", () => {
+describe("FEAT-ACCOUNT-015 — AccountTabs Analytics lazy loading, caching & error recovery", () => {
   afterEach(() => {
     cleanup();
     mockNavigate.mockReset();
@@ -70,7 +70,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
     mockUseParams.mockReturnValue({});
   });
 
-  it("hides the Analytics tab and falls back to Transactions without querying when disabled by default", () => {
+  it("hides the Analytics tab and falls back to Transactions when analyticsEnabled is false", () => {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {retry: false}},
     });
@@ -82,6 +82,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
             address={sampleAddress}
             currentTab="analytics"
             tabValues={["transactions", "analytics", "info"]}
+            analyticsEnabled={false}
           />
         </ThemeProvider>
       </QueryClientProvider>,
@@ -94,7 +95,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
     expect(mockQueryIndexer).not.toHaveBeenCalled();
   });
 
-  it("ignores urlTab='analytics' when disabled by default and never mounts AnalyticsTab", () => {
+  it("ignores urlTab='analytics' when analyticsEnabled is false and never mounts AnalyticsTab", () => {
     mockUseParams.mockReturnValue({tab: "analytics"});
     const queryClient = new QueryClient({
       defaultOptions: {queries: {retry: false}},
@@ -106,6 +107,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
           <AccountTabs
             address={sampleAddress}
             tabValues={["transactions", "resources", "modules", "info"]}
+            analyticsEnabled={false}
           />
         </ThemeProvider>
       </QueryClientProvider>,
@@ -116,7 +118,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
     expect(mockQueryIndexer).not.toHaveBeenCalled();
   });
 
-  it("renders TransactionsTab during SSR when Analytics is disabled by default", () => {
+  it("renders TransactionsTab during SSR when analyticsEnabled is false", () => {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {retry: false}},
     });
@@ -127,6 +129,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
             address={sampleAddress}
             currentTab="analytics"
             tabValues={["transactions", "analytics", "info"]}
+            analyticsEnabled={false}
           />
         </ThemeProvider>
       </QueryClientProvider>,
@@ -137,11 +140,12 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
     expect(mockQueryIndexer).not.toHaveBeenCalled();
   });
 
-  it("resolves tab state cleanly across disabled and re-enabled configurations", () => {
+  it("resolves tab state cleanly across enabled and disabled configurations", () => {
     expect(
       resolveAccountTabsState({
         tabValues: ["transactions", "analytics", "info"],
         urlTab: "analytics",
+        analyticsEnabled: false,
       }),
     ).toEqual({
       visibleTabValues: ["transactions", "info"],
@@ -152,6 +156,7 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
       resolveAccountTabsState({
         tabValues: ["analytics"],
         currentTab: "analytics",
+        analyticsEnabled: false,
       }),
     ).toEqual({
       visibleTabValues: [],
@@ -188,7 +193,6 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
       resolveAccountTabsState({
         tabValues: ["transactions", "resources", "modules", "info"],
         urlTab: "analytics",
-        analyticsEnabled: true,
       }),
     ).toEqual({
       visibleTabValues: [
@@ -212,15 +216,14 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
     });
   });
 
-  it("does not query heatmap on non-analytics tabs, lazily loads on analytics when re-enabled, and serves cache on revisit", async () => {
+  it("does not query heatmap on non-analytics tabs, lazily loads on analytics by default, and serves cache on revisit", async () => {
     mockQueryIndexer.mockResolvedValue({
-      p0: [
+      account_transactions: [
         {
           transaction_version: 42,
           user_transaction: {timestamp: "2026-12-29T10:00:00"},
         },
       ],
-      p1: [],
     });
 
     const queryClient = new QueryClient({
@@ -234,7 +237,6 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
             address={sampleAddress}
             currentTab={currentTab}
             tabValues={["transactions", "analytics", "info"]}
-            analyticsEnabled={true}
           />
         </ThemeProvider>
       </QueryClientProvider>
@@ -273,11 +275,66 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
     expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
   });
 
+  it("recovers automatically on revisit when a previous analytics fetch failed", async () => {
+    mockQueryIndexer
+      .mockRejectedValueOnce(new Error("Transient indexer timeout"))
+      .mockResolvedValueOnce({
+        account_transactions: [
+          {
+            transaction_version: 99,
+            user_transaction: {timestamp: "2026-12-29T10:00:00"},
+          },
+        ],
+      });
+
+    const queryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+
+    const renderTabs = (currentTab: "info" | "analytics") => (
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider theme={lightTheme}>
+          <AccountTabs
+            address={sampleAddress}
+            currentTab={currentTab}
+            tabValues={["transactions", "analytics", "info"]}
+          />
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+
+    const {rerender} = render(renderTabs("analytics"));
+    await waitFor(
+      () => {
+        expect(
+          screen.getByText("Unable to load transaction heatmap"),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
+    expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
+
+    // Leave Analytics and return -> error-recovery refetchOnMount retries cleanly
+    rerender(renderTabs("info"));
+    expect(screen.getByTestId("mock-info-tab")).toBeTruthy();
+
+    rerender(renderTabs("analytics"));
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", {name: "Transaction Heatmap"}),
+        ).toBeTruthy();
+      },
+      {timeout: 5000},
+    );
+    expect(mockQueryIndexer).toHaveBeenCalledTimes(2);
+  });
+
   it("returns localized head label for the analytics tab", () => {
     expect(getAccountTabHeadLabel("analytics")).toBe("Analytics");
   });
 
-  it("renders AnalyticsTabSkeleton during SSR when re-enabled without triggering React lazy Suspense errors (#419)", () => {
+  it("renders AnalyticsTabSkeleton during SSR by default without triggering React lazy Suspense errors (#419)", () => {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {retry: false}},
     });
@@ -288,7 +345,6 @@ describe("FEAT-ACCOUNT-015 — AccountTabs Analytics disabled & re-enable behavi
             address={sampleAddress}
             currentTab="analytics"
             tabValues={["transactions", "analytics", "info"]}
-            analyticsEnabled={true}
           />
         </ThemeProvider>
       </QueryClientProvider>,

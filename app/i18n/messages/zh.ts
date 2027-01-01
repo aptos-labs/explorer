@@ -2306,8 +2306,12 @@ export const zh = {
         "当前显示最近 {count} 笔交易（{start} – {end}）。超出此样本范围的更早活动未包含在内。",
       partialErrorNotice:
         "当前显示最近 {count} 笔交易（{start} – {end}）。暂时无法加载更多历史记录。",
+      loadOlderHistory: "加载更早历史",
+      loadingOlderHistory: "正在加载更早历史...",
       emptyTitle: "暂无交易活动",
       emptyDescription: "此账户在索引器中暂无可显示在热力图上的用户交易。",
+      systemOnlyDescription:
+        "此账户最近的 {count} 条索引记录为非用户交易（例如验证者或系统交易）。",
       unsupportedTitle: "此网络不支持索引器",
       unsupportedDescription:
         "账户分析需要 Aptos 索引器 GraphQL API，但此网络未启用该服务。",
@@ -2384,6 +2388,7 @@ export const zh = {
         avgGasWithUsdTooltip:
           "所选时间窗口内每笔交易的平均 Gas 费用（按当前 APT 价格约 {usd}）。",
       },
+      loadingFees: "正在加载 Gas 费用...",
       errorTitle: "无法加载 Gas 与活跃度分析",
     },
   },

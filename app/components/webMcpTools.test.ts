@@ -201,12 +201,12 @@ describe("buildWebMcpTools", () => {
       expect(r.path).toBe("/account/alice.apt?network=devnet");
     });
 
-    it("omits analytics from open_account tab schema and rewrites tab='analytics' to transactions", async () => {
+    it("includes analytics in open_account tab schema and navigates to /account/:address/analytics", async () => {
       const {navigate, byName} = setup();
       const schema = byName.open_account.inputSchema as {
         properties: {tab: {enum: string[]}};
       };
-      expect(schema.properties.tab.enum).not.toContain("analytics");
+      expect(schema.properties.tab.enum).toContain("analytics");
 
       const r = await byName.open_account.execute({
         address: "0x1",
@@ -214,10 +214,10 @@ describe("buildWebMcpTools", () => {
         network: "testnet",
       });
       expect(navigate).toHaveBeenCalledWith({
-        to: "/account/0x1/transactions",
+        to: "/account/0x1/analytics",
         search: {network: "testnet"},
       });
-      expect(r.path).toBe("/account/0x1/transactions?network=testnet");
+      expect(r.path).toBe("/account/0x1/analytics?network=testnet");
     });
 
     it("rejects invalid inputs", async () => {
