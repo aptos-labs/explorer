@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import Box from "@mui/material/Box";
 import React from "react";
-import {InlineMarkup, useTranslation} from "../../../i18n";
 import type {Types} from "~/types/aptos";
 import {getTransaction} from "../../../api/client";
 import useFunctionFilter, {
@@ -26,7 +25,9 @@ import {
 import PageNumberPagination, {
   useCurrentPage,
 } from "../../../components/PageNumberPagination";
+import {ErrorState} from "../../../components/ui";
 import {useSdkV2Client} from "../../../global-config/GlobalConfig";
+import {InlineMarkup, useTranslation} from "../../../i18n";
 import {tryStandardizeAddress} from "../../../utils";
 import FunctionFilter from "../../Transactions/Components/FunctionFilter";
 import {UserTransactionsTable} from "../../Transactions/TransactionsTable";
@@ -59,6 +60,7 @@ export function AccountAllTransactionsWithPagination({
   numPages,
   countPerPage,
 }: AccountAllTransactionsWithPaginationProps) {
+  const {t} = useTranslation();
   const currentPage = useCurrentPage();
   const offset = (currentPage - 1) * countPerPage;
   const onPageChange = useTransactionsPaginationCallback();
@@ -71,6 +73,18 @@ export function AccountAllTransactionsWithPagination({
 
   if (versionsQuery.isLoading && versionsQuery.versions.length === 0) {
     return <UserTransactionsTable versions={[]} isLoading address={address} />;
+  }
+
+  if (versionsQuery.isError && versionsQuery.versions.length === 0) {
+    return (
+      <ErrorState
+        title={t("notFound.transactionsLoad")}
+        description={t("notFound.transactionsLoadBody")}
+        onRetry={() => {
+          void versionsQuery.refetch();
+        }}
+      />
+    );
   }
 
   return (

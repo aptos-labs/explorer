@@ -82,6 +82,124 @@ function baselineCoinListQueryData(networkName: NetworkName): {
   return {data: getBaselineCoinList(networkName)};
 }
 
+const PANORA_CACHE_STORAGE_KEY = "aptos-explorer-panora-coinlist-v1";
+export const PANORA_CACHE_TTL_MS = 30 * 60 * 1000;
+export const PANORA_FETCH_TIMEOUT_MS = 8_000;
+export const COIN_LIST_STALE_TIME_MS = 60 * 60 * 1000;
+export const COIN_LIST_DEGRADED_STALE_TIME_MS = 60 * 1000;
+
+type PanoraCacheRecord = {
+  cachedAt: number;
+  data: CoinDescription[];
+};
+
+type CoinListQueryData = {
+  data: CoinDescription[];
+  isDegraded?: boolean;
+};
+
+function readPanoraCache(): PanoraCacheRecord | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PANORA_CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PanoraCacheRecord>;
+    if (
+      typeof parsed.cachedAt !== "number" ||
+      !Array.isArray(parsed.data) ||
+      parsed.data.length === 0
+    ) {
+      return null;
+    }
+    return {cachedAt: parsed.cachedAt, data: parsed.data};
+  } catch {
+    return null;
+  }
+}
+
+function writePanoraCache(data: CoinDescription[]): void {
+  if (typeof window === "undefined" || data.length === 0) return;
+  try {
+    const payload: PanoraCacheRecord = {cachedAt: Date.now(), data};
+    window.localStorage.setItem(
+      PANORA_CACHE_STORAGE_KEY,
+      JSON.stringify(payload),
+    );
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
+}
+
+export function clearPanoraCoinListCache(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PANORA_CACHE_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+export async function fetchMainnetCoinList(
+  signal?: AbortSignal,
+): Promise<CoinListQueryData> {
+  const cached = readPanoraCache();
+  if (cached && Date.now() - cached.cachedAt < PANORA_CACHE_TTL_MS) {
+    return {data: mergePanoraWithHardcodedCoins("mainnet", cached.data)};
+  }
+
+  const controller = new AbortController();
+  const onAbort = () => controller.abort(signal?.reason);
+  signal?.addEventListener("abort", onAbort, {once: true});
+  const timeoutId = setTimeout(() => {
+    controller.abort(new DOMException("Request timed out", "TimeoutError"));
+  }, PANORA_FETCH_TIMEOUT_MS);
+
+  try {
+    const endPoint = "https://api.panora.exchange/tokenlist";
+    const queryString = new URLSearchParams({panoraUI: "true, false"});
+    const url = `${endPoint}?${queryString}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        // public key from their docs page
+        "x-api-key":
+          "a4^KV_EaTf4MW#ZdvgGKX#HUD^3IFEAOV_kzpIE^3BQGA8pDnrkT7JcIy#HNlLGi",
+      },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Panora tokenlist HTTP ${response.status}`);
+    }
+
+    const ret = (await response.json()) as {data?: unknown};
+    if (!Array.isArray(ret?.data)) {
+      throw new Error("Panora tokenlist returned invalid payload");
+    }
+
+    const panoraCoins = ret.data as CoinDescription[];
+    writePanoraCache(panoraCoins);
+    return {
+      data: mergePanoraWithHardcodedCoins("mainnet", panoraCoins),
+    };
+  } catch {
+    if (cached) {
+      return {
+        data: mergePanoraWithHardcodedCoins("mainnet", cached.data),
+        isDegraded: true,
+      };
+    }
+    return {
+      data: getBaselineCoinList("mainnet"),
+      isDegraded: true,
+    };
+  } finally {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
 /**
  * Fetch coin list from Panora API with network-specific hardcoded coins
  * Note: Panora API is mainnet-only, so testnet/devnet will only show hardcoded coins
@@ -93,51 +211,25 @@ export function useGetCoinList(options?: {retry?: number | boolean}) {
     [networkName],
   );
 
-  return useQuery<{data: CoinDescription[]}, ResponseError>({
+  return useQuery<CoinListQueryData, ResponseError>({
     queryKey: ["coinList", networkName],
-    queryFn: async (): Promise<{data: CoinDescription[]}> => {
-      const hardCodedCoins = getHardCodedCoins(networkName);
-
+    queryFn: async ({signal}): Promise<CoinListQueryData> => {
       // Only fetch from Panora on mainnet (Panora doesn't have testnet/devnet data)
       if (networkName !== "mainnet") {
         // Return only hardcoded coins for non-mainnet networks
-        return {data: Object.values(hardCodedCoins)};
+        return {data: Object.values(getHardCodedCoins(networkName))};
       }
 
-      try {
-        const end_point = "https://api.panora.exchange/tokenlist";
-
-        const query = {
-          panoraUI: "true, false",
-        };
-
-        const headers = {
-          // public key from their docs page
-          "x-api-key":
-            "a4^KV_EaTf4MW#ZdvgGKX#HUD^3IFEAOV_kzpIE^3BQGA8pDnrkT7JcIy#HNlLGi",
-        };
-
-        const queryString = new URLSearchParams(query);
-        const url = `${end_point}?${queryString}`;
-
-        const ret: {data: CoinDescription[]} = await (
-          await fetch(url, {
-            method: "GET",
-            headers: headers,
-          })
-        ).json();
-
-        return {
-          data: mergePanoraWithHardcodedCoins(networkName, ret.data ?? []),
-        };
-      } catch {
-        return baselineData;
-      }
+      return fetchMainnetCoinList(signal);
     },
     placeholderData: baselineData,
     retry: options?.retry ?? false,
-    // Coin list is static metadata - cache for 1 hour
-    staleTime: 60 * 60 * 1000,
+    // Coin list is static metadata - cache full Panora responses for 1 hour,
+    // but retry degraded fallbacks (e.g. after a 429) after 1 minute.
+    staleTime: (query) =>
+      query.state.data?.isDegraded
+        ? COIN_LIST_DEGRADED_STALE_TIME_MS
+        : COIN_LIST_STALE_TIME_MS,
     gcTime: 24 * 60 * 60 * 1000, // Keep in cache for 24 hours
     refetchOnWindowFocus: false,
   });

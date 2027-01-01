@@ -225,4 +225,42 @@ describe("getTransaction indexer fallback", () => {
     expect(result).toEqual(txn);
     expect(client.queryIndexer).not.toHaveBeenCalled();
   });
+
+  it("routes older known-pruned versions directly to archival without repeating fullnode 410s", async () => {
+    const txn1 = {type: "user_transaction", version: "1000", hash: "0xaaa"};
+    const txn2 = {type: "user_transaction", version: "950", hash: "0xbbb"};
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.hostname === "archive.mainnet.aptoslabs.com") {
+        if (url.pathname.endsWith("/1000")) return jsonResponse(200, txn1);
+        if (url.pathname.endsWith("/950")) return jsonResponse(200, txn2);
+      }
+      return jsonResponse(410, {
+        error_code: "version_pruned",
+        archival_endpoint: "https://archive.mainnet.aptoslabs.com/v1",
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = {
+      getTransactionByVersion: vi.fn().mockRejectedValue({
+        status: 410,
+        data: {error_code: "version_pruned"},
+      }),
+      queryIndexer: vi.fn(),
+      config: {
+        fullnode: "https://api.mainnet.aptoslabs.com/v1",
+        clientConfig: {API_KEY: "AG-key"},
+      },
+    };
+
+    await expect(getTransaction("1000", client as never)).resolves.toEqual(
+      txn1,
+    );
+    expect(client.getTransactionByVersion).toHaveBeenCalledTimes(1);
+
+    // Version 950 <= 1000 watermark goes straight to archive without hitting fullnode
+    await expect(getTransaction("950", client as never)).resolves.toEqual(txn2);
+    expect(client.getTransactionByVersion).toHaveBeenCalledTimes(1);
+  });
 });

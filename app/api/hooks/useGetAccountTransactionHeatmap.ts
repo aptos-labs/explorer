@@ -8,7 +8,7 @@ import {useGetIsGraphqlClientSupported} from "./useGraphqlClient";
 export const HEATMAP_PAGE_SIZE = 100;
 
 /** Pages combined via GraphQL aliases in a single HTTP request. */
-export const HEATMAP_PAGES_PER_BATCH = 5;
+export const HEATMAP_PAGES_PER_BATCH = 2;
 
 /** Maximum sequential batch requests per account to bound load time and rate limits. */
 export const HEATMAP_MAX_BATCHES = 5;
@@ -16,6 +16,15 @@ export const HEATMAP_MAX_BATCHES = 5;
 /** Maximum recent transactions sampled for the account activity heatmap. */
 export const HEATMAP_MAX_TRANSACTIONS =
   HEATMAP_PAGE_SIZE * HEATMAP_PAGES_PER_BATCH * HEATMAP_MAX_BATCHES;
+
+/** Per-batch timeout (ms) so slow indexer queries fail fast instead of hanging indefinitely. */
+export const HEATMAP_BATCH_TIMEOUT_MS = 10_000;
+
+/**
+ * Wall-clock budget (ms) before stopping follow-up batches after batch 0 succeeds,
+ * keeping Analytics responsive even when the indexer is congested.
+ */
+export const HEATMAP_TOTAL_BUDGET_MS = 8_000;
 
 /** How long a fetched account heatmap stays fresh before eligible for refresh (10 min). */
 export const HEATMAP_STALE_TIME = 10 * 60 * 1000;
@@ -292,7 +301,50 @@ export type FetchAccountTransactionHeatmapOptions = {
   maxBatches?: number;
   pagesPerBatch?: number;
   pageSize?: number;
+  batchTimeoutMs?: number;
+  totalBudgetMs?: number;
 };
+
+async function withBatchTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (timeoutMs <= 0) {
+    return promise;
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timerId);
+      reject(
+        signal?.reason ??
+          new DOMException("The operation was aborted.", "AbortError"),
+      );
+    };
+    const timerId = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      reject(
+        new DOMException(
+          `Analytics batch request timed out after ${timeoutMs}ms`,
+          "TimeoutError",
+        ),
+      );
+    }, timeoutMs);
+    signal?.addEventListener("abort", onAbort, {once: true});
+    promise.then(
+      (value) => {
+        clearTimeout(timerId);
+        signal?.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timerId);
+        signal?.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
+}
 
 /**
  * Fetch up to `maxBatches * pagesPerBatch * pageSize` recent transactions with
@@ -306,8 +358,11 @@ export async function fetchAccountTransactionHeatmap(
   const maxBatches = options.maxBatches ?? HEATMAP_MAX_BATCHES;
   const pagesPerBatch = options.pagesPerBatch ?? HEATMAP_PAGES_PER_BATCH;
   const pageSize = options.pageSize ?? HEATMAP_PAGE_SIZE;
+  const batchTimeoutMs = options.batchTimeoutMs ?? HEATMAP_BATCH_TIMEOUT_MS;
+  const totalBudgetMs = options.totalBudgetMs ?? HEATMAP_TOTAL_BUDGET_MS;
   const maxTransactions = maxBatches * pagesPerBatch * pageSize;
 
+  const startedAt = Date.now();
   const seenVersions = new Set<number>();
   const transactions: AccountHeatmapTransaction[] = [];
   let cursor: number | undefined;
@@ -316,6 +371,14 @@ export async function fetchAccountTransactionHeatmap(
 
   for (let batch = 0; batch < maxBatches; batch++) {
     throwIfAborted(options.signal);
+
+    if (
+      batch > 0 &&
+      totalBudgetMs > 0 &&
+      Date.now() - startedAt >= totalBudgetMs
+    ) {
+      break;
+    }
 
     const hasCursor = cursor !== undefined;
     const query = buildHeatmapBatchQuery(pagesPerBatch, hasCursor);
@@ -326,11 +389,15 @@ export async function fetchAccountTransactionHeatmap(
 
     let data: Record<string, AccountTxnHeatmapRow[] | undefined>;
     try {
-      data = await client.queryIndexer<
-        Record<string, AccountTxnHeatmapRow[] | undefined>
-      >({
-        query: {query, variables},
-      });
+      data = await withBatchTimeout(
+        client.queryIndexer<Record<string, AccountTxnHeatmapRow[] | undefined>>(
+          {
+            query: {query, variables},
+          },
+        ),
+        batchTimeoutMs,
+        options.signal,
+      );
     } catch (error) {
       throwIfAborted(options.signal);
       if (batch === 0) {

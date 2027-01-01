@@ -395,4 +395,93 @@ describe("FEAT-ACCOUNT-015 — fetchAccountTransactionHeatmap", () => {
       {address: otherAddr, direction: "in"},
     ]);
   });
+
+  it("throws when batch 0 exceeds batchTimeoutMs and degrades gracefully when a later batch times out", async () => {
+    const neverResolving = vi.fn(() => new Promise<never>(() => {}));
+    const timeoutClient = {
+      queryIndexer: neverResolving,
+    } as unknown as IndexerQueryable;
+
+    await expect(
+      fetchAccountTransactionHeatmap(timeoutClient, addr, {
+        maxBatches: 2,
+        pagesPerBatch: 1,
+        pageSize: 1,
+        batchTimeoutMs: 25,
+      }),
+    ).rejects.toThrow(/timed out/i);
+
+    const partialClient = {
+      queryIndexer: vi
+        .fn()
+        .mockResolvedValueOnce({
+          p0: [makeRow(500, "2026-12-29T12:00:00")],
+        })
+        .mockImplementationOnce(() => new Promise<never>(() => {})),
+    } as unknown as IndexerQueryable;
+
+    const partial = await fetchAccountTransactionHeatmap(partialClient, addr, {
+      maxBatches: 2,
+      pagesPerBatch: 1,
+      pageSize: 1,
+      batchTimeoutMs: 25,
+      totalBudgetMs: 5_000,
+    });
+    expect(partial.transactions).toHaveLength(1);
+    expect(partial.isTruncated).toBe(true);
+    expect(partial.isPartialError).toBe(true);
+  });
+
+  it("stops follow-up batches cleanly once totalBudgetMs is exceeded", async () => {
+    const queryIndexer = vi.fn().mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      return {
+        p0: [makeRow(700, "2026-12-29T12:00:00")],
+      };
+    });
+    const client = {queryIndexer} as unknown as IndexerQueryable;
+
+    const result = await fetchAccountTransactionHeatmap(client, addr, {
+      maxBatches: 3,
+      pagesPerBatch: 1,
+      pageSize: 1,
+      batchTimeoutMs: 5_000,
+      totalBudgetMs: 15,
+    });
+
+    expect(queryIndexer).toHaveBeenCalledTimes(1);
+    expect(result.transactions).toHaveLength(1);
+    expect(result.isTruncated).toBe(true);
+    expect(result.isPartialError).toBe(false);
+  });
+
+  it("propagates abort while a batch request is pending and supports batchTimeoutMs=0", async () => {
+    const controller = new AbortController();
+    const pendingClient = {
+      queryIndexer: vi.fn(() => new Promise<never>(() => {})),
+    } as unknown as IndexerQueryable;
+
+    const promise = fetchAccountTransactionHeatmap(pendingClient, addr, {
+      signal: controller.signal,
+      maxBatches: 1,
+      pagesPerBatch: 1,
+      pageSize: 1,
+      batchTimeoutMs: 5_000,
+    });
+    controller.abort(new Error("user cancelled"));
+    await expect(promise).rejects.toThrow("user cancelled");
+
+    const fastClient = {
+      queryIndexer: vi.fn().mockResolvedValue({p0: []}),
+    } as unknown as IndexerQueryable;
+    const noTimeout = await fetchAccountTransactionHeatmap(fastClient, addr, {
+      maxBatches: 1,
+      pagesPerBatch: 1,
+      pageSize: 1,
+      batchTimeoutMs: 0,
+      totalBudgetMs: 0,
+    });
+    expect(noTimeout.transactions).toEqual([]);
+    expect(noTimeout.isTruncated).toBe(false);
+  });
 });

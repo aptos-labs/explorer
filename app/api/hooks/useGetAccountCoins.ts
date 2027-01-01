@@ -1,7 +1,14 @@
 import {useQuery} from "@tanstack/react-query";
 import {useNetworkValue, useSdkV2Client} from "../../global-config";
 import {tryStandardizeAddress} from "../../utils";
+import type {AptosSdkClient} from "../aptosSdkClient";
 import type {ResponseError} from "../client";
+
+export const NON_ZERO_COINS_PAGE_SIZE = 100;
+export const NON_ZERO_COINS_MAX_PAGES = 5;
+export const ALL_COINS_PAGE_SIZE = 100;
+export const ALL_COINS_MAX_PAGES = 20;
+export const ALL_COINS_CONCURRENCY = 3;
 
 const COINS_QUERY = `
     query CoinsData($owner_address: String, $limit: Int, $offset: Int) {
@@ -22,11 +29,30 @@ const COINS_QUERY = `
     }
 `;
 
+const NON_ZERO_COINS_QUERY = `
+    query NonZeroCoinsData($owner_address: String, $limit: Int, $offset: Int) {
+        current_fungible_asset_balances(
+            where: {owner_address: {_eq: $owner_address}, amount: {_gt: "0"}}
+            order_by: {amount: desc}
+            limit: $limit
+            offset: $offset
+        ) {
+            amount
+            asset_type
+            metadata {
+                name
+                decimals
+                symbol
+                token_standard
+            }
+        }
+    }
+`;
+
 const COIN_COUNT_QUERY = `
     query GetFungibleAssetCount($address: String) {
         current_fungible_asset_balances_aggregate(
             where: {owner_address: {_eq: $address}}
-            order_by: {amount: desc}
         ) {
             aggregate {
                 count
@@ -72,7 +98,7 @@ export function useGetAccountCoinCount(
   });
 }
 
-type FaBalance = {
+export type FaBalance = {
   amount: number;
   asset_type: string;
   metadata: {
@@ -128,6 +154,118 @@ export function useGetAccountCoins(
   });
 }
 
+/**
+ * Fetch non-zero fungible asset balances sequentially up to `maxPages` without
+ * issuing a separate `_aggregate` count query. Accounts with fewer than 100
+ * non-zero holdings resolve in a single GraphQL request.
+ */
+export async function fetchAccountNonZeroCoins(
+  sdkV2Client: Pick<AptosSdkClient, "queryIndexer">,
+  standardizedAddress: string,
+  maxPages: number = NON_ZERO_COINS_MAX_PAGES,
+): Promise<FaBalance[]> {
+  const balances: FaBalance[] = [];
+  for (let page = 0; page < maxPages; page++) {
+    const response = await sdkV2Client.queryIndexer<{
+      current_fungible_asset_balances: FaBalance[];
+    }>({
+      query: {
+        query: NON_ZERO_COINS_QUERY,
+        variables: {
+          owner_address: standardizedAddress,
+          limit: NON_ZERO_COINS_PAGE_SIZE,
+          offset: page * NON_ZERO_COINS_PAGE_SIZE,
+        },
+      },
+    });
+    const rows = response.current_fungible_asset_balances ?? [];
+    balances.push(...rows);
+    if (rows.length < NON_ZERO_COINS_PAGE_SIZE) {
+      break;
+    }
+  }
+  return balances;
+}
+
+export function useGetAccountNonZeroCoins(
+  address: string,
+  options?: {enabled?: boolean},
+) {
+  const sdkV2Client = useSdkV2Client();
+  const standardizedAddress = tryStandardizeAddress(address);
+  const networkValue = useNetworkValue();
+  const isEnabled = (options?.enabled ?? true) && !!standardizedAddress;
+
+  return useQuery<FaBalance[], ResponseError>({
+    queryKey: [
+      "nonZeroCoinsQuery",
+      standardizedAddress ?? address,
+      networkValue,
+    ],
+    queryFn: async (): Promise<FaBalance[]> => {
+      if (!standardizedAddress) {
+        return [];
+      }
+      return fetchAccountNonZeroCoins(sdkV2Client, standardizedAddress);
+    },
+    enabled: isEnabled,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+}
+
+/**
+ * Fetch paginated fungible asset balances with bounded concurrency and a page
+ * cap so spam-heavy accounts cannot trigger an unbounded GraphQL fan-out.
+ */
+export async function fetchAllAccountCoins(
+  sdkV2Client: Pick<AptosSdkClient, "queryIndexer">,
+  standardizedAddress: string,
+  totalCount: number,
+  maxPages: number = ALL_COINS_MAX_PAGES,
+  concurrency: number = ALL_COINS_CONCURRENCY,
+): Promise<FaBalance[]> {
+  if (totalCount <= 0) {
+    return [];
+  }
+  const pageCount = Math.min(
+    Math.ceil(totalCount / ALL_COINS_PAGE_SIZE),
+    maxPages,
+  );
+  const offsets = Array.from(
+    {length: pageCount},
+    (_, idx) => idx * ALL_COINS_PAGE_SIZE,
+  );
+  const allRows: FaBalance[] = [];
+
+  for (let i = 0; i < offsets.length; i += concurrency) {
+    const batch = offsets.slice(i, i + concurrency);
+    const responses = await Promise.all(
+      batch.map((offset) =>
+        sdkV2Client.queryIndexer<{
+          current_fungible_asset_balances: FaBalance[];
+        }>({
+          query: {
+            query: COINS_QUERY,
+            variables: {
+              owner_address: standardizedAddress,
+              limit: ALL_COINS_PAGE_SIZE,
+              offset,
+            },
+          },
+        }),
+      ),
+    );
+    for (const response of responses) {
+      allRows.push(...(response.current_fungible_asset_balances ?? []));
+    }
+  }
+
+  return allRows;
+}
+
 // Legacy function that fetches all coins at once for backward compatibility
 export function useGetAllAccountCoins(
   address: string,
@@ -141,9 +279,6 @@ export function useGetAllAccountCoins(
   // Get count first
   const count = useGetAccountCoinCount(address, {enabled: isEnabled});
 
-  // Now retrieve all the coins
-  const PAGE_SIZE = 100;
-
   return useQuery<FaBalance[], ResponseError>({
     queryKey: [
       "allCoinsQuery",
@@ -155,27 +290,7 @@ export function useGetAllAccountCoins(
       if (!standardizedAddress || !count.data) {
         return [];
       }
-
-      const promises = [];
-      for (let i = 0; i < count.data; i += PAGE_SIZE) {
-        promises.push(
-          sdkV2Client.queryIndexer<{
-            current_fungible_asset_balances: FaBalance[];
-          }>({
-            query: {
-              query: COINS_QUERY,
-              variables: {
-                owner_address: standardizedAddress,
-                limit: PAGE_SIZE,
-                offset: i,
-              },
-            },
-          }),
-        );
-      }
-
-      const responses = await Promise.all(promises);
-      return responses.flatMap((r) => r.current_fungible_asset_balances);
+      return fetchAllAccountCoins(sdkV2Client, standardizedAddress, count.data);
     },
     enabled: isEnabled && !!standardizedAddress && count.data !== undefined,
     staleTime: 10 * 60 * 1000,

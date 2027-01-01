@@ -132,7 +132,7 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 |---|---|---|---|---|---|
 | `useGetAnalyticsData` | `useGetAnalyticsData.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1` | GCS JSON |
 | `useGetFullnodeCount` | `useGetFullnodeCount.ts` | — | — | — | Delegates to `useGetAnalyticsData` |
-| `useGetAccountTransactionHeatmap` | `useGetAccountTransactionHeatmap.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false` | Lazy-loaded on Account Analytics tab only (never prefetched in route loaders); single batched keyset indexer query capped at 2,500 txns shared across Transaction Heatmap, Top Modules / dApps, Top Counterparties, and Gas & Activity sub-tabs |
+| `useGetAccountTransactionHeatmap` | `useGetAccountTransactionHeatmap.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false` | Lazy-loaded on Account Analytics tab only (never prefetched in route loaders); single batched keyset indexer query (2 aliased pages of 100 per batch, capped at 1,000 txns with per-batch 10 s timeout and 8 s follow-up budget) shared across Transaction Heatmap, Top Modules / dApps, Top Counterparties, and Gas & Activity sub-tabs |
 
 **Constants** in `useGetAnalyticsData.ts`:
 - `ANALYTICS_DATA_STALE_TIME = 10 * 60 * 1000` (10 min)
