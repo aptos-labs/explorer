@@ -131,6 +131,7 @@ export default function useGetUserTransactionVersions(
   limit: number,
   startVersion?: number,
   offset?: number,
+  options?: {enabled?: boolean},
 ): number[] {
   const client = useSdkV2Client();
   const networkValue = useNetworkValue();
@@ -153,6 +154,9 @@ export default function useGetUserTransactionVersions(
           variables: {limit, start_version: startVersion, offset},
         },
       }),
+    enabled: options?.enabled ?? true,
+    staleTime: 15 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   if (!data) {
@@ -189,6 +193,8 @@ export function useGetUserTransactionsByFunctionCount(
         },
       }),
     enabled: filterActive,
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return typeof data?.user_transactions_aggregate?.aggregate?.count === "number"
@@ -201,6 +207,7 @@ export function useGetUserTransactionVersionsByFunction(
   functionFilter: FunctionFilterParams,
   startVersion?: number,
   offset?: number,
+  options?: {enabled?: boolean},
 ): {versions: number[]; isLoading: boolean; isError: boolean} {
   const client = useSdkV2Client();
   const networkValue = useNetworkValue();
@@ -233,7 +240,9 @@ export function useGetUserTransactionVersionsByFunction(
           },
         },
       }),
-    enabled: filterActive,
+    enabled: (options?.enabled ?? true) && filterActive,
+    staleTime: 15 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   if (!data) {

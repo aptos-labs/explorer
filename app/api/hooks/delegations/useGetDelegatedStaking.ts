@@ -59,6 +59,9 @@ export function useGetDelegatedStaking(
         },
       }),
     enabled: !!delegatorAddress64Hash,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return {

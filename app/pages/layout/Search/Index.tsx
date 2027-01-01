@@ -79,7 +79,12 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
   const isUrlInitiatedRef = useRef(false);
   const augmentToWithGlobalSearchParams = useAugmentToWithGlobalSearchParams();
 
-  const coinList = useGetCoinList();
+  const [searchActivated, setSearchActivated] = useState(
+    Boolean(initialSearch?.trim()),
+  );
+  const coinList = useGetCoinList({
+    enabled: searchActivated || inputValue.trim().length > 0,
+  });
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const inFlightRequestsRef = useRef<Set<string>>(new Set());
@@ -453,10 +458,14 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
       getOptionDisabled={(option) => option.isGroupHeader === true}
       options={options}
       inputValue={inputValue}
+      onFocus={() => setSearchActivated(true)}
       onInputChange={(event, newInputValue, reason) => {
         setOpen(false);
         setSelectedOption(null);
         if (reason !== "reset" && event?.type !== "blur") {
+          if (newInputValue.trim().length > 0) {
+            setSearchActivated(true);
+          }
           setOptions([]);
           setMode(newInputValue.trim().length === 0 ? "idle" : "typing");
           setInputValue(newInputValue);

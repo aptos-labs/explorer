@@ -10,6 +10,7 @@ export const Route = createFileRoute("/account/$address/$tab")({
       address: params.address,
       queryClient: context.queryClient,
       search: location.search,
+      tab: params.tab,
     }),
   component: AccountPage,
 });

@@ -30,7 +30,10 @@ export function useGetAccountPortfolioUsd(
   const enabled = isMainnet && isGraphqlSupported && Boolean(address);
 
   const coinsQuery = useGetAccountNonZeroCoins(address, {enabled});
-  const coinListQuery = useGetCoinList();
+  const hasNonZeroCoins = (coinsQuery.data?.length ?? 0) > 0;
+  const coinListQuery = useGetCoinList({
+    enabled: enabled && hasNonZeroCoins,
+  });
   const aptPriceQuery = useGetPrice("aptos", {enabled: isMainnet});
   const aptPriceUsd = aptPriceQuery.data ?? null;
 

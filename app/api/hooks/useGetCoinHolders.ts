@@ -45,6 +45,10 @@ export function useGetCoinHolders(
           variables: {coin_type, limit, offset: offset ?? 0},
         },
       }),
+    enabled: !!coin_type,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return {

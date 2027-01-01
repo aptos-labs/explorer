@@ -9,6 +9,7 @@ export const Route = createFileRoute("/object/$address/$tab")({
       address: params.address,
       queryClient: context.queryClient,
       search: location.search,
+      tab: params.tab,
     }),
   component: ObjectPage,
 });

@@ -167,4 +167,24 @@ describe("fetchMainnetCoinList", () => {
     const abortedResult = await fetchMainnetCoinList(controller.signal);
     expect(abortedResult.isDegraded).toBe(true);
   });
+
+  it("enforces cooldown after HTTP 429 so repeated callers do not hammer Panora", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      headers: new Headers({"Retry-After": "120"}),
+      json: async () => ({message: "Too Many Requests"}),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await fetchMainnetCoinList();
+    expect(first.isDegraded).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // Second call during cooldown immediately returns degraded baseline with 0 fetches
+    const second = await fetchMainnetCoinList();
+    expect(second.isDegraded).toBe(true);
+    expect(second.data.length).toBeGreaterThan(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

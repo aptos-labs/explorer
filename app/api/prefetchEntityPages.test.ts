@@ -30,8 +30,8 @@ describe("tryStandardizeRouteAddress", () => {
 });
 
 describe("prefetchAccountPageData", () => {
-  it("schedules layout resources before the full resource list", async () => {
-    // Covers FEAT-ACCOUNT-013 — layout-first prefetch order
+  it("prefetches transactions without full resources on the default transactions tab", async () => {
+    // Covers FEAT-ACCOUNT-013 — tab-aware layout-first prefetch order
     const calls: string[] = [];
     const queryClient = {
       prefetchQuery: vi.fn((opts: {queryKey: unknown}) => {
@@ -46,6 +46,7 @@ describe("prefetchAccountPageData", () => {
       client: {} as never,
       networkName: "mainnet",
       networkValue: "https://api.mainnet.aptoslabs.com/v1",
+      tab: "transactions",
     });
 
     const layoutCount = calls.filter(
@@ -58,14 +59,67 @@ describe("prefetchAccountPageData", () => {
     expect(calls).not.toContain("accountResources");
     expect(calls).not.toContain("accountTransactionHeatmap");
 
+    await Promise.resolve();
+    expect(calls).not.toContain("accountResources");
+  });
+
+  it("schedules layout resources before full resources only on the resources tab", async () => {
+    // Covers FEAT-ACCOUNT-013 — lazy full resources prefetch
+    const calls: string[] = [];
+    const queryClient = {
+      prefetchQuery: vi.fn((opts: {queryKey: unknown}) => {
+        calls.push(queryKeyName(opts));
+        return Promise.resolve();
+      }),
+    };
+
+    prefetchAccountPageData({
+      queryClient: queryClient as never,
+      address: "0x1",
+      client: {} as never,
+      networkName: "mainnet",
+      networkValue: "https://api.mainnet.aptoslabs.com/v1",
+      tab: "resources",
+    });
+
+    expect(calls).toContain("aptBalance");
+    expect(calls).not.toContain("accountTxnCount");
+    expect(calls).not.toContain("accountTxnVersions");
+    expect(calls).not.toContain("accountResources");
+
     await vi.waitFor(() => {
       expect(calls).toContain("accountResources");
     });
 
-    expect(calls).not.toContain("accountTransactionHeatmap");
     expect(calls.indexOf("accountResource")).toBeLessThan(
       calls.indexOf("accountResources"),
     );
+  });
+
+  it("skips both transactions and full resources on non-default tabs like coins", async () => {
+    const calls: string[] = [];
+    const queryClient = {
+      prefetchQuery: vi.fn((opts: {queryKey: unknown}) => {
+        calls.push(queryKeyName(opts));
+        return Promise.resolve();
+      }),
+    };
+
+    prefetchAccountPageData({
+      queryClient: queryClient as never,
+      address: "0x1",
+      client: {} as never,
+      networkName: "mainnet",
+      networkValue: "https://api.mainnet.aptoslabs.com/v1",
+      tab: "coins",
+    });
+
+    await Promise.resolve();
+    expect(calls).toContain("accountResource");
+    expect(calls).toContain("aptBalance");
+    expect(calls).not.toContain("accountTxnCount");
+    expect(calls).not.toContain("accountTxnVersions");
+    expect(calls).not.toContain("accountResources");
   });
 
   it("skips indexer prefetches when GraphQL is unavailable", () => {

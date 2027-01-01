@@ -80,6 +80,9 @@ export function useGetDelegatedStakeOperationActivities(
       };
     },
     enabled: !!delegatorAddress64Hash && !!poolAddress64Hash,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return {

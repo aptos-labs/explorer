@@ -10,6 +10,7 @@ const TEXT_DECODER = new TextDecoder();
 
 export function useGetFaPairedCoin(
   address: string,
+  options?: {enabled?: boolean},
 ): UseQueryResult<string | null, ResponseError> {
   const networkValue = useNetworkValue();
   const aptosClient = useAptosClient();
@@ -49,7 +50,13 @@ export function useGetFaPairedCoin(
 
       return `${val.account_address}::${hexToUtf8(val.module_name)}::${hexToUtf8(val.struct_name)}`;
     },
-    enabled: isValidAccountAddress(address),
+    enabled: (options?.enabled ?? true) && isValidAccountAddress(address),
+    // FA <-> legacy Coin pairing is immutable on-chain
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 }
 

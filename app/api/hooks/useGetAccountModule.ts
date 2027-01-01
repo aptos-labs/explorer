@@ -13,6 +13,8 @@ export function useGetAccountModule(
   const networkValue = useNetworkValue();
   const aptosClient = useAptosClient();
 
+  const isImmutable = ledgerVersion !== undefined;
+
   return useQuery<Types.MoveModuleBytecode, ResponseError>({
     queryKey: [
       "accountModule",
@@ -21,7 +23,10 @@ export function useGetAccountModule(
     ],
     queryFn: () =>
       getAccountModule({address, moduleName, ledgerVersion}, aptosClient),
+    staleTime: isImmutable ? Number.POSITIVE_INFINITY : 5 * 60 * 1000,
+    gcTime: isImmutable ? 24 * 60 * 60 * 1000 : 60 * 60 * 1000,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     enabled: options?.enabled,
   });
 }

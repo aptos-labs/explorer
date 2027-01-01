@@ -28,19 +28,19 @@ A centralized rate limiting utility that provides:
 - Base delay: 1 second
 - Max delay: 30 seconds
 
-### 2. React Query Integration (`src/index.tsx`)
+### 2. React Query & Router Integration (`app/router.tsx`)
 
-React Query has been configured with intelligent retry logic:
+React Query and TanStack Router are configured to fail fast and avoid upstream burst amplification:
 
-- **Rate limit errors**: Retry up to 3 times with exponential backoff (1s, 2s, 4s)
-- **404 errors**: No retry (immediate failure)
-- **Other errors**: Retry once with shorter delay
+- **Non-retryable client/rate-limit errors (`isNonRetryableError`)**: `400` (`INVALID_INPUT`), `401`, `403`, `404` (`NOT_FOUND`), `410` (pruned), and `429` (`TOO_MANY_REQUESTS`) fail fast with **zero retries** so rate-limit storms are never amplified.
+- **Transient 5xx / network errors**: Retry at most once, honoring the response's `Retry-After` header (`parseRetryAfterMs`, clamped to 60 s) or falling back to linear backoff (1–5 s).
+- **Focus / reconnect / background polling**: `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, and `refetchIntervalInBackground: false` globally prevent tab-switch, wake-from-sleep, and hidden-tab polling storms.
+- **No hover preload storms**: `defaultPreload: false` prevents pointer hover across dense transaction/account tables from firing bursts of upstream prefetches; route loaders still prefetch non-blockingly on actual navigation.
+- **Lazy & batched lookups**: Panora (`useGetCoinList`) loads lazily on search interaction and enforces a 5-minute 429 cooldown; CoinGecko (`useGetPrice`) caches in `localStorage` with a 5-minute 429 cooldown; ANS reverse lookups (`useGetNameFromAddress`) micro-batch concurrent addresses into a single `BatchAnsNames` GraphQL query with negative miss caching; and `UserTransactionsTable` seeds the fullnode's `oldest_ledger_version` watermark from a single `GET /v1` before mounting historical rows so pruned pages route straight to archive without a 410 burst.
 
-The retry delay includes jitter (±20%) to prevent thundering herd problems.
+### 3. Error Handling (`app/api/client.ts`)
 
-### 3. Error Handling (`src/api/client.ts`)
-
-The `withResponseError` function detects rate limit errors (HTTP 429) and converts them to `ResponseErrorType.TOO_MANY_REQUESTS`.
+`withResponseError` detects HTTP `429` (emitting `emitRateLimit()` and preserving `Retry-After` as `retryAfterMs`), maps `404`/`410` to `ResponseErrorType.NOT_FOUND`, `400` to `ResponseErrorType.INVALID_INPUT`, and preserves `401`/`403` statuses so `isNonRetryableError` fails fast without retrying.
 
 ## Usage
 

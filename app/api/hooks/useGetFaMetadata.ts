@@ -20,8 +20,8 @@ export function useGetFaMetadata(
     ["0x1::object::ObjectCore"],
     [address],
     {
-      gcTime: 30 * 60 * 1000,
-      staleTime: 5 * 60 * 1000,
+      gcTime: 60 * 60 * 1000,
+      staleTime: 15 * 60 * 1000,
       ...options,
     },
   );

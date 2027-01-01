@@ -108,6 +108,9 @@ export default function AccountPage({
     }
   }
 
+  const pathTab = params.tab ?? (children ? "modules" : undefined);
+  const isResourcesTab = pathTab === "resources";
+
   const layout = useAccountPageLayout(address);
   const {
     data: resourceData,
@@ -116,7 +119,7 @@ export default function AccountPage({
     isFetched: resourcesIsFetched,
   } = useGetAccountResources(address, {
     retry: false,
-    enabled: !!address && layout.isFetched,
+    enabled: !!address && layout.isFetched && isResourcesTab,
   });
 
   const layoutResources = [
@@ -196,8 +199,6 @@ export default function AccountPage({
     isMultisig,
   );
 
-  const pathTab = params.tab ?? (children ? "modules" : undefined);
-
   /** `/account/.../modules/...` or `/object/.../modules/...` — resources 404 is often “no account resource row” while modules tab still loads via other APIs */
   const isModulesRoute = location.pathname.includes("/modules/");
 
@@ -208,7 +209,9 @@ export default function AccountPage({
       objectData={objectData}
       resourceData={mergeLayoutResources(resourceData, layoutResources)}
       resourcesIsLoading={
-        !!address && (resourcesIsLoading || !resourcesIsFetched)
+        isResourcesTab &&
+        !!address &&
+        (resourcesIsLoading || !resourcesIsFetched)
       }
       tabValues={tabValues}
       isObject={isObject}

@@ -12,12 +12,16 @@ export function useGetProfile(
     {name?: string; bio?: string; avatar_url?: string},
     ResponseError
   >({
-    queryKey: ["account", {address}, networkValue],
+    queryKey: ["aptidProfile", {address}, networkValue],
     queryFn: () => {
       return fetch(`https://aptid.xyz/api/profile/bio?address=${address}`).then(
         (res) => res.json(),
       );
     },
+    enabled: !!address,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
     retry: options?.retry ?? false,
   });
 

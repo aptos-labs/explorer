@@ -17,6 +17,10 @@ import {
 } from "../context/rate-limit/rateLimitEvents";
 import {objectCoreResource, tokenV2Address} from "../lib/constants";
 import type {AptosSdkClient} from "./aptosSdkClient";
+import {
+  networkNameFromAptosClient,
+  seedPrunedWatermarkFromLedgerInfo,
+} from "./archivalNode";
 import {getTransaction, type ResponseError, withResponseError} from "./client";
 import {toMoveResource} from "./moveResource";
 import {getBlockByHeight} from "./v2";
@@ -55,7 +59,15 @@ export function ledgerInfoQueryOptions(
 ) {
   return queryOptions({
     queryKey: ["ledgerInfo", networkKey],
-    queryFn: () => client.getLedgerInfo(),
+    queryFn: async () => {
+      const info = await client.getLedgerInfo();
+      seedPrunedWatermarkFromLedgerInfo(
+        client.config?.fullnode,
+        info?.oldest_ledger_version,
+        networkNameFromAptosClient(client),
+      );
+      return info;
+    },
     staleTime,
   });
 }
@@ -98,8 +110,15 @@ export function transactionQueryOptions(
   return queryOptions<Types.Transaction, ResponseError>({
     queryKey: ["transaction", {txnHashOrVersion}, networkKey],
     queryFn: () => getTransaction(txnHashOrVersion, client),
-    staleTime: 60 * 60 * 1000, // 1 hour - transactions are immutable
+    // Committed transactions are immutable; pending transactions still refresh.
+    staleTime: (query) =>
+      query.state.data?.type === "pending_transaction"
+        ? 5 * 1000
+        : Number.POSITIVE_INFINITY,
     gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
     enabled: !!txnHashOrVersion,
   });
 }
@@ -117,7 +136,11 @@ export function blockQueryOptions(
         {height: Number(height), withTransactions: true},
         client,
       ),
-    staleTime: 60 * 60 * 1000, // 1 hour - blocks are immutable
+    staleTime: Number.POSITIVE_INFINITY, // Confirmed blocks are immutable
+    gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 }
 
@@ -172,9 +195,11 @@ export function accountResourceQueryOptions(
       // SDK returns the inner payload; restore the REST {type, data} envelope.
       return toMoveResource(resource, result);
     },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    staleTime:
+      ledgerVersion !== undefined ? Number.POSITIVE_INFINITY : 5 * 60 * 1000,
+    gcTime: ledgerVersion !== undefined ? 24 * 60 * 60 * 1000 : 60 * 60 * 1000,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     enabled: !!address,
   });
 }

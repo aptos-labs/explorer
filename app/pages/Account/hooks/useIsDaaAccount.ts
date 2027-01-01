@@ -10,10 +10,13 @@ const DAA_FUNCTION_INFOS = new Set([
  * the first entry_function_payload transaction for abstract signature patterns
  * that indicate Solana or Ethereum derivable accounts.
  */
-export function useIsDaaAccount(address: string): boolean {
+export function useIsDaaAccount(
+  address: string,
+  options?: {enabled?: boolean},
+): boolean {
   // Get the first user transaction function info to check if it's a known DAA type
   const {data: userTransactionFunctionInfos} =
-    useGetUserTransactionFunctionInfo(1, address);
+    useGetUserTransactionFunctionInfo(1, address, options);
 
   // Check if this is a known DAA type (Solana or Ethereum derivable account)
   if (

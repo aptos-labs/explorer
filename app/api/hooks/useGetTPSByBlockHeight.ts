@@ -30,15 +30,20 @@ function calculateTPS(startBlock: Block, endBlock: Block): number | null {
 }
 
 export function useGetTPSByBlockHeight(currentBlockHeight: number | undefined) {
-  const blockHeight = currentBlockHeight ?? TPS_FREQUENCY;
+  const hasBlockRange =
+    currentBlockHeight !== undefined &&
+    Number.isSafeInteger(currentBlockHeight) &&
+    currentBlockHeight >= TPS_FREQUENCY;
 
   const {data: startBlock} = useGetBlockByHeight({
-    height: blockHeight - TPS_FREQUENCY,
+    height: hasBlockRange ? currentBlockHeight - TPS_FREQUENCY : 0,
     withTransactions: false,
+    enabled: hasBlockRange,
   });
   const {data: endBlock} = useGetBlockByHeight({
-    height: blockHeight,
+    height: hasBlockRange ? currentBlockHeight : 0,
     withTransactions: false,
+    enabled: hasBlockRange,
   });
 
   // Calculate TPS during render instead of using useEffect

@@ -2,11 +2,11 @@ import {useQuery} from "@tanstack/react-query";
 import {useMemo} from "react";
 import {Network} from "../../constants";
 import {useAptosClient, useNetworkName} from "../../global-config";
-import {mapWithConcurrencyLimit} from "../../utils/mapWithConcurrencyLimit";
 import {tryStandardizeAddress} from "../../utils";
+import {mapWithConcurrencyLimit} from "../../utils/mapWithConcurrencyLimit";
 import {getAccountResource} from "..";
 import type {AptosClient} from "../legacyClient";
-import {type Validator, useGetValidatorSet} from "./useGetValidatorSet";
+import {useGetValidatorSet, type Validator} from "./useGetValidatorSet";
 
 // Cache version can be bumped via env var to force fresh data after deployments
 const VALIDATOR_STATS_CACHE_VERSION =
@@ -97,6 +97,8 @@ function useGetValidatorsRawData() {
     enabled: isEnabled,
     staleTime: VALIDATOR_STATS_STALE_TIME,
     gcTime: VALIDATOR_STATS_GC_TIME,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   return {
@@ -279,6 +281,8 @@ export function useGetValidators() {
     enabled: poolsNeedingOperator.length > 0,
     staleTime: VALIDATOR_STATS_STALE_TIME,
     gcTime: VALIDATOR_STATS_GC_TIME,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   // Memoize validators calculation to prevent unnecessary recomputation

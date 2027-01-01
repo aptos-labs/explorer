@@ -21,8 +21,8 @@ import TimestampValue from "../../../components/IndividualPageContent/ContentVal
 import {LearnMoreTooltip} from "../../../components/IndividualPageContent/LearnMoreTooltip";
 import StyledTooltip from "../../../components/StyledTooltip";
 import {TransactionStatus} from "../../../components/TransactionStatus";
-import {type TranslateVars, useTranslation} from "../../../i18n";
 import {useNetworkName} from "../../../global-config/GlobalConfig";
+import {type TranslateVars, useTranslation} from "../../../i18n";
 import type {NetworkName} from "../../../lib/constants";
 import {standardizeAddress, tryStandardizeAddress} from "../../../utils";
 import {extractEntryFunctionPayload} from "../../../utils/cliCommand";
@@ -843,7 +843,19 @@ function TransactionActionsRow({
     actions.push(...confidentialFromPayload);
   }
 
-  const {data: coinData} = useGetCoinList();
+  const actionsNeedCoinList = actions.some(
+    (action) =>
+      action.actionType === "swap" ||
+      action.actionType === "add liquidity" ||
+      action.actionType === "remove liquidity" ||
+      action.actionType === "claim fees" ||
+      action.actionType === "claim rewards" ||
+      action.actionType === "liquid staking" ||
+      action.actionType === "fungible asset transfer" ||
+      action.actionType === "cctp bridge out" ||
+      action.actionType === "cctp bridge in",
+  );
+  const {data: coinData} = useGetCoinList({enabled: actionsNeedCoinList});
   const networkName = useNetworkName();
   const enrichedActions = enrichCctpBridgeInActions(events, actions);
 

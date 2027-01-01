@@ -28,6 +28,9 @@ export function useGetDelegatorStakeInfo(
       !!validatorAddress &&
       !!aptosClient &&
       areAddressesValid,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   // Return the same structure as before for backward compatibility
