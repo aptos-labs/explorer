@@ -14,6 +14,7 @@ import type * as React from "react";
 import {createContext, useCallback, useContext, useMemo, useState} from "react";
 import type {Types} from "~/types/aptos";
 import {useGetCoinList} from "../../../api/hooks/useGetCoinList";
+import type {IndexerTransferActivity} from "../../../api/hooks/useGetUserTransactionSummaries";
 import CurrencyValue from "../../../components/IndividualPageContent/ContentValue/CurrencyValue";
 import {
   VerifiedType,
@@ -25,6 +26,7 @@ import {getSemanticColors} from "../../../themes/colors/aptosBrandColors";
 import {tryStandardizeAddress} from "../../../utils";
 import {
   type BalanceChange,
+  parseIndexerActivitiesForBalanceChanges,
   parseRawEventsForBalanceChanges,
 } from "../../Transaction/utils";
 
@@ -336,31 +338,49 @@ type TokenTransferDisplayProps = {
   address?: string;
   /** Rendered instead of the default "-" when there are no verified transfers */
   emptyFallback?: React.ReactNode;
+  /** Non-gas `fungible_asset_activities` from a batched indexer summary. */
+  indexerActivities?: IndexerTransferActivity[];
 };
 
 export default function TokenTransferDisplay({
   transaction,
   address,
   emptyFallback,
+  indexerActivities,
 }: TokenTransferDisplayProps) {
   const theme = useTheme();
   const networkName = useNetworkName();
-  const hasEvents =
-    "events" in transaction &&
-    Array.isArray(transaction.events) &&
-    transaction.events.length > 0;
-  const {data: coinData} = useGetCoinList({enabled: hasEvents});
+  const useIndexerActivities = indexerActivities !== undefined;
+  const hasTransferCandidates = useIndexerActivities
+    ? indexerActivities.length > 0
+    : "events" in transaction &&
+      Array.isArray(transaction.events) &&
+      transaction.events.length > 0;
+  const {data: coinData} = useGetCoinList({enabled: hasTransferCandidates});
   const modalCtx = useContext(TokenTransferModalContext);
   const semanticColors = getSemanticColors(theme.palette.mode);
 
   const balanceChanges = useMemo(() => {
+    if (useIndexerActivities) {
+      return parseIndexerActivitiesForBalanceChanges(
+        indexerActivities,
+        coinData?.data,
+        networkName,
+      );
+    }
     if (!("events" in transaction)) return [];
     return parseRawEventsForBalanceChanges(
       transaction,
       coinData?.data,
       networkName,
     );
-  }, [transaction, coinData, networkName]);
+  }, [
+    useIndexerActivities,
+    indexerActivities,
+    transaction,
+    coinData,
+    networkName,
+  ]);
 
   const verifiedTransfers = useMemo(
     () => getVerifiedTokenTransfers(balanceChanges, networkName, address),
