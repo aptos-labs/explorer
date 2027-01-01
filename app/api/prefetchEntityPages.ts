@@ -23,6 +23,7 @@ import {
   accountResourceQueryOptions,
   accountResourcesQueryOptions,
   aptBalanceQueryOptions,
+  blockQueryOptions,
   transactionQueryOptions,
 } from "./queries";
 
@@ -187,4 +188,41 @@ export function loadTransactionPagePrefetch(args: {
     networkValue,
   );
   return {networkName};
+}
+
+/**
+ * Route-loader helper: await block data so SSR dehydrates it straight into the
+ * client QueryClient (avoiding a duplicate full-block fetch on hydration).
+ */
+export async function loadBlockPageData(args: {
+  height: unknown;
+  queryClient: QueryClient;
+  search: unknown;
+}): Promise<Record<string, never>> {
+  const search = searchRecord(args.search);
+
+  // Server cannot reach the user's localhost; skip SSR fetch for localnet
+  if (typeof window === "undefined" && search.network === "local") {
+    return {};
+  }
+
+  const height = routeParam(args.height);
+  if (!/^\d+$/.test(height) || !Number.isSafeInteger(Number(height))) {
+    return {};
+  }
+
+  const client = getClientFromSearch(search);
+  const networkName = getNetworkFromSearch(search);
+  const networkValue = networks[networkName];
+
+  try {
+    await args.queryClient.ensureQueryData(
+      blockQueryOptions(height, client, networkValue),
+    );
+  } catch {
+    // Swallow loader errors so block-specific error UI handles them instead of
+    // triggering the router error boundary.
+  }
+
+  return {};
 }

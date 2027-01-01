@@ -218,6 +218,12 @@ function mapSignature(
   if (row.any_signature_type) {
     mapped.any_signature_type = row.any_signature_type;
   }
+  if (row.function_info) {
+    mapped.function_info = row.function_info;
+  }
+  if (row.threshold !== null && row.threshold !== undefined) {
+    mapped.threshold = row.threshold;
+  }
   if (feePayerAddress) {
     mapped.fee_payer_address = feePayerAddress;
   }

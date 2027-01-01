@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest";
 // Covers FEAT-ACCOUNT-010 — Info Tab key type identification
 import {
   extractAccountKeyTypeFromSignature,
+  extractAuthenticatorForAccount,
   humanizeInnerKeyType,
   unwrapSenderAuthenticator,
 } from "./accountKeyType";
@@ -251,5 +252,255 @@ describe("extractAccountKeyTypeFromSignature", () => {
     expect(
       extractAccountKeyTypeFromSignature({type: "future_unknown_scheme"}),
     ).toBeNull();
+  });
+
+  it("classifies greg.apt mainnet legacy ed25519_signature", () => {
+    const gregSig = {
+      type: "ed25519_signature",
+      public_key:
+        "0xfc0947a61275f90ed089e1584143362eb236b11d72f901b8c2a5ca546f7fa34f",
+      signature:
+        "0x9bbabac2c0f0f095b683011d2c522c0d293058401b4412aa773ca142d67b7757a4d9fd092f8b58b30b949f4c480cbd387f42d6d5728b07dca513e0879c3bf609",
+    };
+    expect(extractAccountKeyTypeFromSignature(gregSig)).toEqual({
+      scheme: "Ed25519",
+      rawType: "ed25519_signature",
+    });
+  });
+
+  it("classifies flattened single_sender legacy Ed25519 and Multi-Ed25519", () => {
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "single_sender",
+        public_key:
+          "0xfc0947a61275f90ed089e1584143362eb236b11d72f901b8c2a5ca546f7fa34f",
+        signature: "0x11",
+      }),
+    ).toEqual({
+      scheme: "Ed25519",
+      rawType: "single_sender",
+    });
+
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "single_sender",
+        public_keys: ["0xaa", "0xbb"],
+        signatures: ["0x11", "0x22"],
+        threshold: 2,
+        bitmap: "0xc0000000",
+      }),
+    ).toEqual({
+      scheme: "Multi-Ed25519",
+      rawType: "single_sender",
+      subKeys: [
+        {type: "ed25519", display: "Ed25519"},
+        {type: "ed25519", display: "Ed25519"},
+      ],
+      signaturesRequired: 2,
+      totalKeys: 2,
+    });
+  });
+
+  it("unwraps wrapped single_sender.sender objects", () => {
+    const wrapped = {
+      type: "single_sender",
+      sender: {
+        type: "single_key_signature",
+        public_key: {type: "federated_keyless", value: "0xaa"},
+        signature: {type: "keyless", value: "0xbb"},
+      },
+    };
+    expect(extractAccountKeyTypeFromSignature(wrapped)).toEqual({
+      scheme: "Single Key",
+      innerType: "Federated Keyless",
+      rawType: "single_key_signature",
+      subKeys: [{type: "federated_keyless", display: "Federated Keyless"}],
+      totalKeys: 1,
+    });
+  });
+
+  it("detects Passkey / WebAuthn on Secp256r1 SingleKey signatures", () => {
+    for (const sigType of ["web_authn", "webauthn"]) {
+      expect(
+        extractAccountKeyTypeFromSignature({
+          type: "single_sender",
+          public_key: {type: "secp256r1_ecdsa", value: "0x04aa"},
+          signature: {type: sigType, value: "0xbb"},
+        }),
+      ).toEqual({
+        scheme: "Single Key",
+        innerType: "Passkey / Secp256r1 ECDSA",
+        rawType: "single_sender",
+        subKeys: [{type: "secp256r1_ecdsa", display: "Secp256r1 ECDSA"}],
+        totalKeys: 1,
+      });
+    }
+  });
+
+  it("classifies abstract_signature and flattened single_sender DAA / Account Abstraction", () => {
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "abstract_signature",
+        function_info:
+          "0000000000000000000000000000000000000000000000000000000000000001::solana_derivable_account::authenticate",
+        auth_data: "0x1234",
+      }),
+    ).toEqual({
+      scheme: "Derivable Account Abstraction",
+      innerType: "Solana",
+      rawType: "abstract_signature",
+    });
+
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "single_sender",
+        function_info: "0x1::ethereum_derivable_account::authenticate",
+        auth_data: "0x5678",
+      }),
+    ).toEqual({
+      scheme: "Derivable Account Abstraction",
+      innerType: "Ethereum",
+      rawType: "single_sender",
+    });
+
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "fee_payer_signature",
+        fee_payer_address: "0xfee",
+        sender: {
+          type: "abstract_signature",
+          function_info: "0x1::sui_derivable_account::authenticate",
+          auth_data: "0x9999",
+        },
+        secondary_signer_addresses: [],
+        secondary_signers: [],
+        fee_payer_signer: ed25519Account,
+      }),
+    ).toEqual({
+      scheme: "Derivable Account Abstraction",
+      innerType: "Sui",
+      rawType: "abstract_signature",
+    });
+
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "abstract_signature",
+        function_info:
+          "0x0000000000000000000000000000000000000000000000000000000000000001::custom_aa::authenticate",
+        auth_data: "0xabcd",
+      }),
+    ).toEqual({
+      scheme: "Account Abstraction",
+      innerType: "0x1::custom_aa::authenticate",
+      rawType: "abstract_signature",
+    });
+
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "abstract_signature",
+      }),
+    ).toEqual({
+      scheme: "Account Abstraction",
+      rawType: "abstract_signature",
+    });
+  });
+
+  it("classifies no_account_signature and empty flattened single_sender", () => {
+    expect(
+      extractAccountKeyTypeFromSignature({type: "no_account_signature"}),
+    ).toEqual({
+      scheme: "No Account Signature",
+      rawType: "no_account_signature",
+    });
+
+    expect(extractAccountKeyTypeFromSignature({type: "single_sender"})).toEqual(
+      {
+        scheme: "No Account Signature",
+        rawType: "single_sender",
+      },
+    );
+  });
+
+  it("classifies flat indexer-reconstructed single_key_signature and multi_key_signature rows", () => {
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "single_key_signature",
+        public_key: "0xaedce6ed",
+        public_key_type: "ed25519",
+        any_signature_type: "ed25519",
+        signature: "0x4a5b",
+      }),
+    ).toEqual({
+      scheme: "Single Key",
+      innerType: "Ed25519",
+      rawType: "single_key_signature",
+      subKeys: [{type: "ed25519", display: "Ed25519"}],
+      totalKeys: 1,
+    });
+
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "multi_key_signature",
+        public_key: "0x1b68",
+        public_key_type: "keyless",
+        any_signature_type: "keyless",
+        threshold: 2,
+      }),
+    ).toEqual({
+      scheme: "MultiKey",
+      rawType: "multi_key_signature",
+      subKeys: [{type: "keyless", display: "Keyless"}],
+      signaturesRequired: 2,
+    });
+  });
+
+  it("classifies direct secp256k1_ecdsa_signature", () => {
+    expect(
+      extractAccountKeyTypeFromSignature({
+        type: "secp256k1_ecdsa_signature",
+        public_key: "0x04aa",
+        signature: "0xbb",
+      }),
+    ).toEqual({
+      scheme: "Single Key",
+      innerType: "Secp256k1 ECDSA",
+      rawType: "secp256k1_ecdsa_signature",
+      subKeys: [{type: "secp256k1_ecdsa", display: "Secp256k1 ECDSA"}],
+      totalKeys: 1,
+    });
+  });
+});
+
+describe("extractAuthenticatorForAccount", () => {
+  it("extracts sender, fee payer, and secondary signer authenticators by address", () => {
+    const feePayerAuth = {
+      type: "single_key_signature",
+      public_key: {type: "secp256k1_ecdsa", value: "0x04aa"},
+      signature: {type: "secp256k1_ecdsa", value: "0xbb"},
+    };
+    const secondaryAuth = {
+      type: "single_key_signature",
+      public_key: {type: "keyless", value: "0xcc"},
+      signature: {type: "keyless", value: "0xdd"},
+    };
+    const sig = {
+      type: "fee_payer_signature",
+      sender: ed25519Account,
+      secondary_signer_addresses: ["0x2"],
+      secondary_signers: [secondaryAuth],
+      fee_payer_address: "0x3",
+      fee_payer_signer: feePayerAuth,
+    };
+
+    expect(extractAuthenticatorForAccount(sig, "0x1", "0x01")).toEqual(
+      ed25519Account,
+    );
+    expect(extractAuthenticatorForAccount(sig, "0x1", "0x02")).toEqual(
+      secondaryAuth,
+    );
+    expect(extractAuthenticatorForAccount(sig, "0x1", "0x03")).toEqual(
+      feePayerAuth,
+    );
+    expect(extractAuthenticatorForAccount(sig, "0x1", "0x04")).toBeNull();
   });
 });

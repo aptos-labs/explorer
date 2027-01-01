@@ -707,6 +707,34 @@ export async function fetchTransactionFromArchival(
   );
 }
 
+export async function fetchAccountTransactionsFromArchival(
+  fullnodeUrl: string,
+  address: string,
+  options: {start?: number | bigint; limit?: number},
+  fullnodeHeaders?: Record<string, string>,
+  signal?: AbortSignal,
+  network?: string,
+): Promise<unknown[] | null> {
+  const archival = await archivalUrlForFallback(
+    fullnodeUrl,
+    fullnodeHeaders,
+    signal,
+    network,
+  );
+  if (!archival) return null;
+  const params = new URLSearchParams();
+  if (options.start !== undefined) {
+    params.set("start", String(options.start));
+  }
+  if (options.limit !== undefined) {
+    params.set("limit", String(options.limit));
+  }
+  const qs = params.toString();
+  const path = `accounts/${encodeURIComponent(address)}/transactions${qs ? `?${qs}` : ""}`;
+  const data = await fetchArchivalJson(archival, path, signal);
+  return Array.isArray(data) ? data : null;
+}
+
 export async function fetchBlockFromArchival(
   fullnodeUrl: string,
   request: {

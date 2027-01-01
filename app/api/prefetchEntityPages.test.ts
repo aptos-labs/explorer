@@ -1,6 +1,8 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {networks} from "../lib/constants";
 import {
   loadAccountPagePrefetch,
+  loadBlockPageData,
   loadTransactionPagePrefetch,
   prefetchAccountPageData,
   prefetchTransactionPageData,
@@ -322,5 +324,71 @@ describe("loadAccountPagePrefetch", () => {
     expect(calls).not.toContain("accountTxnCount");
     expect(calls).not.toContain("accountTxnVersions");
     expect(calls).not.toContain("accountResources");
+  });
+});
+
+describe("loadBlockPageData", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("awaits ensureQueryData during SSR with the matching block queryKey", async () => {
+    // Covers FEAT-BLOCK-001 / FEAT-ROUTING-005 — awaited SSR block loader for hydration
+    const ensureQueryData = vi.fn(async () => ({block_height: "12345"}));
+
+    const result = await loadBlockPageData({
+      height: "12345",
+      queryClient: {ensureQueryData} as never,
+      search: "?network=testnet",
+    });
+
+    expect(result).toEqual({});
+    expect(ensureQueryData).toHaveBeenCalledTimes(1);
+    const [opts] = ensureQueryData.mock.calls[0] as unknown as [
+      {queryKey: unknown[]},
+    ];
+    expect(opts.queryKey).toEqual(["block", 12345, true, networks.testnet]);
+  });
+
+  it("skips SSR fetch when network is local", async () => {
+    const ensureQueryData = vi.fn();
+
+    const result = await loadBlockPageData({
+      height: "10",
+      queryClient: {ensureQueryData} as never,
+      search: {network: "local"},
+    });
+
+    expect(result).toEqual({});
+    expect(ensureQueryData).not.toHaveBeenCalled();
+  });
+
+  it("skips invalid block heights without calling ensureQueryData", async () => {
+    const ensureQueryData = vi.fn();
+
+    for (const height of ["", "abc", "-1", "12.5", "99999999999999999999"]) {
+      await loadBlockPageData({
+        height,
+        queryClient: {ensureQueryData} as never,
+        search: {network: "mainnet"},
+      });
+    }
+
+    expect(ensureQueryData).not.toHaveBeenCalled();
+  });
+
+  it("swallows ensureQueryData errors so block error UI handles them", async () => {
+    const ensureQueryData = vi.fn(async () => {
+      throw new Error("block not found");
+    });
+
+    await expect(
+      loadBlockPageData({
+        height: "0",
+        queryClient: {ensureQueryData} as never,
+        search: {network: "mainnet"},
+      }),
+    ).resolves.toEqual({});
+    expect(ensureQueryData).toHaveBeenCalledTimes(1);
   });
 });

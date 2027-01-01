@@ -301,4 +301,127 @@ describe("FEAT-ACCOUNT-010 — InfoTab Public Key row", () => {
     );
     expect(screen.getByText(/Failed to determine public key\./)).toBeTruthy();
   });
+
+  it("displays Derivable Account Abstraction, Account Abstraction, Passkey, and No Account Signature key types", () => {
+    const addr = `0x${"aa".repeat(32)}`;
+    setupDefaults({
+      data: {
+        keyType: {
+          scheme: "Derivable Account Abstraction",
+          innerType: "Solana",
+          rawType: "abstract_signature",
+        },
+        publicKey: null,
+        transactionVersion: "4200",
+        transactionHash: "0xdaa",
+      },
+    });
+
+    const {rerender} = render(
+      withTheme(
+        <InfoTab
+          address={addr}
+          accountData={{sequence_number: "1", authentication_key: addr}}
+          objectData={undefined}
+        />,
+      ),
+    );
+    expect(
+      screen.getByText("Derivable Account Abstraction (Solana)"),
+    ).toBeTruthy();
+
+    setupDefaults({
+      data: {
+        keyType: {
+          scheme: "Single Key",
+          innerType: "Passkey / Secp256r1 ECDSA",
+          rawType: "single_sender",
+          subKeys: [{type: "secp256r1_ecdsa", display: "Secp256r1 ECDSA"}],
+          totalKeys: 1,
+        },
+        publicKey: null,
+        transactionVersion: "4201",
+        transactionHash: "0xpasskey",
+      },
+    });
+    rerender(
+      withTheme(
+        <InfoTab
+          address={addr}
+          accountData={{sequence_number: "1", authentication_key: addr}}
+          objectData={undefined}
+        />,
+      ),
+    );
+    expect(
+      screen.getByText("Single Key (Passkey / Secp256r1 ECDSA)"),
+    ).toBeTruthy();
+
+    setupDefaults({
+      data: {
+        keyType: {
+          scheme: "No Account Signature",
+          rawType: "no_account_signature",
+        },
+        publicKey: null,
+        transactionVersion: "4202",
+        transactionHash: "0xnosig",
+      },
+    });
+    rerender(
+      withTheme(
+        <InfoTab
+          address={addr}
+          accountData={{sequence_number: "1", authentication_key: addr}}
+          objectData={undefined}
+        />,
+      ),
+    );
+    expect(screen.getByText("No Account Signature")).toBeTruthy();
+  });
+
+  it("displays inferred key type and verified public key for a stateless/orderless account with sequence_number 0", () => {
+    const account = Account.generate({
+      scheme: SigningSchemeInput.Ed25519,
+      legacy: false,
+    });
+    const addr = account.accountAddress.toStringLong();
+    const pkHex = account.publicKey.publicKey.toString();
+    const publicKey = extractAccountPublicKeyFromSignature({
+      type: "single_sender",
+      public_key: {type: "ed25519", value: pkHex},
+      signature: {type: "ed25519", value: `0x${"11".repeat(64)}`},
+    });
+
+    setupDefaults({
+      data: {
+        keyType: {
+          scheme: "Single Key",
+          innerType: "Ed25519",
+          rawType: "single_sender",
+          subKeys: [{type: "ed25519", display: "Ed25519"}],
+          totalKeys: 1,
+        },
+        publicKey,
+        transactionVersion: "8888",
+        transactionHash: "0xorderless",
+      },
+    });
+
+    render(
+      withTheme(
+        <InfoTab
+          address={addr}
+          accountData={{sequence_number: "0", authentication_key: addr}}
+          objectData={undefined}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("Single Key (Ed25519)")).toBeTruthy();
+    expect(screen.getByText(pkHex)).toBeTruthy();
+    expect(
+      screen.getByText("Inferred from transaction version 8888"),
+    ).toBeTruthy();
+  });
 });
