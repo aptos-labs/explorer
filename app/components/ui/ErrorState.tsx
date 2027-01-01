@@ -1,7 +1,5 @@
-import {
-  ErrorOutlineOutlined as ErrorOutline,
-  Refresh as RefreshIcon,
-} from "@mui/icons-material";
+import ErrorOutline from "@mui/icons-material/ErrorOutlineOutlined";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import {Box, Button, Stack, Typography, useTheme} from "@mui/material";
 import type React from "react";
 import {useTranslation} from "../../i18n";
