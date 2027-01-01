@@ -2414,9 +2414,13 @@ export const vi = {
         "Đang hiển thị {count} giao dịch gần nhất ({start} – {end}). Hoạt động cũ hơn ngoài mẫu này không được tính.",
       partialErrorNotice:
         "Đang hiển thị {count} giao dịch gần đây ({start} – {end}). Hiện không thể tải thêm lịch sử.",
+      loadOlderHistory: "Tải lịch sử cũ hơn",
+      loadingOlderHistory: "Đang tải lịch sử cũ hơn...",
       emptyTitle: "Chưa có hoạt động giao dịch",
       emptyDescription:
         "Tài khoản này chưa có giao dịch người dùng nào được lập chỉ mục để hiển thị trên bản đồ nhiệt.",
+      systemOnlyDescription:
+        "{count} bản ghi được lập chỉ mục gần nhất của tài khoản này không phải giao dịch người dùng (như giao dịch trình xác thực hoặc hệ thống).",
       unsupportedTitle: "Indexer không khả dụng trên mạng này",
       unsupportedDescription:
         "Phân tích tài khoản yêu cầu Aptos Indexer GraphQL API, vốn chưa được bật cho mạng này.",
@@ -2508,6 +2512,7 @@ export const vi = {
         avgGasWithUsdTooltip:
           "Phí gas trung bình mỗi giao dịch trong khoảng thời gian đã chọn (≈ {usd} theo giá APT hiện tại).",
       },
+      loadingFees: "Đang tải phí gas...",
       errorTitle: "Không thể tải phân tích gas và hoạt động",
     },
   },

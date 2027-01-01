@@ -3,6 +3,8 @@ import LocalGasStationOutlinedIcon from "@mui/icons-material/LocalGasStationOutl
 import {
   Alert,
   Box,
+  Button,
+  CircularProgress,
   FormControl,
   MenuItem,
   Select,
@@ -23,7 +25,10 @@ import {
 } from "chart.js";
 import {useMemo, useState} from "react";
 import {Bar} from "react-chartjs-2";
-import {useGetAccountTransactionHeatmap} from "../../../../api/hooks/useGetAccountTransactionHeatmap";
+import {
+  useGetAccountAnalyticsGas,
+  useGetAccountTransactionHeatmap,
+} from "../../../../api/hooks/useGetAccountTransactionHeatmap";
 import {useGetPrice} from "../../../../api/hooks/useGetPrice";
 import {
   EmptyState,
@@ -68,8 +73,24 @@ export default function GasAndActivitySubTab({
   const networkName = useNetworkName();
   const isMainnet = networkName === "mainnet";
 
-  const {data, isLoading, isError, refetch} =
-    useGetAccountTransactionHeatmap(address);
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useGetAccountTransactionHeatmap(address);
+  const {
+    transactions: gasTransactions,
+    isFetching: isGasFetching,
+    isError: isGasError,
+    refetch: refetchGas,
+  } = useGetAccountAnalyticsGas(address, data?.transactions ?? [], {
+    enabled: Boolean(data && data.transactions.length > 0),
+    pageVersionChunks: data?.pageVersionChunks,
+  });
   const {data: aptPriceUsd} = useGetPrice("aptos", {enabled: isMainnet});
 
   const [range, setRange] = useState<GasActivityRange>("rolling-90");
@@ -77,12 +98,12 @@ export default function GasAndActivitySubTab({
   const summary = useMemo(
     () =>
       buildGasAndActivitySeries(
-        data?.transactions ?? [],
+        gasTransactions,
         range,
         timestampTimeZone,
         isMainnet ? (aptPriceUsd ?? null) : null,
       ),
-    [data?.transactions, range, timestampTimeZone, isMainnet, aptPriceUsd],
+    [gasTransactions, range, timestampTimeZone, isMainnet, aptPriceUsd],
   );
 
   const labels = useMemo(
@@ -260,11 +281,18 @@ export default function GasAndActivitySubTab({
   }
 
   if (data.transactions.length === 0) {
+    const sampledRawRows = data.sampledRawRows ?? 0;
     return (
       <EmptyState
         icon={<LocalGasStationOutlinedIcon sx={{fontSize: 32}} />}
         title={t("accountAnalytics.heatmap.emptyTitle")}
-        description={t("accountAnalytics.heatmap.emptyDescription")}
+        description={
+          sampledRawRows > 0
+            ? t("accountAnalytics.heatmap.systemOnlyDescription", {
+                count: formatInteger(sampledRawRows),
+              })
+            : t("accountAnalytics.heatmap.emptyDescription")
+        }
       />
     );
   }
@@ -348,7 +376,40 @@ export default function GasAndActivitySubTab({
         />
       </Box>
 
-      <SamplingNoticeBanner data={data} />
+      <SamplingNoticeBanner
+        data={data}
+        hasMore={Boolean(hasNextPage)}
+        isLoadingMore={Boolean(isFetchingNextPage)}
+        onLoadMore={() => {
+          void fetchNextPage();
+        }}
+      />
+
+      {isGasError && summary.totalGasOctas === 0 && (
+        <Alert
+          severity="warning"
+          action={
+            <Button
+              size="small"
+              color="inherit"
+              onClick={() => {
+                void refetchGas();
+              }}
+              sx={{textTransform: "none"}}
+            >
+              {t("common.tryAgain")}
+            </Button>
+          }
+          sx={{
+            borderRadius: `${radii.md}px`,
+            border: `1px solid ${theme.palette.divider}`,
+          }}
+        >
+          <Typography variant="body2" sx={{fontSize: "0.8125rem"}}>
+            {t("accountAnalytics.gas.errorTitle")}
+          </Typography>
+        </Alert>
+      )}
 
       {summary.gasSource === "transaction" && summary.totalGasOctas > 0 && (
         <Alert
@@ -435,6 +496,20 @@ export default function GasAndActivitySubTab({
           <SectionHeader
             title={t("accountAnalytics.gas.dailyGasTitle")}
             subtitle={t("accountAnalytics.gas.dailyGasSubtitle")}
+            actions={
+              isGasFetching ? (
+                <Stack
+                  direction="row"
+                  spacing={0.75}
+                  sx={{alignItems: "center", color: "text.secondary"}}
+                >
+                  <CircularProgress size={14} color="inherit" />
+                  <Typography variant="caption">
+                    {t("accountAnalytics.gas.loadingFees")}
+                  </Typography>
+                </Stack>
+              ) : undefined
+            }
           />
           <Box
             sx={{

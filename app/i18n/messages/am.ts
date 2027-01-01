@@ -2323,8 +2323,12 @@ export const am = {
         "የቅርብ ጊዜ {count} ግብይቶችን በማሳየት ላይ ({start} – {end})። ከዚህ ናሙና በፊት ያለው የቆየ እንቅስቃሴ አልተካተተም።",
       partialErrorNotice:
         "{count} የቅርብ ጊዜ ግብይቶችን በማሳየት ላይ ({start} – {end})። ተጨማሪ ታሪክ አሁን መጫን አልተቻለም።",
+      loadOlderHistory: "የቀድሞ ታሪክ ጫን",
+      loadingOlderHistory: "የቀድሞ ታሪክ በመጫን ላይ...",
       emptyTitle: "የግብይት እንቅስቃሴ የለም",
       emptyDescription: "ይህ መለያ በሙቀት ካርታው ላይ የሚታይ የተመዘገበ የተጠቃሚ ግብይት የለውም።",
+      systemOnlyDescription:
+        "የዚህ መለያ {count} የቅርብ ጊዜ መዝገቦች የተጠቃሚ ያልሆኑ ግብይቶች ናቸው (እንደ ቫሊዴተር ወይም የስርዓት ግብይቶች)።",
       unsupportedTitle: "በዚህ አውታረ መረብ ላይ ኢንዴክሰር አይገኝም",
       unsupportedDescription:
         "የመለያ ትንታኔ Aptos Indexer GraphQL API ያስፈልገዋል፤ ይህ በዚህ አውታረ መረብ ላይ አልነቃም።",
@@ -2402,6 +2406,7 @@ export const am = {
         avgGasWithUsdTooltip:
           "በተመረጠው ጊዜ ውስጥ ለአንድ ግብይት አማካይ የጋዝ ክፍያ (ባሁኑ የAPT ዋጋ ≈ {usd})።",
       },
+      loadingFees: "የጋዝ ክፍያዎች በመጫን ላይ...",
       errorTitle: "የጋዝ እና እንቅስቃሴ ትንታኔን መጫን አልተቻለም",
     },
   },

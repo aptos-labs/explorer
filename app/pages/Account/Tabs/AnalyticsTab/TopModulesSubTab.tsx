@@ -48,8 +48,15 @@ export default function TopModulesSubTab({address}: TopModulesSubTabProps) {
     [networkName],
   );
 
-  const {data, isLoading, isError, refetch} =
-    useGetAccountTransactionHeatmap(address);
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useGetAccountTransactionHeatmap(address);
 
   const summary = useMemo(
     () =>
@@ -144,7 +151,14 @@ export default function TopModulesSubTab({address}: TopModulesSubTabProps) {
         />
       </Box>
 
-      <SamplingNoticeBanner data={data} />
+      <SamplingNoticeBanner
+        data={data}
+        hasMore={Boolean(hasNextPage)}
+        isLoadingMore={Boolean(isFetchingNextPage)}
+        onLoadMore={() => {
+          void fetchNextPage();
+        }}
+      />
 
       {/* Visual horizontal bar breakdown */}
       <Surface padding="md">

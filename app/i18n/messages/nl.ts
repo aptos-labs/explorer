@@ -2464,9 +2464,13 @@ export const nl = {
         "Toont de meest recente {count} transacties ({start} – {end}). Oudere activiteit buiten deze steekproef is niet opgenomen.",
       partialErrorNotice:
         "Toont {count} recente transacties ({start} – {end}). Extra geschiedenis kon nu niet worden geladen.",
+      loadOlderHistory: "Oudere geschiedenis laden",
+      loadingOlderHistory: "Oudere geschiedenis laden...",
       emptyTitle: "Geen transactieactiviteit",
       emptyDescription:
         "Dit account heeft geen geïndexeerde gebruikerstransacties om op de heatmap te tonen.",
+      systemOnlyDescription:
+        "De {count} meest recente geïndexeerde records voor dit account zijn niet-gebruikerstransacties (zoals validator- of systeemtransacties).",
       unsupportedTitle: "Indexer niet beschikbaar op dit netwerk",
       unsupportedDescription:
         "Accountstatistieken vereisen de Aptos Indexer GraphQL API, die niet is ingeschakeld voor dit netwerk.",
@@ -2558,6 +2562,7 @@ export const nl = {
         avgGasWithUsdTooltip:
           "Gemiddelde gaskosten per transactie in de gekozen periode (≈ {usd} bij huidige APT-prijs).",
       },
+      loadingFees: "Gaskosten laden...",
       errorTitle: "Kan gas- en activiteitsanalyse niet laden",
     },
   },

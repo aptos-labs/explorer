@@ -49,9 +49,13 @@ export const accountAnalytics = {
       "Showing the most recent {count} transactions ({start} – {end}). Older activity beyond this sample is not included.",
     partialErrorNotice:
       "Showing {count} recent transactions ({start} – {end}). Additional history could not be loaded right now.",
+    loadOlderHistory: "Load older history",
+    loadingOlderHistory: "Loading older history...",
     emptyTitle: "No transaction activity",
     emptyDescription:
       "This account has no indexed user transactions to display on the heatmap.",
+    systemOnlyDescription:
+      "The {count} most recent indexed records for this account are non-user transactions (such as validator or system transactions).",
     unsupportedTitle: "Indexer unavailable on this network",
     unsupportedDescription:
       "Account analytics requires the Aptos Indexer GraphQL API, which is not enabled for this network.",
@@ -141,6 +145,7 @@ export const accountAnalytics = {
       avgGasWithUsdTooltip:
         "Average gas fee per transaction in the selected window (≈ {usd} at current APT price).",
     },
+    loadingFees: "Loading gas fees...",
     errorTitle: "Unable to load gas and activity analytics",
   },
 } as const;

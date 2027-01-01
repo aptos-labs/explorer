@@ -151,8 +151,8 @@ describe("prefetchAccountPageData", () => {
     expect(calls).not.toContain("accountResources");
   });
 
-  it("rewrites disabled analytics tab to transactions and never prefetches heatmap", () => {
-    // Covers FEAT-ACCOUNT-015 — disabled analytics tab falls back to transactions
+  it("never prefetches heatmap or transaction list on the analytics tab", () => {
+    // Covers FEAT-ACCOUNT-015 — analytics tab never prefetches heatmap in route loader
     const calls: string[] = [];
     const queryClient = {
       prefetchQuery: vi.fn((opts: {queryKey: unknown}) => {
@@ -170,8 +170,10 @@ describe("prefetchAccountPageData", () => {
       tab: "analytics",
     });
 
-    expect(calls).toContain("accountTxnCount");
-    expect(calls).toContain("accountTxnVersions");
+    expect(calls).toContain("accountResource");
+    expect(calls).toContain("aptBalance");
+    expect(calls).not.toContain("accountTxnCount");
+    expect(calls).not.toContain("accountTxnVersions");
     expect(calls).not.toContain("accountTransactionHeatmap");
   });
 

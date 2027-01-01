@@ -2440,9 +2440,13 @@ export const ms = {
         "Memaparkan {count} transaksi terkini ({start} – {end}). Aktiviti lebih lama di luar sampel ini tidak disertakan.",
       partialErrorNotice:
         "Memaparkan {count} transaksi terkini ({start} – {end}). Sejarah tambahan tidak dapat dimuatkan buat masa ini.",
+      loadOlderHistory: "Muatkan sejarah terdahulu",
+      loadingOlderHistory: "Memuatkan sejarah terdahulu...",
       emptyTitle: "Tiada aktiviti transaksi",
       emptyDescription:
         "Akaun ini tiada transaksi pengguna terindeks untuk dipaparkan pada peta haba.",
+      systemOnlyDescription:
+        "{count} rekod terindeks terkini bagi akaun ini ialah transaksi bukan pengguna (seperti transaksi pengesah atau sistem).",
       unsupportedTitle: "Pengindeks tidak tersedia pada rangkaian ini",
       unsupportedDescription:
         "Analitik akaun memerlukan Aptos Indexer GraphQL API yang tidak diaktifkan pada rangkaian ini.",
@@ -2533,6 +2537,7 @@ export const ms = {
         avgGasWithUsdTooltip:
           "Purata fi gas setiap transaksi bagi tempoh dipilih (≈ {usd} pada harga APT semasa).",
       },
+      loadingFees: "Memuatkan fi gas...",
       errorTitle: "Gagal memuatkan analitik gas dan aktiviti",
     },
   },

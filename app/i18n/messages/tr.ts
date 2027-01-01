@@ -2430,9 +2430,13 @@ export const tr = {
         "En son {count} işlem gösteriliyor ({start} – {end}). Bu örneklemin dışındaki eski etkinlikler dahil değildir.",
       partialErrorNotice:
         "Son {count} işlem gösteriliyor ({start} – {end}). Ek geçmiş şu anda yüklenemedi.",
+      loadOlderHistory: "Daha eski geçmişi yükle",
+      loadingOlderHistory: "Daha eski geçmiş yükleniyor...",
       emptyTitle: "İşlem aktivitesi yok",
       emptyDescription:
         "Bu hesabın ısı haritasında gösterilecek indekslenmiş kullanıcı işlemi yok.",
+      systemOnlyDescription:
+        "Bu hesap için indekslenmiş en son {count} kayıt kullanıcı dışı işlemlerdir (ör. doğrulayıcı veya sistem işlemleri).",
       unsupportedTitle: "Bu ağda indeksleyici kullanılamıyor",
       unsupportedDescription:
         "Hesap analitiği, bu ağda etkin olmayan Aptos Indexer GraphQL API gerektirir.",
@@ -2521,6 +2525,7 @@ export const tr = {
         avgGasWithUsdTooltip:
           "Seçili aralıkta işlem başına ortalama gas ücreti (güncel APT fiyatıyla ≈ {usd}).",
       },
+      loadingFees: "Gas ücretleri yükleniyor...",
       errorTitle: "Gas ve aktivite analitiği yüklenemedi",
     },
   },

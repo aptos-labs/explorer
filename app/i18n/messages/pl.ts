@@ -2433,9 +2433,13 @@ export const pl = {
         "Wyświetlono ostatnie {count} transakcji ({start} – {end}). Starsza aktywność spoza tej próbki nie jest uwzględniona.",
       partialErrorNotice:
         "Wyświetlono {count} ostatnich transakcji ({start} – {end}). Nie udało się teraz załadować dalszej historii.",
+      loadOlderHistory: "Wczytaj starszą historię",
+      loadingOlderHistory: "Wczytywanie starszej historii...",
       emptyTitle: "Brak aktywności transakcyjnej",
       emptyDescription:
         "To konto nie ma zaindeksowanych transakcji użytkownika do wyświetlenia na mapie cieplnej.",
+      systemOnlyDescription:
+        "{count} najnowszych zaindeksowanych rekordów dla tego konta to transakcje inne niż użytkownika (np. transakcje walidatora lub systemowe).",
       unsupportedTitle: "Indekser niedostępny w tej sieci",
       unsupportedDescription:
         "Analityka konta wymaga API GraphQL indeksera Aptos, które nie jest włączone w tej sieci.",
@@ -2521,6 +2525,7 @@ export const pl = {
         avgGasWithUsdTooltip:
           "Średnia opłata za gas na transakcję w wybranym okresie (≈ {usd} wg bieżącej ceny APT).",
       },
+      loadingFees: "Wczytywanie opłat za gas...",
       errorTitle: "Nie udało się wczytać analizy gazu i aktywności",
     },
   },

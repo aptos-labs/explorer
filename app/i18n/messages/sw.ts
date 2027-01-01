@@ -2460,9 +2460,13 @@ export const sw = {
         "Inaonyesha miamala {count} ya hivi karibuni ({start} – {end}). Shughuli za zamani nje ya sampuli hii hazijajumuishwa.",
       partialErrorNotice:
         "Inaonyesha miamala {count} ya hivi karibuni ({start} – {end}). Historia zaidi haikuweza kupakiwa sasa hivi.",
+      loadOlderHistory: "Pakia historia ya awali",
+      loadingOlderHistory: "Inapakia historia ya awali...",
       emptyTitle: "Hakuna shughuli za miamala",
       emptyDescription:
         "Akaunti hii haina miamala ya mtumiaji iliyoorodheshwa ya kuonyesha kwenye ramani ya joto.",
+      systemOnlyDescription:
+        "Rekodi {count} za hivi karibuni zilizoorodheshwa kwa akaunti hii si miamala ya mtumiaji (kama miamala ya wathibitishaji au mfumo).",
       unsupportedTitle: "Kiorodheshaji hakipatikani kwenye mtandao huu",
       unsupportedDescription:
         "Takwimu za akaunti zinahitaji Aptos Indexer GraphQL API, ambayo haijawashwa kwenye mtandao huu.",
@@ -2553,6 +2557,7 @@ export const sw = {
         avgGasWithUsdTooltip:
           "Wastani wa ada ya gesi kwa muamala katika kipindi kilichochaguliwa (≈ {usd} kwa bei ya sasa ya APT).",
       },
+      loadingFees: "Inapakia ada za gesi...",
       errorTitle: "Imeshindwa kupakia uchanganuzi wa gesi na shughuli",
     },
   },

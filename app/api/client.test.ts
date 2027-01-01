@@ -130,6 +130,21 @@ describe("isNonRetryableError", () => {
     );
   });
 
+  it("fails fast on TimeoutError and AbortError", () => {
+    expect(
+      isNonRetryableError(new DOMException("Timed out", "TimeoutError")),
+    ).toBe(true);
+    expect(isNonRetryableError(new DOMException("Aborted", "AbortError"))).toBe(
+      true,
+    );
+    const namedTimeout = new Error("Batch timed out");
+    namedTimeout.name = "TimeoutError";
+    expect(isNonRetryableError(namedTimeout)).toBe(true);
+    const namedAbort = new Error("Request aborted");
+    namedAbort.name = "AbortError";
+    expect(isNonRetryableError(namedAbort)).toBe(true);
+  });
+
   it("allows retries on transient 5xx or generic network errors", () => {
     expect(isNonRetryableError({status: 503})).toBe(false);
     expect(isNonRetryableError(new Error("Network error"))).toBe(false);

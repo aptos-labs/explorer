@@ -2427,9 +2427,13 @@ export const id = {
         "Menampilkan {count} transaksi terbaru ({start} – {end}). Aktivitas lebih lama di luar sampel ini tidak disertakan.",
       partialErrorNotice:
         "Menampilkan {count} transaksi terbaru ({start} – {end}). Riwayat tambahan tidak dapat dimuat saat ini.",
+      loadOlderHistory: "Muat riwayat lebih lama",
+      loadingOlderHistory: "Memuat riwayat lebih lama...",
       emptyTitle: "Tidak ada aktivitas transaksi",
       emptyDescription:
         "Akun ini tidak memiliki transaksi pengguna terindeks untuk ditampilkan pada heatmap.",
+      systemOnlyDescription:
+        "{count} catatan terindeks terbaru untuk akun ini adalah transaksi non-pengguna (seperti transaksi validator atau sistem).",
       unsupportedTitle: "Indexer tidak tersedia di jaringan ini",
       unsupportedDescription:
         "Analitik akun memerlukan Aptos Indexer GraphQL API yang tidak diaktifkan pada jaringan ini.",
@@ -2522,6 +2526,7 @@ export const id = {
         avgGasWithUsdTooltip:
           "Rata-rata biaya gas per transaksi pada rentang terpilih (≈ {usd} pada harga APT saat ini).",
       },
+      loadingFees: "Memuat biaya gas...",
       errorTitle: "Gagal memuat analitik gas dan aktivitas",
     },
   },

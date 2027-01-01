@@ -2372,9 +2372,13 @@ export const ar = {
         "عرض أحدث {count} معاملة ({start} – {end}). لا يتضمن النشاط الأقدم خارج هذه العينة.",
       partialErrorNotice:
         "عرض {count} معاملة حديثة ({start} – {end}). تعذر تحميل المزيد من السجل حاليًا.",
+      loadOlderHistory: "تحميل السجل الأقدم",
+      loadingOlderHistory: "جارٍ تحميل السجل الأقدم...",
       emptyTitle: "لا يوجد نشاط معاملات",
       emptyDescription:
         "لا يمتلك هذا الحساب معاملات مستخدم مفهرسة لعرضها على خريطة الحرارة.",
+      systemOnlyDescription:
+        "أحدث {count} سجل مفهرس لهذا الحساب عبارة عن معاملات غير خاصة بالمستخدمين (مثل معاملات المدققين أو النظام).",
       unsupportedTitle: "المفهرس غير متاح على هذه الشبكة",
       unsupportedDescription:
         "تتطلب تحليلات الحساب واجهة Aptos Indexer GraphQL API، وهي غير مفعلة على هذه الشبكة.",
@@ -2454,6 +2458,7 @@ export const ar = {
         avgGasWithUsdTooltip:
           "متوسط رسوم الغاز لكل معاملة خلال الفترة المحددة (≈ {usd} بالسعر الحالي).",
       },
+      loadingFees: "جارٍ تحميل رسوم الغاز...",
       errorTitle: "تعذّر تحميل تحليلات الغاز والنشاط",
     },
   },

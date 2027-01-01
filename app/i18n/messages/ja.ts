@@ -2427,9 +2427,13 @@ export const ja = {
         "直近 {count} 件のトランザクションを表示しています（{start} – {end}）。この範囲より古い履歴は含まれません。",
       partialErrorNotice:
         "直近 {count} 件のトランザクションを表示しています（{start} – {end}）。追加の履歴を現在読み込めませんでした。",
+      loadOlderHistory: "過去の履歴を読み込む",
+      loadingOlderHistory: "過去の履歴を読み込み中...",
       emptyTitle: "トランザクション履歴がありません",
       emptyDescription:
         "このアカウントにはヒートマップに表示できるインデックス済みユーザートランザクションがありません。",
+      systemOnlyDescription:
+        "このアカウントの最新 {count} 件のインデックス済みレコードは、ユーザー以外のトランザクション（バリデータまたはシステムトランザクションなど）です。",
       unsupportedTitle: "このネットワークではインデクサーを利用できません",
       unsupportedDescription:
         "アカウント分析には Aptos Indexer GraphQL API が必要ですが、このネットワークでは有効になっていません。",
@@ -2512,6 +2516,7 @@ export const ja = {
         avgGasWithUsdTooltip:
           "選択期間内の1トランザクションあたり平均ガス手数料（現在の APT 価格で約 {usd}）。",
       },
+      loadingFees: "ガス手数料を読み込み中...",
       errorTitle: "ガス・アクティビティ分析を読み込めませんでした",
     },
   },

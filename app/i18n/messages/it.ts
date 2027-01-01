@@ -2470,9 +2470,13 @@ export const it = {
         "Visualizzazione delle {count} transazioni più recenti ({start} – {end}). L’attività precedente a questo campione non è inclusa.",
       partialErrorNotice:
         "Visualizzazione di {count} transazioni recenti ({start} – {end}). Al momento non è stato possibile caricare altra cronologia.",
+      loadOlderHistory: "Carica cronologia precedente",
+      loadingOlderHistory: "Caricamento cronologia precedente...",
       emptyTitle: "Nessuna attività di transazione",
       emptyDescription:
         "Questo account non ha transazioni utente indicizzate da mostrare nella mappa di calore.",
+      systemOnlyDescription:
+        "I {count} record indicizzati più recenti per questo account sono transazioni non utente (come transazioni di validatore o di sistema).",
       unsupportedTitle: "Indicizzatore non disponibile su questa rete",
       unsupportedDescription:
         "Le analisi dell’account richiedono l’API GraphQL dell’indicizzatore Aptos, non abilitata su questa rete.",
@@ -2564,6 +2568,7 @@ export const it = {
         avgGasWithUsdTooltip:
           "Commissione gas media per transazione nell'intervallo scelto (≈ {usd} al prezzo attuale di APT).",
       },
+      loadingFees: "Caricamento commissioni gas...",
       errorTitle: "Impossibile caricare l'analisi di gas e attività",
     },
   },

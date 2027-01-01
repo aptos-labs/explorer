@@ -11,7 +11,10 @@ import {
   useTheme,
 } from "@mui/material";
 import {useMemo} from "react";
-import {useGetAccountTransactionHeatmap} from "../../../../api/hooks/useGetAccountTransactionHeatmap";
+import {
+  useGetAccountAnalyticsCounterparties,
+  useGetAccountTransactionHeatmap,
+} from "../../../../api/hooks/useGetAccountTransactionHeatmap";
 import HashButton, {HashType} from "../../../../components/HashButton";
 import {
   EmptyState,
@@ -51,17 +54,30 @@ export default function TopCounterpartiesSubTab({
     [networkName],
   );
 
-  const {data, isLoading, isError, refetch} =
-    useGetAccountTransactionHeatmap(address);
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useGetAccountTransactionHeatmap(address);
+
+  const {transactions: enrichedTransactions} =
+    useGetAccountAnalyticsCounterparties(address, data?.transactions ?? [], {
+      enabled: Boolean(data && data.transactions.length > 0),
+      pageVersionChunks: data?.pageVersionChunks,
+    });
 
   const summary = useMemo(
     () =>
       buildTopCounterpartiesBreakdown(
-        data?.transactions ?? [],
+        enrichedTransactions,
         knownAddresses,
         knownBranding,
       ),
-    [data?.transactions, knownAddresses, knownBranding],
+    [enrichedTransactions, knownAddresses, knownBranding],
   );
 
   if (isLoading) {
@@ -144,7 +160,14 @@ export default function TopCounterpartiesSubTab({
         />
       </Box>
 
-      <SamplingNoticeBanner data={data} />
+      <SamplingNoticeBanner
+        data={data}
+        hasMore={Boolean(hasNextPage)}
+        isLoadingMore={Boolean(isFetchingNextPage)}
+        onLoadMore={() => {
+          void fetchNextPage();
+        }}
+      />
 
       {/* Visual bar breakdown of top counterparties */}
       <Surface padding="md">
@@ -167,14 +190,33 @@ export default function TopCounterpartiesSubTab({
                   mb: 0.5,
                 }}
               >
-                <Box sx={{minWidth: 0, flex: 1}}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{alignItems: "center", minWidth: 0, flex: 1}}
+                >
                   <HashButton
                     hash={entry.address}
                     type={HashType.ACCOUNT}
                     size="large"
-                    resolveName={true}
+                    resolveName={false}
                   />
-                </Box>
+                  {entry.knownLabel && (
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontSize: "0.8125rem",
+                        fontWeight: 500,
+                        color: "text.secondary",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {entry.knownLabel}
+                    </Typography>
+                  )}
+                </Stack>
                 <Typography
                   sx={{
                     ...tabularNums,
@@ -266,12 +308,31 @@ export default function TopCounterpartiesSubTab({
                       {formatInteger(idx + 1)}
                     </TableCell>
                     <TableCell>
-                      <HashButton
-                        hash={entry.address}
-                        type={HashType.ACCOUNT}
-                        size="large"
-                        resolveName={true}
-                      />
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{alignItems: "center"}}
+                      >
+                        <HashButton
+                          hash={entry.address}
+                          type={HashType.ACCOUNT}
+                          size="large"
+                          resolveName={false}
+                        />
+                        {entry.knownLabel && (
+                          <Typography
+                            component="span"
+                            sx={{
+                              fontSize: "0.8125rem",
+                              fontWeight: 500,
+                              color: "text.secondary",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {entry.knownLabel}
+                          </Typography>
+                        )}
+                      </Stack>
                     </TableCell>
                     <TableCell
                       align="right"

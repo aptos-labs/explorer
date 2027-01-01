@@ -2461,9 +2461,13 @@ export const zu = {
         "Kubonisa ukuthengiselana kwakamuva okungu-{count} ({start} – {end}). Umsebenzi omdala ngale kwalesi sampula awufakiwe.",
       partialErrorNotice:
         "Kubonisa ukuthengiselana kwakamuva okungu-{count} ({start} – {end}). Umlando owengeziwe awukwazanga ukulayishwa okwamanje.",
+      loadOlderHistory: "Layisha umlando omdala",
+      loadingOlderHistory: "Ilayisha umlando omdala...",
       emptyTitle: "Akukho msebenzi wokuthengiselana",
       emptyDescription:
         "Le akhawunti ayinakho ukuthengiselana komsebenzisi okufakwe ohlwini okungaboniswa kumephu yokushisa.",
+      systemOnlyDescription:
+        "Amarekhodi akamuva angu-{count} afakwe ohlwini ale akhawunti awukuthengiselana okungekona okomsebenzisi (njengokuthengiselana komqinisekisi noma kohlelo).",
       unsupportedTitle: "I-indexer ayitholakali kule nethiwekhi",
       unsupportedDescription:
         "Ukuhlaziywa kwe-akhawunti kudinga i-Aptos Indexer GraphQL API engavuliwe kule nethiwekhi.",
@@ -2553,6 +2557,7 @@ export const zu = {
         avgGasWithUsdTooltip:
           "Isilinganiso sendleko yegesi ngomsebenzi esikhathini esikhethiwe (≈ {usd} ngenani lamanje le-APT).",
       },
+      loadingFees: "Ilayisha izindleko zegesi...",
       errorTitle: "Ayikwazi ukulayisha ukuhlaziywa kwegesi nomsebenzi",
     },
   },

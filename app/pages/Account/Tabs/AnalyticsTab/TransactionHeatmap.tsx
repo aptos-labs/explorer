@@ -1,8 +1,8 @@
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {
-  Alert,
   Box,
+  Button,
+  CircularProgress,
   Fade,
   Grid,
   MenuItem,
@@ -44,6 +44,7 @@ import {
   type HeatmapLevelBound,
   type HeatmapRange,
 } from "./heatmapUtils";
+import SamplingNoticeBanner from "./SamplingNoticeBanner";
 
 type TransactionHeatmapProps = {
   address: string;
@@ -182,8 +183,15 @@ export default function TransactionHeatmap({address}: TransactionHeatmapProps) {
 
   const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  const {data, isLoading, isError, refetch} =
-    useGetAccountTransactionHeatmap(address);
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useGetAccountTransactionHeatmap(address);
 
   const palette =
     theme.palette.mode === "dark" ? DARK_CELL_PALETTE : LIGHT_CELL_PALETTE;
@@ -303,11 +311,41 @@ export default function TransactionHeatmap({address}: TransactionHeatmapProps) {
 
   const totalFetched = data?.transactions.length ?? 0;
   if (totalFetched === 0) {
+    const sampledRawRows = data?.sampledRawRows ?? 0;
+    const isSystemOnlySample = sampledRawRows > 0;
     return (
       <EmptyState
         icon={<CalendarMonthOutlinedIcon sx={{fontSize: 32}} />}
         title={t("accountAnalytics.heatmap.emptyTitle")}
-        description={t("accountAnalytics.heatmap.emptyDescription")}
+        description={
+          isSystemOnlySample
+            ? t("accountAnalytics.heatmap.systemOnlyDescription", {
+                count: formatInteger(sampledRawRows),
+              })
+            : t("accountAnalytics.heatmap.emptyDescription")
+        }
+        action={
+          hasNextPage ? (
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={isFetchingNextPage}
+              onClick={() => {
+                void fetchNextPage();
+              }}
+              startIcon={
+                isFetchingNextPage ? (
+                  <CircularProgress size={14} color="inherit" />
+                ) : undefined
+              }
+              sx={{textTransform: "none"}}
+            >
+              {isFetchingNextPage
+                ? t("accountAnalytics.heatmap.loadingOlderHistory")
+                : t("accountAnalytics.heatmap.loadOlderHistory")}
+            </Button>
+          ) : undefined
+        }
       />
     );
   }
@@ -321,13 +359,6 @@ export default function TransactionHeatmap({address}: TransactionHeatmapProps) {
     : null;
 
   const activeInspectionCell = hoveredState?.cell ?? selectedCell;
-
-  const sampledStartLabel = summary.earliestSampledDateKey
-    ? formatHeatmapDate(summary.earliestSampledDateKey, locale, "medium")
-    : startLabel;
-  const sampledEndLabel = summary.latestSampledDateKey
-    ? formatHeatmapDate(summary.latestSampledDateKey, locale, "medium")
-    : endLabel;
 
   const monthByWeek = new Map<number, string>();
   for (const ml of monthLabels) {
@@ -382,32 +413,15 @@ export default function TransactionHeatmap({address}: TransactionHeatmapProps) {
         </Grid>
       </Grid>
 
-      {data?.isTruncated && (
-        <Alert
-          severity="info"
-          icon={<InfoOutlinedIcon fontSize="small" />}
-          sx={{
-            borderRadius: `${radii.md}px`,
-            border: `1px solid ${theme.palette.divider}`,
-            backgroundColor: getSubtleSurfaceBg(theme.palette.mode),
-            color: theme.palette.text.primary,
-            "& .MuiAlert-icon": {
-              color: theme.palette.primary.main,
-            },
+      {data && (
+        <SamplingNoticeBanner
+          data={data}
+          hasMore={Boolean(hasNextPage)}
+          isLoadingMore={Boolean(isFetchingNextPage)}
+          onLoadMore={() => {
+            void fetchNextPage();
           }}
-        >
-          {data.isPartialError
-            ? t("accountAnalytics.heatmap.partialErrorNotice", {
-                count: formatInteger(totalFetched),
-                start: sampledStartLabel,
-                end: sampledEndLabel,
-              })
-            : t("accountAnalytics.heatmap.truncatedNotice", {
-                count: formatInteger(totalFetched),
-                start: sampledStartLabel,
-                end: sampledEndLabel,
-              })}
-        </Alert>
+        />
       )}
 
       <Surface padding="md">

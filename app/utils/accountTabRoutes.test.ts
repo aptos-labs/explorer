@@ -1,4 +1,4 @@
-// Covers FEAT-ACCOUNT-012, FEAT-ACCOUNT-015 — Account & Object tab route redirects when Analytics is disabled
+// Covers FEAT-ACCOUNT-012, FEAT-ACCOUNT-015 — Account & Object tab routes when Analytics is enabled
 import {isRedirect} from "@tanstack/react-router";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {Route as AccountAddressRoute} from "../routes/account.$address";
@@ -42,48 +42,18 @@ function runLoader(
   }
 }
 
-describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route redirects", () => {
+describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab routes", () => {
   afterEach(() => {
     mockLoadAccountPagePrefetch.mockClear();
   });
 
   describe("/account/$address/$tab", () => {
-    it("redirects /account/:address/analytics to transactions preserving network and search params", () => {
+    it("allows /account/:address/analytics without redirect and forwards analytics tab to loader", () => {
       const result = runBeforeLoad(AccountTabRoute, {
         params: {address: "0x1", tab: "analytics"},
         search: {network: "testnet", page: "2"},
       });
 
-      expect(result.threw).toBe(true);
-      expect(isRedirect(result.value)).toBe(true);
-      expect((result.value as {options: unknown}).options).toMatchObject({
-        to: "/account/$address/$tab",
-        params: {address: "0x1", tab: "transactions"},
-        search: {network: "testnet", page: "2"},
-        replace: true,
-      });
-    });
-
-    it("redirects /account/:address/analytics without search params cleanly", () => {
-      const result = runBeforeLoad(AccountTabRoute, {
-        params: {address: "0x1", tab: "analytics"},
-        search: {},
-      });
-
-      expect(result.threw).toBe(true);
-      expect((result.value as {options: unknown}).options).toMatchObject({
-        to: "/account/$address/$tab",
-        params: {address: "0x1", tab: "transactions"},
-        search: undefined,
-        replace: true,
-      });
-    });
-
-    it("does not redirect active tabs and passes rewritten tab to prefetch loader", () => {
-      const result = runBeforeLoad(AccountTabRoute, {
-        params: {address: "0x1", tab: "transactions"},
-        search: {network: "mainnet"},
-      });
       expect(result.threw).toBe(false);
 
       runLoader(AccountTabRoute, {
@@ -95,33 +65,26 @@ describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route red
         address: "0x1",
         queryClient: {},
         search: {network: "mainnet"},
-        tab: "transactions",
+        tab: "analytics",
       });
+    });
+
+    it("allows other active tabs without redirect", () => {
+      const result = runBeforeLoad(AccountTabRoute, {
+        params: {address: "0x1", tab: "transactions"},
+        search: {network: "mainnet"},
+      });
+      expect(result.threw).toBe(false);
     });
   });
 
   describe("/object/$address/$tab", () => {
-    it("redirects /object/:address/analytics to transactions preserving network and search params", () => {
+    it("allows /object/:address/analytics without redirect and forwards analytics tab to loader", () => {
       const result = runBeforeLoad(ObjectTabRoute, {
         params: {address: "0x2", tab: "analytics"},
         search: {network: "devnet"},
       });
 
-      expect(result.threw).toBe(true);
-      expect(isRedirect(result.value)).toBe(true);
-      expect((result.value as {options: unknown}).options).toMatchObject({
-        to: "/object/$address/$tab",
-        params: {address: "0x2", tab: "transactions"},
-        search: {network: "devnet"},
-        replace: true,
-      });
-    });
-
-    it("does not redirect active object tabs and forwards rewritten tab to loader", () => {
-      const result = runBeforeLoad(ObjectTabRoute, {
-        params: {address: "0x2", tab: "info"},
-        search: {},
-      });
       expect(result.threw).toBe(false);
 
       runLoader(ObjectTabRoute, {
@@ -133,13 +96,13 @@ describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route red
         address: "0x2",
         queryClient: {},
         search: {},
-        tab: "transactions",
+        tab: "analytics",
       });
     });
   });
 
   describe("/account/$address and /object/$address ?tab= redirects", () => {
-    it("rewrites /account/:address?tab=analytics to transactions while preserving search params", () => {
+    it("redirects /account/:address?tab=analytics to /account/:address/analytics preserving search params", () => {
       const result = runBeforeLoad(AccountAddressRoute, {
         params: {address: "0x1"},
         search: {tab: "analytics", network: "testnet", page: "3"},
@@ -150,7 +113,7 @@ describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route red
       expect(isRedirect(result.value)).toBe(true);
       expect((result.value as {options: unknown}).options).toMatchObject({
         to: "/account/$address/$tab",
-        params: {address: "0x1", tab: "transactions"},
+        params: {address: "0x1", tab: "analytics"},
         search: {network: "testnet", page: "3"},
       });
     });
@@ -165,12 +128,12 @@ describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route red
       expect(result.threw).toBe(true);
       expect((result.value as {options: unknown}).options).toMatchObject({
         to: "/account/$address/$tab",
-        params: {address: "0x1", tab: "transactions"},
+        params: {address: "0x1", tab: "analytics"},
         search: undefined,
       });
     });
 
-    it("rewrites /object/:address?tab=analytics to transactions while preserving search params", () => {
+    it("redirects /object/:address?tab=analytics to /object/:address/analytics preserving search params", () => {
       const result = runBeforeLoad(ObjectAddressRoute, {
         params: {address: "0x2"},
         search: {tab: "analytics", network: "mainnet"},
@@ -181,7 +144,7 @@ describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route red
       expect(isRedirect(result.value)).toBe(true);
       expect((result.value as {options: unknown}).options).toMatchObject({
         to: "/object/$address/$tab",
-        params: {address: "0x2", tab: "transactions"},
+        params: {address: "0x2", tab: "analytics"},
         search: {network: "mainnet"},
       });
     });
@@ -196,7 +159,7 @@ describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — Account & Object tab route red
       expect(result.threw).toBe(true);
       expect((result.value as {options: unknown}).options).toMatchObject({
         to: "/object/$address/$tab",
-        params: {address: "0x2", tab: "transactions"},
+        params: {address: "0x2", tab: "analytics"},
         search: undefined,
       });
     });

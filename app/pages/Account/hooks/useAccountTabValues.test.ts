@@ -5,8 +5,8 @@ import {getTabValues} from "./useAccountTabValues";
 
 describe("FEAT-ACCOUNT-005 — getTabValues", () => {
   describe("standard account", () => {
-    it("returns full tabs without analytics while ACCOUNT_ANALYTICS_ENABLED is false", () => {
-      expect(ACCOUNT_ANALYTICS_ENABLED).toBe(false);
+    it("returns full tabs including analytics before info by default when GraphQL is supported", () => {
+      expect(ACCOUNT_ANALYTICS_ENABLED).toBe(true);
       const tabs = getTabValues(true, false, false);
       expect(tabs).toEqual([
         "transactions",
@@ -14,19 +14,19 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
+        "analytics",
         "info",
       ]);
     });
 
-    it("includes analytics before info when analyticsEnabled is true", () => {
-      const tabs = getTabValues(true, false, false, true);
+    it("omits analytics when analyticsEnabled is false", () => {
+      const tabs = getTabValues(true, false, false, false);
       expect(tabs).toEqual([
         "transactions",
         "coins",
         "tokens",
         "resources",
         "modules",
-        "analytics",
         "info",
       ]);
     });
@@ -38,7 +38,7 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
   });
 
   describe("multisig account", () => {
-    it("includes multisig tab after transactions without analytics by default when GraphQL on", () => {
+    it("includes multisig and analytics by default when GraphQL on", () => {
       const tabs = getTabValues(true, false, true);
       expect(tabs).toEqual([
         "transactions",
@@ -47,12 +47,13 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
+        "analytics",
         "info",
       ]);
     });
 
-    it("includes multisig and analytics when GraphQL on and analyticsEnabled is true", () => {
-      const tabs = getTabValues(true, false, true, true);
+    it("omits analytics on multisig tabs when analyticsEnabled is false", () => {
+      const tabs = getTabValues(true, false, true, false);
       expect(tabs).toEqual([
         "transactions",
         "multisig",
@@ -60,7 +61,6 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
-        "analytics",
         "info",
       ]);
     });
@@ -78,7 +78,7 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
   });
 
   describe("object account", () => {
-    it("returns full object tabs without analytics by default when GraphQL on", () => {
+    it("returns full object tabs including analytics by default when GraphQL on", () => {
       const tabs = getTabValues(true, true, false);
       expect(tabs).toEqual([
         "transactions",
@@ -86,19 +86,19 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
         "tokens",
         "resources",
         "modules",
+        "analytics",
         "info",
       ]);
     });
 
-    it("includes analytics on object tabs when GraphQL on and analyticsEnabled is true", () => {
-      const tabs = getTabValues(true, true, false, true);
+    it("omits analytics on object tabs when analyticsEnabled is false", () => {
+      const tabs = getTabValues(true, true, false, false);
       expect(tabs).toEqual([
         "transactions",
         "coins",
         "tokens",
         "resources",
         "modules",
-        "analytics",
         "info",
       ]);
     });
@@ -132,11 +132,11 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
       }
     });
 
-    it("never includes analytics by default across any account/object configuration", () => {
+    it("never includes analytics when analyticsEnabled is false across any account/object configuration", () => {
       for (const gql of [true, false]) {
         for (const obj of [true, false]) {
           for (const ms of [true, false]) {
-            const tabs = getTabValues(gql, obj, ms);
+            const tabs = getTabValues(gql, obj, ms, false);
             expect(tabs).not.toContain("analytics");
           }
         }

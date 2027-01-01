@@ -2482,9 +2482,13 @@ export const fr = {
         "Affichage des {count} transactions les plus récentes ({start} – {end}). L’activité antérieure à cet échantillon n’est pas incluse.",
       partialErrorNotice:
         "Affichage de {count} transactions récentes ({start} – {end}). Impossible de charger davantage d’historique pour le moment.",
+      loadOlderHistory: "Charger l'historique plus ancien",
+      loadingOlderHistory: "Chargement de l'historique plus ancien...",
       emptyTitle: "Aucune activité transactionnelle",
       emptyDescription:
         "Ce compte ne dispose d’aucune transaction utilisateur indexée à afficher sur la carte de chaleur.",
+      systemOnlyDescription:
+        "Les {count} enregistrements indexés les plus récents de ce compte sont des transactions non-utilisateur (telles que des transactions de validateur ou système).",
       unsupportedTitle: "Indexeur indisponible sur ce réseau",
       unsupportedDescription:
         "L’analytique de compte nécessite l’API GraphQL de l’indexeur Aptos, qui n’est pas activée sur ce réseau.",
@@ -2577,6 +2581,7 @@ export const fr = {
         avgGasWithUsdTooltip:
           "Frais de gas moyen par transaction sur la période choisie (≈ {usd} au cours actuel d'APT).",
       },
+      loadingFees: "Chargement des frais de gas...",
       errorTitle: "Impossible de charger l'analyse du gas et de l'activité",
     },
   },
