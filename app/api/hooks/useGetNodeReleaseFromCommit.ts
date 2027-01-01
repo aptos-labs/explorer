@@ -77,7 +77,10 @@ async function fetchNodeRelease(gitHash: string): Promise<NodeRelease> {
   const url = `https://api.github.com/repos/aptos-labs/aptos-core/commits/${gitHash}`;
   const res = await fetch(url, {headers});
   if (!res.ok) {
-    throw new Error(`GitHub returned ${res.status} for commit ${gitHash}`);
+    throw Object.assign(
+      new Error(`GitHub returned ${res.status} for commit ${gitHash}`),
+      {status: res.status},
+    );
   }
   const data = (await res.json()) as {
     commit: {message: string};
@@ -106,6 +109,5 @@ export function useGetNodeReleaseFromCommit(gitHash: string | null) {
     // Commit -> release mapping never changes for a given sha, so cache hard.
     staleTime: 60 * 60_000,
     gcTime: 24 * 60 * 60_000,
-    retry: 1,
   });
 }

@@ -447,10 +447,14 @@ export async function handleAddress(
   // Try account first (fastest)
   const accountPromise = accountCached
     ? Promise.resolve(accountCached)
-    : getAccountV2({address}, sdkV2Client);
+    : getAccountV2({address}, sdkV2Client).then((accountData) => {
+        queryClient.setQueryData(accountQueryKey, accountData);
+        return accountData;
+      });
 
   try {
     await accountPromise;
+    if (signal?.aborted) return [];
     results.push({
       label: `Account ${address}`,
       labelKey: "search.resultLabel.account",
@@ -463,13 +467,32 @@ export async function handleAddress(
     // Account doesn't exist, continue checking other types
   }
 
+  if (signal?.aborted) return [];
+
+  const faQueryKey = [
+    "accountResource",
+    {address, resourceType: faMetadataResource, ledgerVersion: undefined},
+    networkValue,
+  ];
+  const objectQueryKey = [
+    "accountResource",
+    {address, resourceType: objectCoreResource, ledgerVersion: undefined},
+    networkValue,
+  ];
+
   // Check FA metadata and ObjectCore in parallel. Do not fetch the full
   // resource list: `/accounts/{addr}/resources` can be megabytes (e.g. 0x1)
   // and the Address fallback already covers "no typed hit".
   const resourcePromises: Promise<SearchResult | null>[] = [
-    getAccountResourceV2(
-      {address, resourceType: faMetadataResource},
-      sdkV2Client,
+    (queryClient.getQueryData<Types.MoveResource>(faQueryKey)
+      ? Promise.resolve(true)
+      : getAccountResourceV2(
+          {address, resourceType: faMetadataResource},
+          sdkV2Client,
+        ).then((resource) => {
+          queryClient.setQueryData(faQueryKey, resource);
+          return true;
+        })
     )
       .then(
         (): SearchResult => ({
@@ -482,9 +505,15 @@ export async function handleAddress(
         }),
       )
       .catch(() => null),
-    getAccountResourceV2(
-      {address, resourceType: objectCoreResource},
-      sdkV2Client,
+    (queryClient.getQueryData<Types.MoveResource>(objectQueryKey)
+      ? Promise.resolve(true)
+      : getAccountResourceV2(
+          {address, resourceType: objectCoreResource},
+          sdkV2Client,
+        ).then((resource) => {
+          queryClient.setQueryData(objectQueryKey, resource);
+          return true;
+        })
     )
       .then(
         (): SearchResult => ({
@@ -500,6 +529,7 @@ export async function handleAddress(
   ];
 
   const resourceResults = await Promise.all(resourcePromises);
+  if (signal?.aborted) return [];
   results.push(...resourceResults.filter((r): r is SearchResult => r !== null));
 
   return results;

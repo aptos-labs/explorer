@@ -15,10 +15,10 @@ export function useGetTPS() {
   const {data: ledgerData} = useQuery({
     queryKey: ["ledgerInfo", networkValue],
     queryFn: () => getLedgerInfo(aptosClient),
-    refetchInterval: 10000,
+    refetchInterval: 30_000,
     refetchIntervalInBackground: false,
-    staleTime: 10000,
-    gcTime: 30 * 1000, // Keep in cache for 30 seconds
+    staleTime: 30_000,
+    gcTime: 60_000,
     refetchOnWindowFocus: false,
   });
   const currentBlockHeight = ledgerData?.block_height;

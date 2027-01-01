@@ -2,7 +2,10 @@
 // Covers FEAT-ANALYTICS-001 — Home TPS hook gates block queries until block height >= 600
 import {renderHook} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {useGetTPSByBlockHeight} from "./useGetTPSByBlockHeight";
+import {
+  TPS_BLOCK_GC_TIME,
+  useGetTPSByBlockHeight,
+} from "./useGetTPSByBlockHeight";
 
 const mockUseGetBlockByHeight = vi.fn();
 
@@ -11,6 +14,7 @@ vi.mock("./useGetBlock", () => ({
     height: number;
     withTransactions?: boolean;
     enabled?: boolean;
+    gcTime?: number;
   }) => mockUseGetBlockByHeight(args),
 }));
 
@@ -30,6 +34,7 @@ describe("useGetTPSByBlockHeight", () => {
       height: 0,
       withTransactions: false,
       enabled: false,
+      gcTime: TPS_BLOCK_GC_TIME,
     });
 
     mockUseGetBlockByHeight.mockClear();
@@ -68,11 +73,13 @@ describe("useGetTPSByBlockHeight", () => {
       height: 400,
       withTransactions: false,
       enabled: true,
+      gcTime: TPS_BLOCK_GC_TIME,
     });
     expect(mockUseGetBlockByHeight).toHaveBeenCalledWith({
       height: 1000,
       withTransactions: false,
       enabled: true,
+      gcTime: TPS_BLOCK_GC_TIME,
     });
   });
 });

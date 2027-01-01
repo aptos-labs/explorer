@@ -59,41 +59,50 @@ function getValidatorDataUrl(networkName: string): string | undefined {
   }
 }
 
-function useGetValidatorsRawData() {
+export async function fetchValidatorsRawData(
+  networkName: string,
+): Promise<ValidatorData[]> {
+  const url = getValidatorDataUrl(networkName);
+  if (!url) {
+    return [];
+  }
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw Object.assign(
+      new Error(`Failed to fetch validator stats: ${response.status}`),
+      {status: response.status},
+    );
+  }
+  const rawData: ValidatorData[] = await response.json();
+
+  return rawData.map((validatorData) => {
+    const owner_address = tryStandardizeAddress(validatorData.owner_address);
+    const operator_address = tryStandardizeAddress(
+      validatorData.operator_address,
+    );
+
+    // Standardize whichever side parsed cleanly. Leaving owner_address
+    // unstandardized when only operator_address is missing would prevent
+    // joining the row against the on-chain `0x1::stake::StakePool`
+    // operator-address patch below.
+    return {
+      ...validatorData,
+      owner_address: owner_address ?? validatorData.owner_address,
+      operator_address: operator_address ?? validatorData.operator_address,
+    };
+  });
+}
+
+function useGetValidatorsRawData(options?: {enabled?: boolean}) {
   const networkName = useNetworkName();
   const isEnabled =
-    networkName === Network.MAINNET || networkName === Network.TESTNET;
+    (options?.enabled ?? true) &&
+    (networkName === Network.MAINNET || networkName === Network.TESTNET);
 
   const query = useQuery<ValidatorData[]>({
     queryKey: ["validatorsRawData", networkName],
-    queryFn: async () => {
-      const url = getValidatorDataUrl(networkName);
-      if (!url) {
-        return [];
-      }
-
-      const response = await fetch(url);
-      const rawData: ValidatorData[] = await response.json();
-
-      return rawData.map((validatorData) => {
-        const owner_address = tryStandardizeAddress(
-          validatorData.owner_address,
-        );
-        const operator_address = tryStandardizeAddress(
-          validatorData.operator_address,
-        );
-
-        // Standardize whichever side parsed cleanly. Leaving owner_address
-        // unstandardized when only operator_address is missing would prevent
-        // joining the row against the on-chain `0x1::stake::StakePool`
-        // operator-address patch below.
-        return {
-          ...validatorData,
-          owner_address: owner_address ?? validatorData.owner_address,
-          operator_address: operator_address ?? validatorData.operator_address,
-        };
-      });
-    },
+    queryFn: () => fetchValidatorsRawData(networkName),
     enabled: isEnabled,
     staleTime: VALIDATOR_STATS_STALE_TIME,
     gcTime: VALIDATOR_STATS_GC_TIME,
@@ -104,6 +113,7 @@ function useGetValidatorsRawData() {
   return {
     validatorsRawData: query.data ?? [],
     isValidatorStatsFetched: query.isFetched,
+    isValidatorStatsError: query.isError,
   };
 }
 
@@ -227,25 +237,34 @@ export async function fetchStakePoolOperators(
   return out;
 }
 
-export function useGetValidators() {
+export function useGetValidators(options?: {enabled?: boolean}) {
+  const isEnabled = options?.enabled ?? true;
   const networkName = useNetworkName();
   const aptosClient = useAptosClient();
   const {activeValidators, isLoading: isValidatorSetLoading} =
-    useGetValidatorSet();
-  const {validatorsRawData, isValidatorStatsFetched} =
-    useGetValidatorsRawData();
+    useGetValidatorSet({enabled: isEnabled});
+  const {validatorsRawData, isValidatorStatsFetched, isValidatorStatsError} =
+    useGetValidatorsRawData({enabled: isEnabled});
 
   const isMainnetOrTestnet =
     networkName === Network.MAINNET || networkName === Network.TESTNET;
 
   // Pool addresses needing on-chain operator resolution:
-  //   1. When the stats JSON is empty: every active validator (chain-only
-  //      fallback used by the All Nodes table when the GCS bucket is empty).
+  //   1. When the stats JSON succeeded with an empty list: every active
+  //      validator (chain-only fallback used when the GCS bucket is empty).
+  //      Do NOT trigger the 150-call fallback on a transient GCS HTTP error.
   //   2. When the stats JSON is present but a row has a missing / invalid /
   //      zero operator address: just that row's owner address. Rows with a
   //      valid operator address are left untouched so we do not over-fetch.
   const poolsNeedingOperator = useMemo<string[]>(() => {
-    if (!isMainnetOrTestnet || !isValidatorStatsFetched) return [];
+    if (
+      !isEnabled ||
+      !isMainnetOrTestnet ||
+      !isValidatorStatsFetched ||
+      isValidatorStatsError
+    ) {
+      return [];
+    }
     if (activeValidators.length === 0) return [];
 
     if (validatorsRawData.length === 0) {
@@ -260,9 +279,11 @@ export function useGetValidators() {
     }
     return missing;
   }, [
+    isEnabled,
     activeValidators,
     validatorsRawData,
     isValidatorStatsFetched,
+    isValidatorStatsError,
     isMainnetOrTestnet,
   ]);
 

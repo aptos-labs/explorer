@@ -273,9 +273,9 @@ export default function AllTransactions() {
   const result = useQuery<Types.IndexResponse, ResponseError>({
     queryKey: ["ledgerInfo", networkValue],
     queryFn: () => getLedgerInfo(aptosClient),
-    refetchInterval: 10000,
+    refetchInterval: 30_000,
     refetchIntervalInBackground: false,
-    staleTime: 10000,
+    staleTime: 30_000,
     refetchOnWindowFocus: false,
   });
 

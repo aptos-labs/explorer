@@ -2,6 +2,10 @@ import {useQuery} from "@tanstack/react-query";
 import {aptosGatewayApiKeyHeaders} from "../../lib/aptosGatewayAuth";
 import {getApiKey, type NetworkName, networks} from "../../lib/constants";
 import {
+  normalizeGeomiDevApiKeyOverride,
+  useExplorerSettings,
+} from "../../settings";
+import {
   frameworkReleaseFromGasFeatureVersion,
   maxBytecodeFormatVersionFromFlags,
 } from "../../utils/aptosDeploymentVersions";
@@ -45,13 +49,18 @@ export type NetworkStatus = {
 
 export async function fetchNetworkStatus(
   networkName: NetworkName,
+  apiKeyOverride?: string,
 ): Promise<NetworkStatus> {
   const baseUrl = networks[networkName];
-  const apiKey = getApiKey(networkName);
+  const apiKey = getApiKey(networkName, apiKeyOverride);
   const headers = aptosGatewayApiKeyHeaders(apiKey);
 
   const res = await fetch(`${baseUrl}/`, {headers});
-  if (!res.ok) throw new Error(`Fullnode returned ${res.status}`);
+  if (!res.ok) {
+    throw Object.assign(new Error(`Fullnode returned ${res.status}`), {
+      status: res.status,
+    });
+  }
   type LedgerInfo = {
     epoch: number | string;
     block_height: number | string;
@@ -133,10 +142,16 @@ export async function fetchNetworkStatus(
 }
 
 export function useGetNetworkStatus(networkName: NetworkName) {
+  const {
+    settings: {geomiDevApiKeyOverridesByNetwork},
+  } = useExplorerSettings();
+  const apiKeyOverride = normalizeGeomiDevApiKeyOverride(
+    geomiDevApiKeyOverridesByNetwork[networkName],
+  );
+
   return useQuery({
-    queryKey: ["deployments", "networkStatus", networkName],
-    queryFn: () => fetchNetworkStatus(networkName),
+    queryKey: ["deployments", "networkStatus", networkName, apiKeyOverride],
+    queryFn: () => fetchNetworkStatus(networkName, apiKeyOverride),
     staleTime: 60_000,
-    retry: 1,
   });
 }

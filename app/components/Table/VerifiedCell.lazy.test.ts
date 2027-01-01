@@ -5,7 +5,11 @@ import {
   CoinVerificationFilterType,
   matchesCoinVerificationFilter,
 } from "../../pages/Account/utils/coinVerificationFilter";
-import {needsPairedCoinVerificationLookup, VerifiedType} from "./VerifiedCell";
+import {
+  needsPairedCoinVerificationLookup,
+  resolvePairedCoinFromCoinList,
+  VerifiedType,
+} from "./VerifiedCell";
 
 describe("needsPairedCoinVerificationLookup", () => {
   it("skips paired_coin RPC lookups for coins, already-verified/native/banned FAs, and non-mainnet", () => {
@@ -81,6 +85,31 @@ describe("needsPairedCoinVerificationLookup", () => {
         Network.MAINNET,
       ),
     ).toBe(true);
+  });
+});
+
+describe("resolvePairedCoinFromCoinList", () => {
+  it("resolves paired legacy coin type locally from Panora coin list without RPC", () => {
+    const faAddr =
+      "0x00000000000000000000000000000000000000000000000000000000000000aa";
+    const coinList = [
+      {
+        faAddress: "0xaa",
+        tokenAddress: "0x123::my_coin::MyCoin",
+      },
+    ];
+    expect(resolvePairedCoinFromCoinList(faAddr, coinList as never)).toEqual({
+      known: true,
+      pairedCoin: "0x123::my_coin::MyCoin",
+    });
+    expect(resolvePairedCoinFromCoinList("0xbb", coinList as never)).toEqual({
+      known: false,
+      pairedCoin: null,
+    });
+    expect(resolvePairedCoinFromCoinList(faAddr, undefined)).toEqual({
+      known: false,
+      pairedCoin: null,
+    });
   });
 });
 

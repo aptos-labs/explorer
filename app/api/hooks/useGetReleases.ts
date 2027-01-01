@@ -607,6 +607,5 @@ export function useGetReleases() {
     queryKey: ["releases"],
     queryFn: fetchReleases,
     staleTime: 5 * 60_000,
-    retry: 1,
   });
 }

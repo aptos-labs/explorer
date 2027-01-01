@@ -20,7 +20,10 @@ vi.mock("../../../../global-config", () => ({
 }));
 
 // Re-import after mocks are in place.
-import {getBatchUserStakes} from "./validatorDataService";
+import {
+  getBatchUserStakes,
+  USER_STAKE_FETCH_CONCURRENCY,
+} from "./validatorDataService";
 
 const POOL_A =
   "0x000000000000000000000000000000000000000000000000000000000000000a";
@@ -81,33 +84,52 @@ describe("getBatchUserStakes", () => {
     });
   });
 
-  it("returns zeros without view calls if the indexer request fails", async () => {
-    queryIndexerMock.mockRejectedValue(new Error("indexer down"));
+  it("propagates indexer failures instead of silently caching zeros", async () => {
+    queryIndexerMock.mockRejectedValue(
+      Object.assign(new Error("indexer down"), {status: 503}),
+    );
     const view = vi.fn();
     const client = {view} as unknown as AptosClient;
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
 
-    const result = await getBatchUserStakes(
-      USER,
-      [POOL_A, POOL_B],
-      client,
-      Network.MAINNET,
-    );
-
-    expect(result).toEqual([0, 0]);
+    await expect(
+      getBatchUserStakes(USER, [POOL_A, POOL_B], client, Network.MAINNET),
+    ).rejects.toThrow("indexer down");
     expect(view).not.toHaveBeenCalled();
-    consoleError.mockRestore();
   });
 
-  it("treats individual view-call failures as zero without crashing the batch", async () => {
+  it("propagates rate-limit (429) view failures instead of swallowing them as zero", async () => {
     queryIndexerMock.mockResolvedValue({
       delegator_distinct_pool: [{pool_address: POOL_A}, {pool_address: POOL_B}],
     });
     const view = vi.fn(async (payload: {arguments: unknown[]}) => {
       const pool = payload.arguments[0] as string;
-      if (pool === POOL_A) throw new Error("rate limited");
+      if (pool === POOL_A) {
+        throw Object.assign(new Error("rate limited"), {status: 429});
+      }
+      if (pool === POOL_B) return ["100000000"];
+      return ["0"];
+    });
+    const client = {view} as unknown as AptosClient;
+
+    await expect(
+      getBatchUserStakes(
+        USER,
+        [POOL_A, POOL_B, POOL_C],
+        client,
+        Network.MAINNET,
+      ),
+    ).rejects.toThrow("rate limited");
+  });
+
+  it("treats individual 404 view failures as zero without failing the batch", async () => {
+    queryIndexerMock.mockResolvedValue({
+      delegator_distinct_pool: [{pool_address: POOL_A}, {pool_address: POOL_B}],
+    });
+    const view = vi.fn(async (payload: {arguments: unknown[]}) => {
+      const pool = payload.arguments[0] as string;
+      if (pool === POOL_A) {
+        throw Object.assign(new Error("Not found"), {status: 404});
+      }
       if (pool === POOL_B) return ["100000000"];
       return ["0"];
     });
@@ -126,6 +148,39 @@ describe("getBatchUserStakes", () => {
     expect(result).toEqual([0, 1, 0]);
     expect(view).toHaveBeenCalledTimes(2);
     consoleError.mockRestore();
+  });
+
+  it("caps concurrent get_stake view calls at USER_STAKE_FETCH_CONCURRENCY", async () => {
+    const pools = Array.from(
+      {length: 14},
+      (_, i) => `0x${(i + 1).toString(16).padStart(64, "0")}`,
+    );
+    queryIndexerMock.mockResolvedValue({
+      delegator_distinct_pool: pools.map((pool_address) => ({pool_address})),
+    });
+
+    let active = 0;
+    let maxActive = 0;
+    const view = vi.fn(async () => {
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((r) => setTimeout(r, 10));
+      active -= 1;
+      return ["100000000"];
+    });
+    const client = {view} as unknown as AptosClient;
+
+    const result = await getBatchUserStakes(
+      USER,
+      pools,
+      client,
+      Network.MAINNET,
+    );
+
+    expect(result).toEqual(Array(14).fill(1));
+    expect(view).toHaveBeenCalledTimes(14);
+    expect(maxActive).toBeLessThanOrEqual(USER_STAKE_FETCH_CONCURRENCY);
+    expect(maxActive).toBeGreaterThan(1);
   });
 
   it("returns an empty array when there are no validator addresses to look up", async () => {

@@ -14,9 +14,11 @@ export function useGetAssetMetadata(address: string): {
   const isCoin = address.includes("::");
   const {data: coinData, isLoading: coinLoading} = useGetCoinMetadata(
     isCoin ? address : "",
+    {enabled: isCoin && Boolean(address)},
   );
   const {data: faData, isLoading: faLoading} = useGetFaMetadata(
     !isCoin ? address : "",
+    {enabled: !isCoin && Boolean(address)},
   );
 
   if (isCoin && coinData) {

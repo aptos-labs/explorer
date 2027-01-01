@@ -7,6 +7,30 @@ import {tryStandardizeAddress} from "../../utils";
 import {view} from "../index";
 import {parseConfidentialStoreBool} from "./confidentialAssetViews";
 
+export const MAX_CONCURRENT_CONFIDENTIAL_VIEWS = 5;
+
+let activeConfidentialViews = 0;
+const confidentialViewQueue: Array<() => void> = [];
+
+export async function runWithConfidentialViewConcurrencyLimit<T>(
+  fn: () => Promise<T>,
+  limit: number = MAX_CONCURRENT_CONFIDENTIAL_VIEWS,
+): Promise<T> {
+  if (activeConfidentialViews >= limit) {
+    await new Promise<void>((resolve) => {
+      confidentialViewQueue.push(resolve);
+    });
+  }
+  activeConfidentialViews += 1;
+  try {
+    return await fn();
+  } finally {
+    activeConfidentialViews -= 1;
+    const next = confidentialViewQueue.shift();
+    next?.();
+  }
+}
+
 export type ConfidentialStoreQueryState = {
   pending: boolean;
   hasStore: boolean | undefined;
@@ -54,7 +78,10 @@ export function useAccountHasConfidentialStores(
           standardizedFa,
           networkValue,
         ],
-        queryFn: () => view(request, aptosClient),
+        queryFn: () =>
+          runWithConfidentialViewConcurrencyLimit(() =>
+            view(request, aptosClient),
+          ),
         enabled: Boolean(standardizedUser) && isValidAccountAddress(fa),
         staleTime: 5 * 60 * 1000,
         gcTime: 30 * 60 * 1000,

@@ -32,6 +32,7 @@ import {
 import {useNetworkName} from "../../global-config/GlobalConfig";
 import {englishT, type TFunction, useTranslation} from "../../i18n";
 import {getSemanticColors} from "../../themes/colors/aptosBrandColors";
+import {tryStandardizeAddress} from "../../utils";
 import StyledTooltip from "../StyledTooltip";
 import {BUTTON_HEIGHT} from "../TitleHashButton";
 import GeneralTableCell from "./GeneralTableCell";
@@ -228,6 +229,30 @@ export function needsPairedCoinVerificationLookup(
   );
 }
 
+export function resolvePairedCoinFromCoinList(
+  faId: string,
+  coinList:
+    | readonly {faAddress?: string | null; tokenAddress?: string | null}[]
+    | undefined,
+): {known: boolean; pairedCoin: string | null} {
+  if (!coinList) {
+    return {known: false, pairedCoin: null};
+  }
+  const standardizedFa = tryStandardizeAddress(faId);
+  if (!standardizedFa) {
+    return {known: false, pairedCoin: null};
+  }
+  const matched = coinList.find(
+    (desc) =>
+      desc.faAddress &&
+      tryStandardizeAddress(desc.faAddress) === standardizedFa,
+  );
+  if (!matched) {
+    return {known: false, pairedCoin: null};
+  }
+  return {known: true, pairedCoin: matched.tokenAddress ?? null};
+}
+
 export function VerifiedAsset({data}: {data: VerifiedCellProps}) {
   const theme = useTheme();
   const {t} = useTranslation();
@@ -239,12 +264,22 @@ export function VerifiedAsset({data}: {data: VerifiedCellProps}) {
     networkName,
   );
 
-  const {isLoading, data: pairedCoin} = useGetFaPairedCoin(data.id, {
+  const {data: coinList, isLoading: isCoinListLoading} = useGetCoinList({
     enabled: shouldLookupPairedCoin,
   });
-  const {data: coinList} = useGetCoinList({
-    enabled: shouldLookupPairedCoin && Boolean(pairedCoin),
-  });
+  const panoraLookup = resolvePairedCoinFromCoinList(data.id, coinList?.data);
+
+  const {isLoading: isPairedCoinLoading, data: rpcPairedCoin} =
+    useGetFaPairedCoin(data.id, {
+      enabled:
+        shouldLookupPairedCoin && !isCoinListLoading && !panoraLookup.known,
+    });
+  const pairedCoin = panoraLookup.known
+    ? panoraLookup.pairedCoin
+    : rpcPairedCoin;
+  const isLoading =
+    shouldLookupPairedCoin &&
+    (isCoinListLoading || (!panoraLookup.known && isPairedCoinLoading));
 
   let {level, reason}: VerifiedLevelInfo = {
     level: VerifiedType.UNVERIFIED,

@@ -1,8 +1,13 @@
 import type {Types} from "~/types/aptos";
+import {isNotFoundError} from "../../../../api/client";
 import type {AptosClient} from "../../../../api/legacyClient";
 import type {NetworkName} from "../../../../constants";
+import {isRateLimitLike} from "../../../../context/rate-limit/rateLimitEvents";
 import {getCachedV2Client} from "../../../../global-config";
 import {tryStandardizeAddress} from "../../../../utils";
+import {mapWithConcurrencyLimit} from "../../../../utils/mapWithConcurrencyLimit";
+
+export const USER_STAKE_FETCH_CONCURRENCY = 6;
 
 // Interface for delegator count response
 interface DelegatorCountItem {
@@ -124,6 +129,9 @@ async function fetchUserStakeForPool(
     }
     return Math.floor(sum) / 100000000;
   } catch (error) {
+    if (isRateLimitLike(error) || !isNotFoundError(error)) {
+      throw error;
+    }
     console.error(
       `Error fetching user stake for validator ${validatorAddress}:`,
       error,
@@ -136,13 +144,12 @@ async function fetchUserStakeForPool(
  * Batch fetch user stakes for multiple validators.
  *
  * Uses the indexer to first identify the (typically small) subset of pools
- * the connected wallet has any position in, then issues one `get_stake`
- * view call per such pool in parallel. Validators the wallet has never
- * delegated to default to `0` without any view call.
+ * the connected wallet has any position in, then issues `get_stake` view calls
+ * with bounded concurrency. Validators the wallet has never delegated to
+ * default to `0` without any view call.
  *
- * If the indexer query fails we fall back to returning zeros so the table
- * still renders even when the wallet is connected; the per-pool data will
- * surface on the individual validator page where view calls are scoped.
+ * Rate-limit (429) and server/network (5xx) failures are propagated so React
+ * Query does not poison the cache with false `0` balances.
  */
 export async function getBatchUserStakes(
   userAddress: Types.Address,
@@ -156,6 +163,9 @@ export async function getBatchUserStakes(
   try {
     userPools = await getUserDelegatorPools(userAddress, networkName);
   } catch (error) {
+    if (isRateLimitLike(error) || !isNotFoundError(error)) {
+      throw error;
+    }
     console.error(
       "Error fetching user delegator pools from indexer; defaulting to 0 stakes",
       error,
@@ -178,11 +188,13 @@ export async function getBatchUserStakes(
         !!entry.normalized && userPools.has(entry.normalized),
     );
 
-  await Promise.all(
-    poolsToFetch.map(async ({raw, normalized}) => {
+  await mapWithConcurrencyLimit(
+    poolsToFetch,
+    USER_STAKE_FETCH_CONCURRENCY,
+    async ({raw, normalized}) => {
       const stake = await fetchUserStakeForPool(userAddress, raw, client);
       stakeByPool.set(normalized, stake);
-    }),
+    },
   );
 
   return validatorAddresses.map((addr) => {

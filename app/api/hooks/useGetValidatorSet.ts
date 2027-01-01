@@ -55,10 +55,12 @@ export function readValidatorSet(validatorSet: unknown): {
   };
 }
 
-export function useGetValidatorSet() {
+export function useGetValidatorSet(options?: {enabled?: boolean}) {
   const {data: validatorSet, isPending} = useGetAccountResource(
     "0x1",
     "0x1::stake::ValidatorSet",
+    undefined,
+    {enabled: options?.enabled ?? true},
   );
 
   return {

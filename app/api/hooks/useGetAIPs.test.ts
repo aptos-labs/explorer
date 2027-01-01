@@ -3,7 +3,13 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {createElement, type ReactNode} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {type AIP, cleanAuthors, fetchAIPs, useGetAIPs} from "./useGetAIPs";
+import {
+  type AIP,
+  cleanAuthors,
+  clearAipsCache,
+  fetchAIPs,
+  useGetAIPs,
+} from "./useGetAIPs";
 
 function aipContent(n: number): string {
   return `---
@@ -110,6 +116,7 @@ Content here.
 `;
 
 afterEach(() => {
+  clearAipsCache();
   vi.restoreAllMocks();
 });
 
@@ -318,10 +325,13 @@ Status: Draft
     await expect(promise).rejects.toMatchObject({name: "AbortError"});
   });
 
-  it("throws RATE_LIMITED when GitHub returns 403", async () => {
+  it("throws RATE_LIMITED with status 403 when GitHub returns 403", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ok: false, status: 403}));
 
-    await expect(fetchAIPs()).rejects.toThrow("RATE_LIMITED");
+    await expect(fetchAIPs()).rejects.toMatchObject({
+      message: "RATE_LIMITED",
+      status: 403,
+    });
   });
 
   it("throws when the GitHub tree response is truncated", async () => {
@@ -505,5 +515,39 @@ describe("useGetAIPs progressive cache", () => {
     expect(hooksTestQueryClient.getQueryData<AIP[]>(["aips"])).toHaveLength(25);
 
     releaseSecondBatch();
+  });
+
+  it("hydrates immediately from localStorage cache without refetching while fresh", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes("git/trees")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(MOCK_TREE),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        text: () => Promise.resolve(AIP_1_CONTENT),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    // First mount populates localStorage cache
+    hooksTestQueryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const first = renderHook(() => useGetAIPs(), {wrapper: hooksTestWrapper});
+    await waitFor(() => expect(first.result.current.aips).toHaveLength(2));
+    first.unmount();
+    const callsAfterFirst = fetchMock.mock.calls.length;
+
+    // Fresh QueryClient (simulating page reload) reads localStorage without firing GitHub requests
+    hooksTestQueryClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const second = renderHook(() => useGetAIPs(), {wrapper: hooksTestWrapper});
+    expect(second.result.current.aips).toHaveLength(2);
+    expect(fetchMock.mock.calls.length).toBe(callsAfterFirst);
+    second.unmount();
   });
 });

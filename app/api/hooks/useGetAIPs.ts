@@ -136,8 +136,12 @@ export async function fetchAIPs(options?: FetchAIPsOptions): Promise<AIP[]> {
     {headers: apiHeaders, signal: options?.signal},
   );
   if (!treeRes.ok) {
-    if (treeRes.status === 403) throw new Error("RATE_LIMITED");
-    throw new Error(`GitHub API error: ${treeRes.status}`);
+    if (treeRes.status === 403) {
+      throw Object.assign(new Error("RATE_LIMITED"), {status: 403});
+    }
+    throw Object.assign(new Error(`GitHub API error: ${treeRes.status}`), {
+      status: treeRes.status,
+    });
   }
   const tree = (await treeRes.json()) as {
     tree: {path: string}[];
@@ -211,20 +215,75 @@ export async function fetchAIPs(options?: FetchAIPsOptions): Promise<AIP[]> {
 }
 
 const AIPS_QUERY_KEY = ["aips"] as const;
+const AIPS_CACHE_STORAGE_KEY = "aptos-explorer-aips-v1";
+export const AIPS_CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const AIPS_STALE_TIME_MS = 30 * 60 * 1000; // 30 minutes
+
+type CachedAipsRecord = {
+  cachedAt: number;
+  aips: AIP[];
+};
+
+function readAipsCache(): CachedAipsRecord | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(AIPS_CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedAipsRecord>;
+    if (
+      typeof parsed.cachedAt !== "number" ||
+      !Array.isArray(parsed.aips) ||
+      parsed.aips.length === 0
+    ) {
+      return null;
+    }
+    if (Date.now() - parsed.cachedAt >= AIPS_CACHE_TTL_MS) {
+      return null;
+    }
+    return {cachedAt: parsed.cachedAt, aips: parsed.aips};
+  } catch {
+    return null;
+  }
+}
+
+function writeAipsCache(aips: AIP[]): void {
+  if (typeof window === "undefined" || aips.length === 0) return;
+  try {
+    const payload: CachedAipsRecord = {cachedAt: Date.now(), aips};
+    window.localStorage.setItem(
+      AIPS_CACHE_STORAGE_KEY,
+      JSON.stringify(payload),
+    );
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
+}
+
+export function clearAipsCache(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(AIPS_CACHE_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 export function useGetAIPs() {
   const queryClient = useQueryClient();
   const [streamingPartial, setStreamingPartial] = useState<AIP[] | undefined>();
+  const cachedRecord = readAipsCache();
 
   const query = useQuery({
     queryKey: AIPS_QUERY_KEY,
-    queryFn: ({signal}) => {
+    initialData: cachedRecord?.aips,
+    initialDataUpdatedAt: cachedRecord?.cachedAt,
+    queryFn: async ({signal}) => {
       const hasCommittedCache =
         queryClient.getQueryData<AIP[]>(AIPS_QUERY_KEY) !== undefined;
       if (!hasCommittedCache) {
         setStreamingPartial(undefined);
       }
-      return fetchAIPs({
+      const aips = await fetchAIPs({
         signal,
         onBatch: (partial) => {
           // Progressive rows only while there is no committed cache yet.
@@ -235,9 +294,11 @@ export function useGetAIPs() {
           }
         },
       });
+      writeAipsCache(aips);
+      return aips;
     },
-    staleTime: 5 * 60_000,
-    retry: 1,
+    staleTime: AIPS_STALE_TIME_MS,
+    gcTime: AIPS_CACHE_TTL_MS,
     placeholderData: keepPreviousData,
   });
 

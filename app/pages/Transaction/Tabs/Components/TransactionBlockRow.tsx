@@ -7,6 +7,7 @@ import {getLearnMoreTooltip} from "../../helpers";
 export default function TransactionBlockRow({version}: {version: string}) {
   const {data, isPending} = useGetBlockByVersion({
     version: parseInt(version, 10),
+    withTransactions: false,
   });
 
   if (isPending) {

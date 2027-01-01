@@ -88,7 +88,7 @@ export function useValidatorDelegationData() {
   } = useQuery<Types.MoveValue[], ResponseError>({
     queryKey: [
       "validatorCommisionAndState",
-      aptosClient,
+      networkName,
       ...validatorAddresses,
     ],
     queryFn: () => {
@@ -134,7 +134,12 @@ export function useValidatorDelegationData() {
     isLoading: userStakesLoading,
     error: userStakesError,
   } = useQuery({
-    queryKey: ["batchUserStakes", accountAddress, validatorAddresses],
+    queryKey: [
+      "batchUserStakes",
+      accountAddress,
+      validatorAddresses,
+      networkName,
+    ],
     queryFn: () => {
       if (!accountAddress) {
         return [];

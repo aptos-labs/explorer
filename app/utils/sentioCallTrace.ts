@@ -205,7 +205,7 @@ export async function fetchSentioCallTrace(
     const message = detail
       ? `Sentio call trace error (HTTP ${statusInfo}): ${detail}`
       : `Sentio call trace error (HTTP ${statusInfo})`;
-    throw new Error(message);
+    throw Object.assign(new Error(message), {status: res.status});
   }
   return res.json();
 }

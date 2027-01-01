@@ -1517,8 +1517,8 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/api/moveResource.test.ts` | FEAT-VALIDATORS-002 / FEAT-VALDEL-001 (`toMoveResource` wraps SDK inner payloads into REST `{type, data}` and does not double-wrap; `moveResourceData` reads either shape) |
 | `app/api/hooks/useGetValidatorSet.test.ts` | FEAT-VALIDATORS-002 (`readValidatorSet`: REST-wrapped and SDK-unwrapped ValidatorSet payloads produce active validators; missing resource → empty) |
 | `app/pages/Validators/ValidatorsLoading.test.tsx` | FEAT-VALIDATORS-002 (All Nodes loading spinner + "Loading validators..." copy) |
-| `app/api/hooks/useGetValidators.test.ts` | FEAT-VALIDATORS-002 (`buildValidatorsFromSources`: empty stats JSON → chain-only rows + optional operator map; merge when JSON present; patch missing/zero operator_address rows from `0x1::stake::StakePool`; `isOperatorAddressMissing` heuristic) |
-| `app/pages/Validators/Delegation/hooks/validatorDataService.test.ts` | FEAT-VALIDATORS-003 (`getBatchUserStakes`: indexer-first lookup of pools the wallet delegates to; per-row view calls only for that subset in parallel; zero-fallback when indexer fails or individual view calls error; empty-input guard) |
+| `app/api/hooks/useGetValidators.test.ts` | FEAT-VALIDATORS-002 (`buildValidatorsFromSources`: empty stats JSON → chain-only rows + optional operator map; merge when JSON present; patch missing/zero operator_address rows from `0x1::stake::StakePool`; `isOperatorAddressMissing` heuristic; `fetchValidatorsRawData` non-ok HTTP status error handling) |
+| `app/pages/Validators/Delegation/hooks/validatorDataService.test.ts` | FEAT-VALIDATORS-003 (`getBatchUserStakes`: indexer-first lookup of pools the wallet delegates to; bounded concurrency cap of 6; propagates 429/5xx/indexer failures instead of caching false zeros; 404 per-pool fallback to zero; empty-input guard) |
 | `app/pages/Validators/Delegation/EnhancedDelegationValidatorsTable.loading.test.tsx` | FEAT-VALIDATORS-003 (desktop loading skeleton: one cell per disconnected column, with the address / status / other widths, plus the "Loading validators..." spinner) |
 | `app/pages/Validators/Delegation/RewardsEarnedApt.test.ts` | FEAT-VALIDATORS-003 (`formatRewardsEarnedApt`: decimal APT rewards formatting, zero/rounding, locale separators; avoids `BigInt` on fractional rewards) |
 | `app/pages/DelegatoryValidator/resolveValidatorData.test.ts` | FEAT-VALDEL-001 (`resolveValidatorData`: StakePool-only fallback when validator lists are empty; prefer list stats; never-active indexer pool row; unpadded vs padded address match; missing list operator filled from StakePool) |
@@ -1595,9 +1595,16 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Account/BalanceCard.test.tsx` | FEAT-ACCOUNT-002 (BalanceCard immediate APT balance render, progressive Total Portfolio USD display & skeleton on Mainnet, clean omission on Testnet/Devnet) |
 | `app/api/hooks/useGetAccountCoins.test.tsx` | FEAT-ACCOUNT-002 / FEAT-ACCOUNT-007 (single-request non-zero coin fetching for Total Portfolio USD, bounded concurrency and page cap on full coin pagination) |
 | `app/api/hooks/useGetAccountAllTransactions.test.tsx` | FEAT-ACCOUNT-006 (account transactions version/count hook error exposure, retry refetch, and non-array guard) |
-| `app/api/hooks/useGetANS.test.tsx` | FEAT-SEARCH-002 (micro-batched `BatchAnsNames` GraphQL reverse lookup, validator primary-only handling, negative miss caching, and non-429 single-address fallback) |
+| `app/api/hooks/useGetANS.test.tsx` | FEAT-SEARCH-002 (micro-batched `BatchAnsNames` GraphQL reverse lookup, validator primary-only handling, negative miss caching, network-namespaced positive cache keys, 429/5xx non-poisoning, and non-429 single-address fallback) |
 | `app/api/hooks/useGetPrice.test.ts` | FEAT-ACCOUNT-001 / FEAT-DATA-001 (CoinGecko price `localStorage` cache, `Retry-After` 429 cooldown, stale-cache fallback) |
-| `app/api/hooks/useGetTPSByBlockHeight.test.tsx` | FEAT-ANALYTICS-001 (TPS block queries gated until `currentBlockHeight >= 600` to prevent pruned block 0/600 410s) |
+| `app/api/hooks/useGetCoinMarketData.test.ts` | FEAT-DATA-001 / FEAT-RATELIMIT-002 (CoinGecko market data 20-min `localStorage` cache, shared 429 cooldown with `useGetPrice`, immediate break on 429, stale fallback) |
+| `app/api/hooks/useGetTPSByBlockHeight.test.tsx` | FEAT-ANALYTICS-001 (TPS block queries gated until `currentBlockHeight >= 600` with 5-min ephemeral `gcTime`) |
+| `app/api/createClient.test.ts` | FEAT-TXN-014 (`AptosConfig` sets `archivalFallback: false` so fullnode 410 seeds `prunedWatermarkCache` and recovers via uncredentialed archive without intermediate 401) |
+| `app/api/hooks/useGetAssetMetadata.test.tsx` | FEAT-COIN-001 / FEAT-FA-001 (`useGetCoinMetadata` extracts module address `coinType.split("::")[0]` and asset metadata/supply hooks enforce `enabled` guards) |
+| `app/pages/Account/Components/csvExportHelpers.test.ts` | FEAT-ACCOUNT-006 (CSV export fail-fast on 4xx, `Retry-After` + 3-strike circuit breaker on 429, `AbortSignal` cancellation) |
+| `app/api/hooks/useGetDecibelMarketName.test.ts` | FEAT-TXN-005 (network-scoped Decibel contract selection and rethrowing 429/5xx so `staleTime: Infinity` is not poisoned) |
+| `app/api/hooks/useAccountHasConfidentialStores.test.ts` | FEAT-ACCOUNT-002 (confidential store `/v1/view` concurrency cap at 5) |
+| `app/api/hooks/useGetMostRecentBlocks.test.ts` | FEAT-BLOCK-001 (recent blocks cache reuse and individual `["block", height, false, networkValue]` population) |
 | `app/router.test.ts` | FEAT-ROUTING-005 (QueryClient global defaults, non-retryable 4xx/429 guard, `Retry-After` backoff) |
 | `app/api/queries.test.ts` | FEAT-TXN-015 / FEAT-BLOCK-001 (immutable `Infinity` staleTime for committed transactions, finalized blocks, and versioned resources) |
 | `app/components/Table/VerifiedCell.lazy.test.ts` | FEAT-ACCOUNT-002 (skipping redundant `paired_coin` RPC lookups for already-verified/native/banned FAs and scoping confidential store probes to active verification filter) |
@@ -1607,7 +1614,7 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Transactions/isSystemTransaction.test.ts` | FEAT-TXLIST-003 (system-row placeholder applies to chain-generated types only, never user/pending) |
 | `app/pages/layout/Search/SearchInput.test.tsx` | FEAT-SEARCH-001 (helper text with ANS tooltip renders without block-in-`<p>` nesting) |
 | `app/pages/Account/utils/accountInfo.test.ts` | FEAT-ACCOUNT-010 (stateless account info: auth key = address, sequence number 0, only when the address holds funds or has sent a transaction; on-chain Account resource wins), FEAT-ACCOUNT-013 (missing Account resource is not a page error) |
-| `app/api/prefetchEntityPages.test.ts` | FEAT-ACCOUNT-013 (layout resources before full resource list), FEAT-TXN-015 (non-blocking transaction prefetch) |
+| `app/api/prefetchEntityPages.test.ts` | FEAT-ACCOUNT-013 (layout resources before full resource list, `tab: "modules"` skipping txns/resources, SSR no-op guard), FEAT-TXN-015 (non-blocking transaction prefetch and SSR no-op guard) |
 | `app/pages/Account/Tabs/ModulesTab/Contract.test.ts` | FEAT-MODULES-001 (contract result utilities, copy serialization) |
 | `app/pages/Account/Error.test.tsx` | FEAT-MODULES-008 (`AccountError` optional NOT_FOUND title/message) |
 | `app/pages/layout/Search/searchConstants.test.ts` | FEAT-SEARCH-001 (shared input tokens: placeholder, helper text, debounce, font, icon color), FEAT-SEARCH-003 (result-row type chip colors and labels) |

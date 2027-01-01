@@ -16,6 +16,5 @@ export function useAptosFeatureFlagUpstreamNames() {
     queryFn: fetchAptosFeatureFlagNamesFromUpstream,
     staleTime: STALE_MS,
     gcTime: STALE_MS * 2,
-    retry: 1,
   });
 }

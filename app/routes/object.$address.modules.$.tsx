@@ -10,6 +10,7 @@ export const Route = createFileRoute("/object/$address/modules/$")({
       address: params.address,
       queryClient: context.queryClient,
       search: location.search,
+      tab: "modules",
     }),
   component: ModulesPage,
 });

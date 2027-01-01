@@ -3,13 +3,13 @@ import {
   useGetValidatorSet,
   type Validator,
 } from "../../api/hooks/useGetValidatorSet";
-import {useTranslation} from "../../i18n";
 import HashButton, {HashType} from "../../components/HashButton";
 import {getFormattedBalanceStr} from "../../components/IndividualPageContent/ContentValue/CurrencyValue";
 import GeneralTableBody from "../../components/Table/GeneralTableBody";
 import GeneralTableCell from "../../components/Table/GeneralTableCell";
 import GeneralTableHeaderCell from "../../components/Table/GeneralTableHeaderCell";
 import GeneralTableRow from "../../components/Table/GeneralTableRow";
+import {useTranslation} from "../../i18n";
 import {assertNever} from "../../utils";
 import {ValidatorsLoading} from "./ValidatorsLoading";
 
@@ -28,7 +28,11 @@ function ValidatorIndexCell({validator}: ValidatorCellProps) {
 function ValidatorAddrCell({validator}: ValidatorCellProps) {
   return (
     <GeneralTableCell sx={{textAlign: "left"}}>
-      <HashButton hash={validator.addr} type={HashType.ACCOUNT} />
+      <HashButton
+        hash={validator.addr}
+        type={HashType.ACCOUNT}
+        resolveName={false}
+      />
     </GeneralTableCell>
   );
 }

@@ -63,7 +63,60 @@ async function fetchAllDelegationPools(
   return allPools;
 }
 
-export function useGetDelegatedStakingPoolList(): {
+const SINGLE_DELEGATION_POOL_QUERY = `
+  query SingleDelegationPool($address: String!) {
+    delegated_staking_pools(
+      where: {staking_pool_address: {_eq: $address}}
+      limit: 1
+    ) {
+      staking_pool_address
+      current_staking_pool {
+        operator_address
+        operator_aptos_name {
+          domain
+          is_primary
+        }
+      }
+    }
+  }
+`;
+
+export function useGetDelegatedStakingPool(
+  stakingPoolAddress: string | undefined,
+): {
+  delegatedStakingPool: DelegatedStakingPool | undefined;
+  loading: boolean;
+  error?: Error;
+} {
+  const client = useSdkV2Client();
+  const networkValue = useNetworkValue();
+
+  const {data, isLoading, error} = useQuery({
+    queryKey: ["delegationPool", stakingPoolAddress, networkValue],
+    queryFn: async () => {
+      if (!stakingPoolAddress) return null;
+      const result = await client.queryIndexer<{
+        delegated_staking_pools: DelegatedStakingPool[];
+      }>({
+        query: {
+          query: SINGLE_DELEGATION_POOL_QUERY,
+          variables: {address: stakingPoolAddress},
+        },
+      });
+      return result?.delegated_staking_pools?.[0] ?? null;
+    },
+    enabled: Boolean(stakingPoolAddress),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  return {
+    delegatedStakingPool: data ?? undefined,
+    loading: isLoading,
+    error: error ? (error as Error) : undefined,
+  };
+}
+
+export function useGetDelegatedStakingPoolList(options?: {enabled?: boolean}): {
   delegatedStakingPools: DelegatedStakingPool[];
   loading: boolean;
   error?: Error;
@@ -74,6 +127,7 @@ export function useGetDelegatedStakingPoolList(): {
   const {data, isLoading, error} = useQuery({
     queryKey: ["delegationPools", networkValue],
     queryFn: () => fetchAllDelegationPools(client),
+    enabled: options?.enabled ?? true,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
