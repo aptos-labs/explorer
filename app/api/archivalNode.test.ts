@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it, vi} from "vitest";
 import {
   defaultArchiveNodeUrl,
   fallbackArchiveNodeUrl,
+  fetchAccountTransactionsFromArchival,
   fetchBlockFromArchival,
   fetchTransactionFromArchival,
   hasFreshPrunedWatermark,
@@ -528,5 +529,32 @@ describe("resolveArchivalEndpoint deduplication & pruned watermark", () => {
     seedPrunedWatermarkFromLedgerInfo(fullnode, "0", "devnet");
     expect(hasFreshPrunedWatermark(fullnode)).toBe(false);
     expect(isKnownPrunedVersion(fullnode, "0")).toBe(false);
+  });
+
+  it("fetches pruned account transactions from archival without forwarding credentials", async () => {
+    const fullnode = "https://api.mainnet.aptoslabs.com/v1";
+    seedPrunedWatermarkFromLedgerInfo(fullnode, "8591353514", "mainnet");
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      jsonResponse(200, [{version: "7681974096", sequence_number: "2531"}]),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const txns = await fetchAccountTransactionsFromArchival(
+      fullnode,
+      "0xc67545d6f3d36ed01efc9b28cbfd0c1ae326d5d262dd077a29539bcee0edce9e",
+      {start: 2531, limit: 1},
+      {Authorization: "Bearer secret"},
+      undefined,
+      "mainnet",
+    );
+
+    expect(txns).toEqual([{version: "7681974096", sequence_number: "2531"}]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [calledUrl, init] = fetchMock.mock.calls[0];
+    expect(calledUrl).toBe(
+      "https://archive.mainnet.aptoslabs.com/v1/accounts/0xc67545d6f3d36ed01efc9b28cbfd0c1ae326d5d262dd077a29539bcee0edce9e/transactions?start=2531&limit=1",
+    );
+    expect(init?.credentials).toBe("omit");
+    expect(init?.headers).toBeUndefined();
   });
 });

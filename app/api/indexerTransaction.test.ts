@@ -142,6 +142,23 @@ describe("mapIndexerUserTransaction", () => {
     expect(txn.signature?.public_key_type).toBe("slh_dsa_sha2_128s");
     expect(txn.signature?.any_signature_type).toBe("slh_dsa_sha2_128s");
   });
+
+  it("preserves function_info and threshold on abstract and multi-sig signatures", () => {
+    const aaTxn = mapIndexerUserTransaction({
+      ...row,
+      signature: {
+        ...row.signature,
+        type: "abstract_signature",
+        function_info:
+          "0000000000000000000000000000000000000000000000000000000000000001::solana_derivable_account::authenticate",
+        threshold: 1,
+      },
+    });
+    expect(aaTxn.signature?.function_info).toBe(
+      "0000000000000000000000000000000000000000000000000000000000000001::solana_derivable_account::authenticate",
+    );
+    expect(aaTxn.signature?.threshold).toBe(1);
+  });
 });
 
 describe("mapIndexerBlockMetadataTransaction", () => {
