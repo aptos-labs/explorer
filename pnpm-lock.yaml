@@ -57,11 +57,11 @@ importers:
   .:
     dependencies:
       '@aptos-labs/ts-sdk':
-        specifier: ^8.0.2
-        version: 8.0.2(@aptos-labs/aptos-cli@3.0.1)
+        specifier: ^8.1.0
+        version: 8.1.0(@aptos-labs/aptos-cli@3.0.1)
       '@aptos-labs/wallet-adapter-react':
-        specifier: ^10.0.1
-        version: 10.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(react@19.3.1)
+        specifier: ^10.2.0
+        version: 10.2.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(react@19.3.1)
       '@download/blockies':
         specifier: 1.0.3
         version: 1.0.3
@@ -257,8 +257,8 @@ packages:
     resolution: {integrity: sha512-QNr8OV3b6oZB+5LSh86wee9RbK+FAYCKh0wvu3epSf5JJnHezszpnAgtr3DJGBG6t00MJHaiu6VUbmujrl97iQ==}
     engines: {node: '>=22.0.0'}
 
-  '@aptos-labs/ts-sdk@8.0.2':
-    resolution: {integrity: sha512-4v3Sd1OZ4gtgJkW3TwYIy/HylBxkOiuu8wR0Z5btjgIAOPy5gWkuQ3SQDa86fmkLWr7vzeRvfze2JOXPZvFp2A==}
+  '@aptos-labs/ts-sdk@8.1.0':
+    resolution: {integrity: sha512-1zXKHtY5L67SwfL8bi13kDNpk+9w6pV+QlLJwais0WeKYqw5wmhy1VFZhXZ17OgPyBwD1MemK3LuaxaXUJ+0qw==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aptos-labs/aptos-cli': ^3.0.0
@@ -266,13 +266,13 @@ packages:
       '@aptos-labs/aptos-cli':
         optional: true
 
-  '@aptos-labs/wallet-adapter-core@10.1.0':
-    resolution: {integrity: sha512-jPZgiQmdltuFNjldDMRSGFALyrHCdo3O8MQgYQ5FUlCuYZxd6xPfE49zjTH9YHLf/Zi/4RNvc6qH0lDqGqWv/w==}
+  '@aptos-labs/wallet-adapter-core@10.3.0':
+    resolution: {integrity: sha512-WZJwglSi8jmqWKu3JbXIVxtcYPc5KsF2oGcjGO1+ApQTsSQNg9EVG9PSi5iHFEEfuTQA0t9WLyoHYwG20eI6/w==}
     peerDependencies:
-      '@aptos-labs/ts-sdk': ^7.5.0 || ^8.0.0
+      '@aptos-labs/ts-sdk': ^8.1.0
 
-  '@aptos-labs/wallet-adapter-react@10.0.1':
-    resolution: {integrity: sha512-UEOQYYD7LHVT9W97W5LubLAaXKBuMA/T/yelks97alumUbk7gGzmpMMsdHtmprDaiXb0pnDBFS1pezQAhfGf3w==}
+  '@aptos-labs/wallet-adapter-react@10.2.0':
+    resolution: {integrity: sha512-5+1KhnpKtr7Cl7tNxffcKYJ+jaCI2+A1Gzlj/rb27aG5dBBZo1X6z+Ol8/erJSZBjKylG3GHTHTKyj2MZPvNGw==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
@@ -281,6 +281,13 @@ packages:
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aptos-labs/ts-sdk': ^7.1.0 || ^8.0.0
+      '@wallet-standard/core': ^1.0.3
+
+  '@aptos-labs/wallet-standard@3.0.0':
+    resolution: {integrity: sha512-vmEHpdRl0T6TeNVoj7EFmx9Jdpx2obM0bwiHifxyAijK9Yn2xREBA4Ytw4OpOAFJBdadJNhlQcnF0k8utDmLxA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aptos-labs/ts-sdk': ^8.0.2
       '@wallet-standard/core': ^1.0.3
 
   '@babel/code-frame@7.29.7':
@@ -782,11 +789,11 @@ packages:
   '@oxc-project/types@0.159.0':
     resolution: {integrity: sha512-QWjWhxheluOJ82kDHNyps00UvRpQCtI34B5A/SzpgQycUD/79FuvT4I0aQIfE/bdPwKmX4QPftnywFBH6FxJhQ==}
 
-  '@petra-app/wallet-adapter-plugin@1.1.0':
-    resolution: {integrity: sha512-xoSlqCUH9eJvXhUSaDtQqA5qFp8EZLsFaVpu12ZUSZD5L59k90jQ/R+/Ab1ITRwF5ik8+5BwmnrXv0/BZKAy4g==}
+  '@petra-app/wallet-adapter-plugin@2.0.0':
+    resolution: {integrity: sha512-UlA3BPV+jXhK/gG08bwrcCmg3Mh9SWmjJuk/PVecoFcPMuaNJM58VMN2CpNNQ6lttLUWS5ol0RWRkHpntUPgig==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@aptos-labs/ts-sdk': ^7.5.0 || ^8.0.0
+      '@aptos-labs/ts-sdk': ^8.0.2
 
   '@playwright/test@1.65.1':
     resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
@@ -3355,7 +3362,7 @@ snapshots:
     dependencies:
       got: 15.1.0
 
-  '@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1)':
+  '@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1)':
     dependencies:
       '@aptos-labs/aptos-client': 4.1.0
       '@noble/ciphers': 2.4.0
@@ -3371,18 +3378,18 @@ snapshots:
     optionalDependencies:
       '@aptos-labs/aptos-cli': 3.0.1
 
-  '@aptos-labs/wallet-adapter-core@10.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
+  '@aptos-labs/wallet-adapter-core@10.3.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-labs/ts-sdk': 8.0.2(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
-      '@petra-app/wallet-adapter-plugin': 1.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.1.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 3.0.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@petra-app/wallet-adapter-plugin': 2.0.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       eventemitter3: 5.0.4
     transitivePeerDependencies:
       - '@wallet-standard/core'
 
-  '@aptos-labs/wallet-adapter-react@10.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(react@19.3.1)':
+  '@aptos-labs/wallet-adapter-react@10.2.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@types/react@19.3.0)(@wallet-standard/core@1.1.2)(react@19.3.1)':
     dependencies:
-      '@aptos-labs/wallet-adapter-core': 10.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/wallet-adapter-core': 10.3.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
       '@radix-ui/react-slot': 1.5.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
@@ -3390,9 +3397,14 @@ snapshots:
       - '@types/react'
       - '@wallet-standard/core'
 
-  '@aptos-labs/wallet-standard@2.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
+  '@aptos-labs/wallet-standard@2.0.1(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-labs/ts-sdk': 8.0.2(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/ts-sdk': 8.1.0(@aptos-labs/aptos-cli@3.0.1)
+      '@wallet-standard/core': 1.1.2
+
+  '@aptos-labs/wallet-standard@3.0.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
+    dependencies:
+      '@aptos-labs/ts-sdk': 8.1.0(@aptos-labs/aptos-cli@3.0.1)
       '@wallet-standard/core': 1.1.2
 
   '@babel/code-frame@7.29.7':
@@ -3939,10 +3951,10 @@ snapshots:
 
   '@oxc-project/types@0.159.0': {}
 
-  '@petra-app/wallet-adapter-plugin@1.1.0(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
+  '@petra-app/wallet-adapter-plugin@2.0.0(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)':
     dependencies:
-      '@aptos-labs/ts-sdk': 8.0.2(@aptos-labs/aptos-cli@3.0.1)
-      '@aptos-labs/wallet-standard': 2.0.1(@aptos-labs/ts-sdk@8.0.2(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
+      '@aptos-labs/ts-sdk': 8.1.0(@aptos-labs/aptos-cli@3.0.1)
+      '@aptos-labs/wallet-standard': 2.0.1(@aptos-labs/ts-sdk@8.1.0(@aptos-labs/aptos-cli@3.0.1))(@wallet-standard/core@1.1.2)
     transitivePeerDependencies:
       - '@wallet-standard/core'
 
