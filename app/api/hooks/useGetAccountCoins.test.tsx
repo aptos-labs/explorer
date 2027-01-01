@@ -1,12 +1,36 @@
+// @vitest-environment jsdom
 // Covers FEAT-ACCOUNT-002 / FEAT-ACCOUNT-007 — Bounded account coin queries
-import {describe, expect, it, vi} from "vitest";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {cleanup, renderHook, waitFor} from "@testing-library/react";
+import type React from "react";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import type {AptosSdkClient} from "../aptosSdkClient";
 import {
   type FaBalance,
   fetchAccountNonZeroCoins,
   fetchAllAccountCoins,
   NON_ZERO_COINS_PAGE_SIZE,
+  useGetAccountCoins,
+  useGetAccountNonZeroCoins,
+  useGetAllAccountCoins,
 } from "./useGetAccountCoins";
+
+const mockHookQueryIndexer = vi.fn();
+
+vi.mock("../../global-config", () => ({
+  useSdkV2Client: () => ({queryIndexer: mockHookQueryIndexer}),
+  useNetworkValue: () => "https://api.mainnet.aptoslabs.com/v1",
+}));
+
+function CoinQueryWrapper({
+  client,
+  children,
+}: {
+  client: QueryClient;
+  children: React.ReactNode;
+}) {
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
 
 function makeBalance(index: number): FaBalance {
   return {
@@ -102,5 +126,68 @@ describe("FEAT-ACCOUNT-007 — fetchAllAccountCoins", () => {
 
     await expect(fetchAllAccountCoins(client, addr, 0)).resolves.toEqual([]);
     expect(queryIndexer).not.toHaveBeenCalled();
+  });
+});
+
+describe("FEAT-ACCOUNT-002 / FEAT-ACCOUNT-007 — coin query hooks", () => {
+  const addr =
+    "0x0000000000000000000000000000000000000000000000000000000000000001";
+
+  afterEach(() => {
+    cleanup();
+    mockHookQueryIndexer.mockReset();
+  });
+
+  it("loads non-zero coins via useGetAccountNonZeroCoins", async () => {
+    mockHookQueryIndexer.mockResolvedValueOnce({
+      current_fungible_asset_balances: [makeBalance(1)],
+    });
+    const client = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const {result} = renderHook(() => useGetAccountNonZeroCoins(addr), {
+      wrapper: ({children}) => (
+        <CoinQueryWrapper client={client}>{children}</CoinQueryWrapper>
+      ),
+    });
+
+    await waitFor(() => {
+      expect(result.current.data).toHaveLength(1);
+    });
+    expect(mockHookQueryIndexer).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads count + paginated coins via useGetAllAccountCoins and single page via useGetAccountCoins", async () => {
+    mockHookQueryIndexer
+      .mockResolvedValueOnce({
+        current_fungible_asset_balances_aggregate: {aggregate: {count: 1}},
+      })
+      .mockResolvedValueOnce({
+        current_fungible_asset_balances: [makeBalance(2)],
+      });
+    const client = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const {result} = renderHook(() => useGetAllAccountCoins(addr), {
+      wrapper: ({children}) => (
+        <CoinQueryWrapper client={client}>{children}</CoinQueryWrapper>
+      ),
+    });
+
+    await waitFor(() => {
+      expect(result.current.data).toHaveLength(1);
+    });
+
+    mockHookQueryIndexer.mockResolvedValueOnce({
+      current_fungible_asset_balances: [makeBalance(3)],
+    });
+    const pageHook = renderHook(() => useGetAccountCoins(addr, 10, 0), {
+      wrapper: ({children}) => (
+        <CoinQueryWrapper client={client}>{children}</CoinQueryWrapper>
+      ),
+    });
+    await waitFor(() => {
+      expect(pageHook.result.current.data).toHaveLength(1);
+    });
   });
 });

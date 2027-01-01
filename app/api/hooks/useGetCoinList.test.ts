@@ -142,4 +142,29 @@ describe("fetchMainnetCoinList", () => {
     expect(result.data.length).toBeGreaterThan(0);
     expect(result.data.some((c) => c.symbol === "PTEST")).toBe(false);
   });
+
+  it("handles malformed Panora payload, corrupted localStorage, and abort signal gracefully", async () => {
+    window.localStorage.setItem("aptos-explorer-panora-coinlist-v1", "{bad");
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({data: "not-an-array"}),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const invalidResult = await fetchMainnetCoinList();
+    expect(invalidResult.isDegraded).toBe(true);
+    expect(invalidResult.data.length).toBeGreaterThan(0);
+
+    const controller = new AbortController();
+    fetchMock.mockImplementationOnce(
+      async (_url: string, init?: RequestInit) => {
+        expect(init?.signal).toBeDefined();
+        controller.abort();
+        throw new DOMException("Aborted", "AbortError");
+      },
+    );
+    const abortedResult = await fetchMainnetCoinList(controller.signal);
+    expect(abortedResult.isDegraded).toBe(true);
+  });
 });

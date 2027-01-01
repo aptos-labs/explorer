@@ -454,4 +454,34 @@ describe("FEAT-ACCOUNT-015 — fetchAccountTransactionHeatmap", () => {
     expect(result.isTruncated).toBe(true);
     expect(result.isPartialError).toBe(false);
   });
+
+  it("propagates abort while a batch request is pending and supports batchTimeoutMs=0", async () => {
+    const controller = new AbortController();
+    const pendingClient = {
+      queryIndexer: vi.fn(() => new Promise<never>(() => {})),
+    } as unknown as IndexerQueryable;
+
+    const promise = fetchAccountTransactionHeatmap(pendingClient, addr, {
+      signal: controller.signal,
+      maxBatches: 1,
+      pagesPerBatch: 1,
+      pageSize: 1,
+      batchTimeoutMs: 5_000,
+    });
+    controller.abort(new Error("user cancelled"));
+    await expect(promise).rejects.toThrow("user cancelled");
+
+    const fastClient = {
+      queryIndexer: vi.fn().mockResolvedValue({p0: []}),
+    } as unknown as IndexerQueryable;
+    const noTimeout = await fetchAccountTransactionHeatmap(fastClient, addr, {
+      maxBatches: 1,
+      pagesPerBatch: 1,
+      pageSize: 1,
+      batchTimeoutMs: 0,
+      totalBudgetMs: 0,
+    });
+    expect(noTimeout.transactions).toEqual([]);
+    expect(noTimeout.isTruncated).toBe(false);
+  });
 });

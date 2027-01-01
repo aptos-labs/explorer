@@ -454,5 +454,60 @@ describe("resolveArchivalEndpoint deduplication & pruned watermark", () => {
     expect(
       isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "0xdead"),
     ).toBe(false);
+
+    // Non-decreasing watermark keeps higher bound and handles invalid inputs
+    seedArchivalInfoFromError("https://api.mainnet.aptoslabs.com/v1", "500", {
+      status: 410,
+      data: {oldest_ledger_version: 1000},
+    });
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "1999"),
+    ).toBe(true);
+    seedArchivalInfoFromError(undefined, "100", null);
+    expect(isKnownPrunedVersion(undefined, "100")).toBe(false);
+
+    // Watermark expires cleanly after TTL
+    const nowSpy = vi
+      .spyOn(Date, "now")
+      .mockReturnValue(Date.now() + 6 * 60 * 1000);
+    expect(
+      isKnownPrunedVersion("https://api.mainnet.aptoslabs.com/v1", "100"),
+    ).toBe(false);
+    nowSpy.mockRestore();
+  });
+
+  it("handles already-aborted signal and fetch failure gracefully", async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(410, {
+        archival_endpoint: "https://archive.mainnet.aptoslabs.com/v1",
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      resolveArchivalEndpoint(
+        "https://api.mainnet.aptoslabs.com/v1",
+        undefined,
+        controller.signal,
+      ),
+    ).resolves.toBeUndefined();
+
+    // Pre-aborted signal on direct archive fetch returns null without throwing
+    resetArchivalEndpointCache();
+    seedArchivalInfoFromError("https://api.mainnet.aptoslabs.com/v1", "10", {
+      status: 410,
+      data: {archival_endpoint: "https://archive.mainnet.aptoslabs.com/v1"},
+    });
+    await expect(
+      fetchTransactionFromArchival(
+        "https://api.mainnet.aptoslabs.com/v1",
+        "10",
+        undefined,
+        controller.signal,
+      ),
+    ).resolves.toBeNull();
   });
 });
