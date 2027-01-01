@@ -4,7 +4,7 @@ import {describe, expect, it} from "vitest";
 import {
   CoinVerificationFilterType,
   matchesCoinVerificationFilter,
-} from "../../pages/Account/Components/CoinsTable";
+} from "../../pages/Account/utils/coinVerificationFilter";
 import {needsPairedCoinVerificationLookup, VerifiedType} from "./VerifiedCell";
 
 describe("needsPairedCoinVerificationLookup", () => {

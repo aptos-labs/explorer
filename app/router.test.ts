@@ -1,11 +1,16 @@
 // Covers FEAT-PERF-001 — QueryClient defaults, non-retryable 4xx/429 guard, Retry-After backoff
-import {describe, expect, it} from "vitest";
+import {describe, expect, it, vi} from "vitest";
 import {ResponseErrorType} from "./api/client";
 import {
   createQueryClient,
   getQueryRetryDelay,
   shouldRetryQuery,
 } from "./router";
+
+vi.mock("./routeTree.gen", () => ({routeTree: {}}));
+vi.mock("./components/NavigationPending", () => ({
+  NavigationPending: () => null,
+}));
 
 describe("QueryClient retry and caching defaults", () => {
   it("disables window focus, reconnect, and background polling refetches by default", () => {

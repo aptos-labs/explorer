@@ -46,9 +46,15 @@ import {monoKicker, tabularNums} from "../../../themes/tokens";
 import {getAssetSymbol} from "../../../utils";
 import {getLearnMoreTooltip} from "../../Transaction/helpers";
 import {
+  CoinVerificationFilterType,
+  matchesCoinVerificationFilter,
+} from "../utils/coinVerificationFilter";
+import {
   getPortfolioAssetKey,
   type PortfolioUsdSummary,
 } from "../utils/portfolioUsd";
+
+export {CoinVerificationFilterType, matchesCoinVerificationFilter};
 
 const CoinNameCell = React.memo(function CoinNameCell({name}: {name: string}) {
   return (
@@ -232,41 +238,6 @@ const CoinVerifiedCell = React.memo(function CoinVerifiedCell({
     },
   });
 });
-
-export enum CoinVerificationFilterType {
-  VERIFIED,
-  RECOGNIZED,
-  ALL,
-  NONE, // Turns it off entirely
-}
-
-export function matchesCoinVerificationFilter(
-  level: VerifiedType,
-  filter: CoinVerificationFilterType,
-): boolean {
-  switch (filter) {
-    case CoinVerificationFilterType.VERIFIED:
-      return (
-        level === VerifiedType.LABS_VERIFIED ||
-        level === VerifiedType.COMMUNITY_VERIFIED ||
-        level === VerifiedType.NATIVE_TOKEN
-      );
-    case CoinVerificationFilterType.RECOGNIZED:
-      return (
-        level === VerifiedType.LABS_VERIFIED ||
-        level === VerifiedType.COMMUNITY_VERIFIED ||
-        level === VerifiedType.NATIVE_TOKEN ||
-        level === VerifiedType.RECOGNIZED
-      );
-    case CoinVerificationFilterType.ALL:
-    case CoinVerificationFilterType.NONE:
-      return true;
-    default: {
-      const _exhaustive: never = filter;
-      return _exhaustive;
-    }
-  }
-}
 
 export type CoinDescriptionPlusAmount = {
   amount: number;
