@@ -629,4 +629,50 @@ describe("FEAT-ACCOUNT-010 — extractAccountPublicKeyFromSignature & verifyAcco
       }),
     ).toBeNull();
   });
+
+  it("verifies greg.apt mainnet Ed25519 public key against on-chain authentication key", () => {
+    const gregAddress =
+      "0xc67545d6f3d36ed01efc9b28cbfd0c1ae326d5d262dd077a29539bcee0edce9e";
+    const gregPublicKey =
+      "0xfc0947a61275f90ed089e1584143362eb236b11d72f901b8c2a5ca546f7fa34f";
+
+    const verified = extractVerifiedAccountPublicKey(
+      {
+        type: "ed25519_signature",
+        public_key: gregPublicKey,
+        signature:
+          "0x9bbabac2c0f0f095b683011d2c522c0d293058401b4412aa773ca142d67b7757a4d9fd092f8b58b30b949f4c480cbd387f42d6d5728b07dca513e0879c3bf609",
+      },
+      gregAddress,
+    );
+    expect(verified).toEqual({
+      scheme: "Ed25519",
+      keys: [{type: "ed25519", displayType: "Ed25519", value: gregPublicKey}],
+      derivedAuthenticationKey: gregAddress,
+    });
+  });
+
+  it("extracts and verifies flat indexer-reconstructed single_key_signature payloads", () => {
+    const singleEd = Account.generate({
+      scheme: SigningSchemeInput.Ed25519,
+      legacy: false,
+    });
+    const edRawHex = singleEd.publicKey.publicKey.toString();
+
+    const verified = extractVerifiedAccountPublicKey(
+      {
+        type: "single_key_signature",
+        public_key: edRawHex,
+        public_key_type: "ed25519",
+        any_signature_type: "ed25519",
+        signature: `0x${"aa".repeat(64)}`,
+      },
+      singleEd.accountAddress.toStringLong(),
+    );
+    expect(verified).toEqual({
+      scheme: "Single Key",
+      keys: [{type: "ed25519", displayType: "Ed25519", value: edRawHex}],
+      derivedAuthenticationKey: singleEd.accountAddress.toStringLong(),
+    });
+  });
 });

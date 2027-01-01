@@ -70,6 +70,7 @@ export default function InfoTab({
     refetch: refetchKeyType,
   } = useGetAccountKeyType(address, accountData?.sequence_number, {
     enabled: !!accountData,
+    authenticationKey: accountData?.authentication_key,
   });
 
   if (accountInfoPending && !accountData && !objectData) {
@@ -87,22 +88,16 @@ export default function InfoTab({
       tryStandardizeAddress(accountData.authentication_key);
 
     const sequenceNumber = Number.parseInt(accountData.sequence_number, 10);
-    const hasSubmittedTransactions =
+    const hasSequenceNumberTransactions =
       Number.isFinite(sequenceNumber) && sequenceNumber > 0;
+    const hasInferredTransaction = Boolean(
+      keyTypeResult?.transactionVersion || keyTypeResult?.keyType,
+    );
+    const hasSubmittedTransactions =
+      hasSequenceNumberTransactions || hasInferredTransaction;
 
     let keyTypeValue: React.ReactNode;
-    if (!hasSubmittedTransactions) {
-      keyTypeValue = (
-        <Typography
-          variant="body2"
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          No transactions submitted yet
-        </Typography>
-      );
-    } else if (keyTypeLoading) {
+    if (keyTypeLoading) {
       keyTypeValue = (
         <Box
           sx={{
@@ -122,7 +117,7 @@ export default function InfoTab({
           </Typography>
         </Box>
       );
-    } else if (keyTypeError) {
+    } else if (keyTypeError && hasSequenceNumberTransactions) {
       keyTypeValue = (
         <Typography
           variant="body2"
@@ -143,15 +138,26 @@ export default function InfoTab({
           </Link>
         </Typography>
       );
+    } else if (!hasSubmittedTransactions) {
+      keyTypeValue = (
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
+          No transactions submitted yet
+        </Typography>
+      );
     } else if (keyTypeResult?.keyType) {
       const k = keyTypeResult.keyType;
       const headline =
-        k.scheme === "Single Key" && k.innerType
-          ? `${k.scheme} (${k.innerType})`
-          : k.scheme === "MultiKey" || k.scheme === "Multi-Ed25519"
-            ? k.signaturesRequired !== undefined && k.totalKeys !== undefined
-              ? `${k.scheme} (${k.signaturesRequired}-of-${k.totalKeys})`
-              : k.scheme
+        k.scheme === "MultiKey" || k.scheme === "Multi-Ed25519"
+          ? k.signaturesRequired !== undefined && k.totalKeys !== undefined
+            ? `${k.scheme} (${k.signaturesRequired}-of-${k.totalKeys})`
+            : k.scheme
+          : k.innerType
+            ? `${k.scheme} (${k.innerType})`
             : k.scheme;
       const showSubKeys =
         (k.scheme === "MultiKey" || k.scheme === "Multi-Ed25519") &&
@@ -255,13 +261,7 @@ export default function InfoTab({
     );
 
     let publicKeyValue: React.ReactNode;
-    if (!hasSubmittedTransactions) {
-      publicKeyValue = (
-        <Typography variant="body2" sx={{color: "text.secondary"}}>
-          {t("accountUi.publicKeyUnknown")}
-        </Typography>
-      );
-    } else if (keyTypeLoading) {
+    if (keyTypeLoading) {
       publicKeyValue = (
         <Box sx={{display: "flex", alignItems: "center", gap: 1}}>
           <CircularProgress size={16} />
@@ -270,7 +270,7 @@ export default function InfoTab({
           </Typography>
         </Box>
       );
-    } else if (keyTypeError) {
+    } else if (keyTypeError && hasSequenceNumberTransactions) {
       publicKeyValue = (
         <Typography variant="body2" sx={{color: "error.main"}}>
           {t("accountUi.failedPublicKey")}{" "}
@@ -284,6 +284,12 @@ export default function InfoTab({
           >
             {t("common.tryAgain")}
           </Link>
+        </Typography>
+      );
+    } else if (!hasSubmittedTransactions) {
+      publicKeyValue = (
+        <Typography variant="body2" sx={{color: "text.secondary"}}>
+          {t("accountUi.publicKeyUnknown")}
         </Typography>
       );
     } else if (verifiedPublicKey && verifiedPublicKey.keys.length > 0) {

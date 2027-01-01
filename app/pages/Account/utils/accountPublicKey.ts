@@ -370,6 +370,15 @@ export function extractAccountPublicKeyFromSignature(
   }
 
   if (rawType === "single_key_signature") {
+    if (
+      typeof sender.public_key === "string" &&
+      typeof sender.public_key_type === "string"
+    ) {
+      return extractSingleKey({
+        type: sender.public_key_type,
+        value: sender.public_key,
+      });
+    }
     return extractSingleKey(sender.public_key);
   }
 
@@ -389,6 +398,15 @@ export function extractAccountPublicKeyFromSignature(
         return extractLegacyMultiEd25519(sender.public_keys, sender.threshold);
       }
       return extractMultiKey(sender.public_keys, sender.signatures_required);
+    }
+    if (
+      typeof sender.public_key === "string" &&
+      typeof sender.public_key_type === "string"
+    ) {
+      return extractSingleKey({
+        type: sender.public_key_type,
+        value: sender.public_key,
+      });
     }
     if (typeof sender.public_key === "string") {
       return extractLegacyEd25519(sender.public_key);
