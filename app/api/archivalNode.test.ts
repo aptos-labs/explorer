@@ -4,12 +4,14 @@ import {
   fallbackArchiveNodeUrl,
   fetchBlockFromArchival,
   fetchTransactionFromArchival,
+  hasFreshPrunedWatermark,
   headersFromAptosClient,
   isKnownPrunedVersion,
   parseArchivalEndpoint,
   resetArchivalEndpointCache,
   resolveArchivalEndpoint,
   seedArchivalInfoFromError,
+  seedPrunedWatermarkFromLedgerInfo,
   transactionHashExists,
 } from "./archivalNode";
 
@@ -509,5 +511,22 @@ describe("resolveArchivalEndpoint deduplication & pruned watermark", () => {
         controller.signal,
       ),
     ).resolves.toBeNull();
+  });
+
+  it("seeds pruned watermark and archive endpoint from ledger info oldest_ledger_version", () => {
+    const fullnode = "https://api.mainnet.aptoslabs.com/v1";
+    expect(hasFreshPrunedWatermark(fullnode)).toBe(false);
+
+    seedPrunedWatermarkFromLedgerInfo(fullnode, "8587296127", "mainnet");
+    expect(hasFreshPrunedWatermark(fullnode)).toBe(true);
+    expect(isKnownPrunedVersion(fullnode, "8587296126")).toBe(true);
+    expect(isKnownPrunedVersion(fullnode, "8587296127")).toBe(false);
+  });
+
+  it("treats oldest_ledger_version 0 as non-pruning", () => {
+    const fullnode = "https://api.devnet.aptoslabs.com/v1";
+    seedPrunedWatermarkFromLedgerInfo(fullnode, "0", "devnet");
+    expect(hasFreshPrunedWatermark(fullnode)).toBe(false);
+    expect(isKnownPrunedVersion(fullnode, "0")).toBe(false);
   });
 });

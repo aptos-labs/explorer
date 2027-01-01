@@ -39,15 +39,16 @@ export type PrefetchAccountPageArgs = {
   networkName: NetworkName;
   networkValue: string;
   page?: number;
+  tab?: string;
 };
 
 /**
- * Schedule account-page queries without awaiting them.
+ * Schedule account-page queries without awaiting them, scoped to the active tab.
  *
  * Order:
  * 1. Layout resources (Account / ObjectCore / Token / Multisig) — organize title, tabs, redirect
- * 2. Same tick: APT balance + default-tab transaction list (header + first tab)
- * 3. After layout probes settle: full resource list (Resources tab)
+ * 2. Same tick: APT balance + transactions list (only when targeting the `transactions` tab)
+ * 3. After layout probes settle: full resource list (only when targeting the `resources` tab)
  */
 export function prefetchAccountPageData({
   queryClient,
@@ -56,6 +57,7 @@ export function prefetchAccountPageData({
   networkName,
   networkValue,
   page = 1,
+  tab,
 }: PrefetchAccountPageArgs): void {
   const layout = Promise.all(
     ACCOUNT_LAYOUT_RESOURCE_TYPES.map((resource) =>
@@ -69,7 +71,8 @@ export function prefetchAccountPageData({
     aptBalanceQueryOptions(address, client, networkValue),
   );
 
-  if (getGraphqlURI(networkName)) {
+  const isTransactionsTab = !tab || tab === "transactions";
+  if (isTransactionsTab && getGraphqlURI(networkName)) {
     const addr64 = tryStandardizeAddress(address) ?? address;
     const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
     const offset = (safePage - 1) * ACCOUNT_TXN_PAGE_SIZE;
@@ -87,11 +90,13 @@ export function prefetchAccountPageData({
     );
   }
 
-  void layout.then(() => {
-    void queryClient.prefetchQuery(
-      accountResourcesQueryOptions(address, client, networkValue),
-    );
-  });
+  if (tab === "resources") {
+    void layout.then(() => {
+      void queryClient.prefetchQuery(
+        accountResourcesQueryOptions(address, client, networkValue),
+      );
+    });
+  }
 }
 
 export function prefetchTransactionPageData(
@@ -135,6 +140,7 @@ export function loadAccountPagePrefetch(args: {
   address: unknown;
   queryClient: QueryClient;
   search: unknown;
+  tab?: unknown;
 }): {networkName: NetworkName} {
   const search = searchRecord(args.search);
   const client = getClientFromSearch(search);
@@ -142,6 +148,7 @@ export function loadAccountPagePrefetch(args: {
   const networkValue = networks[networkName];
   const address = tryStandardizeRouteAddress(routeParam(args.address));
   const page = Number(search.page) || 1;
+  const tab = typeof args.tab === "string" ? args.tab : undefined;
   if (address) {
     prefetchAccountPageData({
       queryClient: args.queryClient,
@@ -150,6 +157,7 @@ export function loadAccountPagePrefetch(args: {
       networkName,
       networkValue,
       page,
+      tab,
     });
   }
   return {networkName};

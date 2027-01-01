@@ -16,9 +16,12 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import {useQuery} from "@tanstack/react-query";
 import * as React from "react";
 import {useMemo} from "react";
 import type {Types} from "~/types/aptos";
+import {getLedgerInfo} from "../../api";
+import {hasFreshPrunedWatermark} from "../../api/archivalNode";
 import {useGetTransaction} from "../../api/hooks/useGetTransaction";
 import HashButton, {HashType} from "../../components/HashButton";
 import GasFeeValue from "../../components/IndividualPageContent/ContentValue/GasFeeValue";
@@ -40,6 +43,7 @@ import {
   TransactionTypeName,
 } from "../../components/TransactionType";
 import {DataTableShell} from "../../components/ui";
+import {useAptosClient, useNetworkValue} from "../../global-config";
 import {useTranslation} from "../../i18n";
 import {
   Link as RouterLink,
@@ -1092,8 +1096,29 @@ export function UserTransactionsTable({
   const {t} = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const networkValue = useNetworkValue();
+  const aptosClient = useAptosClient();
 
-  if (isLoading && versions.length === 0) {
+  // Seed the fullnode's oldest_ledger_version once before mounting a batch of
+  // version rows so historical tables route pruned versions straight to archive
+  // instead of firing a burst of parallel 410s against the fullnode.
+  const needsWatermarkSeed =
+    versions.length > 1 &&
+    Boolean(networkValue) &&
+    !hasFreshPrunedWatermark(networkValue);
+  const watermarkQuery = useQuery({
+    queryKey: ["ledgerInfo", networkValue],
+    queryFn: () => getLedgerInfo(aptosClient),
+    enabled: needsWatermarkSeed,
+    staleTime: 60 * 1000,
+    gcTime: 5 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const waitingForWatermark =
+    needsWatermarkSeed && watermarkQuery.isPending && !watermarkQuery.isError;
+
+  if ((isLoading && versions.length === 0) || waitingForWatermark) {
     if (isMobile) {
       return (
         <Box aria-busy="true" aria-label={t("common.loadingTransactions")}>

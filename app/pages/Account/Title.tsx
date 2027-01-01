@@ -42,7 +42,14 @@ export default function AccountTitle({
   notFoundOnNetwork = false,
 }: AccountTitleProps) {
   const {t} = useTranslation();
-  const isDAA = useIsDaaAccount(address);
+  const isDAA = useIsDaaAccount(address, {
+    enabled:
+      Boolean(address) &&
+      !notFoundOnNetwork &&
+      !isMultisig &&
+      !isToken &&
+      !isObject,
+  });
   const knownBranding = useKnownAddressBranding(address);
   const knownLabel = useKnownAddressName(address);
   const networkName = useNetworkName();

@@ -72,10 +72,28 @@ export function useLocalnetDetection(
     // Initial check
     checkLocalnet();
 
-    // Periodic re-check
-    const interval = setInterval(checkLocalnet, CHECK_INTERVAL);
+    // Periodic re-check (paused while tab is hidden)
+    const interval = setInterval(() => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      void checkLocalnet();
+    }, CHECK_INTERVAL);
 
-    return () => clearInterval(interval);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void checkLocalnet();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [enabled]);
 
   // When not enabled, return unchecked state (checking hasn't started)

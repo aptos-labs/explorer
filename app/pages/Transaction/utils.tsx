@@ -508,6 +508,12 @@ export function useTransactionBalanceChanges(txn_version: string) {
           variables: {txn_version},
         },
       }),
+    enabled: !!txn_version,
+    // Committed transaction balance changes are immutable
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   return {

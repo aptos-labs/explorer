@@ -274,6 +274,7 @@ export default function AllTransactions() {
     queryKey: ["ledgerInfo", networkValue],
     queryFn: () => getLedgerInfo(aptosClient),
     refetchInterval: 10000,
+    refetchIntervalInBackground: false,
     staleTime: 10000,
     refetchOnWindowFocus: false,
   });

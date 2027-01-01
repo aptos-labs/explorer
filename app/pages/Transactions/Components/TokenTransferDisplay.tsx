@@ -345,7 +345,11 @@ export default function TokenTransferDisplay({
 }: TokenTransferDisplayProps) {
   const theme = useTheme();
   const networkName = useNetworkName();
-  const {data: coinData} = useGetCoinList();
+  const hasEvents =
+    "events" in transaction &&
+    Array.isArray(transaction.events) &&
+    transaction.events.length > 0;
+  const {data: coinData} = useGetCoinList({enabled: hasEvents});
   const modalCtx = useContext(TokenTransferModalContext);
   const semanticColors = getSemanticColors(theme.palette.mode);
 

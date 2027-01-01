@@ -56,9 +56,10 @@ export function useAccountHasConfidentialStores(
         ],
         queryFn: () => view(request, aptosClient),
         enabled: Boolean(standardizedUser) && isValidAccountAddress(fa),
-        staleTime: 60 * 1000,
-        gcTime: 10 * 60 * 1000,
+        staleTime: 5 * 60 * 1000,
+        gcTime: 30 * 60 * 1000,
         refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
         select: (data: Types.MoveValue[]) => parseConfidentialStoreBool(data),
       };
     }),

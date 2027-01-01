@@ -26,15 +26,21 @@ export function FilteredUserTransactionsByFunction({
   const {t, formatInteger} = useTranslation();
   const currentPage = useCurrentPage();
   const offset = (currentPage - 1) * LIMIT;
+  const isFirstPage = offset === 0;
 
-  const startVersion = useGetUserTransactionVersions(1)[0];
+  // On page 1, fetch the top matching versions directly in one query instead of
+  // firing an extra anchor query and re-querying once startVersion resolves.
+  const startVersion = useGetUserTransactionVersions(1, undefined, undefined, {
+    enabled: !isFirstPage,
+  })[0];
   const txnCount = useGetUserTransactionsByFunctionCount(functionFilter);
   const {versions, isLoading, isError} =
     useGetUserTransactionVersionsByFunction(
       LIMIT,
       functionFilter,
-      startVersion,
-      startVersion !== undefined ? offset : undefined,
+      isFirstPage ? undefined : startVersion,
+      isFirstPage ? undefined : offset,
+      {enabled: isFirstPage || startVersion !== undefined},
     );
 
   const numPages =
@@ -93,9 +99,19 @@ export function FilteredUserTransactionsByFunction({
 function UnfilteredUserTransactions() {
   const currentPage = useCurrentPage();
   const offset = (currentPage - 1) * LIMIT;
+  const isFirstPage = offset === 0;
 
-  const startVersion = useGetUserTransactionVersions(1)[0];
-  const versions = useGetUserTransactionVersions(LIMIT, startVersion, offset);
+  // Page 1 needs only one TOP_USER_TRANSACTIONS_QUERY; deeper pages anchor on
+  // the latest version before querying their offset so page 1 doesn't fire 3x.
+  const startVersion = useGetUserTransactionVersions(1, undefined, undefined, {
+    enabled: !isFirstPage,
+  })[0];
+  const versions = useGetUserTransactionVersions(
+    LIMIT,
+    isFirstPage ? undefined : startVersion,
+    isFirstPage ? undefined : offset,
+    {enabled: isFirstPage || startVersion !== undefined},
+  );
 
   return (
     <Stack spacing={2}>

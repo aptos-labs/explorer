@@ -1,6 +1,9 @@
 import type {MoveValue} from "@aptos-labs/ts-sdk";
 import type {Types} from "~/types/aptos";
-import {emitRateLimit} from "../context/rate-limit/rateLimitEvents";
+import {
+  emitRateLimit,
+  isRateLimitLike,
+} from "../context/rate-limit/rateLimitEvents";
 import type {AptosSdkClient} from "./aptosSdkClient";
 import {
   fetchTransactionFromArchival,
@@ -8,6 +11,7 @@ import {
   isKnownPrunedVersion,
   networkNameFromAptosClient,
   seedArchivalInfoFromError,
+  seedPrunedWatermarkFromLedgerInfo,
 } from "./archivalNode";
 import {getTransactionFromIndexer} from "./indexerTransaction";
 import {isPrunedOrNotFoundError} from "./prunedTransaction";
@@ -19,7 +23,116 @@ export enum ResponseErrorType {
   TOO_MANY_REQUESTS = "Too Many Requests",
 }
 
-export type ResponseError = {type: ResponseErrorType; message?: string};
+export type ResponseError = {
+  type: ResponseErrorType;
+  message?: string;
+  status?: number;
+  retryAfterMs?: number;
+};
+
+const MAX_RETRY_AFTER_MS = 60_000;
+const NON_RETRYABLE_HTTP_STATUSES = new Set([400, 401, 403, 404, 410, 429]);
+
+/**
+ * Parse a `Retry-After` HTTP header (delta-seconds or HTTP-date) into ms,
+ * clamped to `[0, MAX_RETRY_AFTER_MS]`. Returns `undefined` when absent/invalid.
+ */
+export function parseRetryAfterHeader(
+  headerValue: string | null | undefined,
+  nowMs: number = Date.now(),
+): number | undefined {
+  if (!headerValue) return undefined;
+  const trimmed = headerValue.trim();
+  if (!trimmed) return undefined;
+
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number.parseInt(trimmed, 10);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(seconds * 1000, MAX_RETRY_AFTER_MS);
+    }
+    return undefined;
+  }
+
+  const parsedDate = Date.parse(trimmed);
+  if (Number.isFinite(parsedDate)) {
+    return Math.min(Math.max(0, parsedDate - nowMs), MAX_RETRY_AFTER_MS);
+  }
+  return undefined;
+}
+
+/** Extract `Retry-After` delay (ms) from a Response, SDK error, or ResponseError. */
+export function parseRetryAfterMs(
+  error: unknown,
+  nowMs: number = Date.now(),
+): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+
+  if (
+    "retryAfterMs" in error &&
+    typeof (error as {retryAfterMs?: unknown}).retryAfterMs === "number" &&
+    Number.isFinite((error as {retryAfterMs: number}).retryAfterMs)
+  ) {
+    return Math.min(
+      Math.max(0, (error as {retryAfterMs: number}).retryAfterMs),
+      MAX_RETRY_AFTER_MS,
+    );
+  }
+
+  if ("headers" in error) {
+    const headers = (error as {headers?: unknown}).headers;
+    if (headers instanceof Headers) {
+      return parseRetryAfterHeader(headers.get("retry-after"), nowMs);
+    }
+    if (headers && typeof headers === "object") {
+      for (const [key, val] of Object.entries(
+        headers as Record<string, unknown>,
+      )) {
+        if (key.toLowerCase() === "retry-after" && typeof val === "string") {
+          return parseRetryAfterHeader(val, nowMs);
+        }
+      }
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * True for client/rate-limit/pruned failures that must fail fast instead of
+ * amplifying upstream request volume (`400`, `401`, `403`, `404`, `410`, `429`).
+ */
+export function isNonRetryableError(error: unknown): boolean {
+  if (!error) return false;
+  if (isNotFoundError(error) || isRateLimitLike(error)) {
+    return true;
+  }
+  if (typeof error === "object" && error !== null) {
+    if ("type" in error) {
+      const errorType = (error as ResponseError).type;
+      if (
+        errorType === ResponseErrorType.INVALID_INPUT ||
+        errorType === ResponseErrorType.NOT_FOUND ||
+        errorType === ResponseErrorType.TOO_MANY_REQUESTS
+      ) {
+        return true;
+      }
+    }
+    if ("status" in error) {
+      const status = (error as {status?: unknown}).status;
+      if (
+        typeof status === "number" &&
+        NON_RETRYABLE_HTTP_STATUSES.has(status)
+      ) {
+        return true;
+      }
+    }
+  }
+  const message = errorMessage(error);
+  if (message && /\b(400|401|403|404|410|429)\b/.test(message)) {
+    return true;
+  }
+  return false;
+}
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -109,12 +222,22 @@ export async function withResponseError<T>(promise: Promise<T>): Promise<T> {
       }
       if (response.status === 429) {
         emitRateLimit();
-        throw {type: ResponseErrorType.TOO_MANY_REQUESTS};
+        const retryAfterMs = parseRetryAfterMs(response);
+        throw retryAfterMs !== undefined
+          ? {type: ResponseErrorType.TOO_MANY_REQUESTS, retryAfterMs}
+          : {type: ResponseErrorType.TOO_MANY_REQUESTS};
       }
       if (response.status === 400) {
         throw {
           type: ResponseErrorType.INVALID_INPUT,
           message: `Invalid request: ${response.statusText}`,
+        };
+      }
+      if (response.status === 401 || response.status === 403) {
+        throw {
+          type: ResponseErrorType.UNHANDLED,
+          status: response.status,
+          message: response.statusText || `HTTP ${response.status}`,
         };
       }
     }
@@ -330,7 +453,13 @@ export async function getBlockByHeight(height: number, client: AptosSdkClient) {
  * Fetch latest block
  */
 export async function getLedgerInfo(client: AptosSdkClient) {
-  return withResponseError(client.getLedgerInfo());
+  const info = await withResponseError(client.getLedgerInfo());
+  seedPrunedWatermarkFromLedgerInfo(
+    client.config?.fullnode,
+    info?.oldest_ledger_version,
+    networkNameFromAptosClient(client),
+  );
+  return info;
 }
 
 /**

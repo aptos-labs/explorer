@@ -157,6 +157,9 @@ export function useGetAccountTokensCount(address: string) {
       );
     },
     enabled: !!addr64Hash,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -190,6 +193,9 @@ export function useGetAccountTokens(
       return response?.current_token_ownerships_v2 ?? [];
     },
     enabled: !!addr64Hash,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -211,6 +217,9 @@ export function useGetTokenData(tokenDataId?: string) {
       return response?.current_token_datas_v2;
     },
     enabled: !!tokenDataId,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -232,6 +241,9 @@ export function useGetTokenOwners(tokenDataId?: string) {
       return response?.current_token_ownerships_v2 ?? [];
     },
     enabled: !!tokenDataId,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -254,6 +266,9 @@ export function useGetTokenActivitiesCount(tokenDataId: string) {
       return response?.token_activities_v2_aggregate?.aggregate?.count ?? 0;
     },
     enabled: !!tokenDataId,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -282,5 +297,9 @@ export function useGetTokenActivities(
         });
       return response;
     },
+    enabled: !!tokenDataId,
+    staleTime: 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }

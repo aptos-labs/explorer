@@ -30,7 +30,7 @@ import {
   nativeTokens,
 } from "../../constants";
 import {useNetworkName} from "../../global-config/GlobalConfig";
-import {englishT, useTranslation, type TFunction} from "../../i18n";
+import {englishT, type TFunction, useTranslation} from "../../i18n";
 import {getSemanticColors} from "../../themes/colors/aptosBrandColors";
 import StyledTooltip from "../StyledTooltip";
 import {BUTTON_HEIGHT} from "../TitleHashButton";
@@ -215,21 +215,42 @@ export function getVerifiedMessageAndIcon(
   return {tooltipMessage, icon};
 }
 
+export function needsPairedCoinVerificationLookup(
+  data: VerifiedCellProps,
+  networkName: string,
+): boolean {
+  const isCoin = data?.id?.includes("::") ?? false;
+  if (isCoin) return false;
+  const direct = verifiedLevel(data, networkName);
+  return (
+    direct.level === VerifiedType.UNVERIFIED ||
+    direct.level === VerifiedType.RECOGNIZED
+  );
+}
+
 export function VerifiedAsset({data}: {data: VerifiedCellProps}) {
   const theme = useTheme();
   const {t} = useTranslation();
   const networkName = useNetworkName();
 
   const isCoin = data?.id?.includes("::") ?? false;
+  const shouldLookupPairedCoin = needsPairedCoinVerificationLookup(
+    data,
+    networkName,
+  );
 
-  const {isLoading, data: pairedCoin} = useGetFaPairedCoin(data.id);
-  const {data: coinList} = useGetCoinList();
+  const {isLoading, data: pairedCoin} = useGetFaPairedCoin(data.id, {
+    enabled: shouldLookupPairedCoin,
+  });
+  const {data: coinList} = useGetCoinList({
+    enabled: shouldLookupPairedCoin && Boolean(pairedCoin),
+  });
 
   let {level, reason}: VerifiedLevelInfo = {
     level: VerifiedType.UNVERIFIED,
     reason: undefined,
   };
-  if (!isCoin && pairedCoin && coinList) {
+  if (shouldLookupPairedCoin && !isCoin && pairedCoin && coinList) {
     const matchedCoin = coinList.data.find(
       (desc) => desc.tokenAddress === pairedCoin,
     );

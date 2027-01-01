@@ -51,9 +51,13 @@ function makeQueryClient() {
   });
 }
 
-describe("useGetNameFromAddress ANS fallback & deduplication", () => {
-  const addr =
+describe("useGetNameFromAddress batched ANS lookup, caching & deduplication", () => {
+  const addr1 =
     "0x1111111111111111111111111111111111111111111111111111111111111111";
+  const addr2 =
+    "0x2222222222222222222222222222222222222222222222222222222222222222";
+  const addr3 =
+    "0x3333333333333333333333333333333333333333333333333333333333333333";
 
   afterEach(() => {
     cleanup();
@@ -64,15 +68,22 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
     mockQueryIndexer.mockReset();
   });
 
-  it("uses lightweight limit-1 GraphQL fallback instead of client.getAccountNames", async () => {
-    mockGetPrimaryName.mockResolvedValue(null);
-    mockQueryIndexer.mockResolvedValue({
-      current_aptos_names: [{domain: "alice", subdomain: "pay"}],
+  it("batches multiple concurrent addresses into a single GraphQL query and prefers primary over owned", async () => {
+    mockQueryIndexer.mockResolvedValueOnce({
+      primary: [{domain: "greg", subdomain: "", registered_address: addr1}],
+      owned: [
+        {domain: "other", subdomain: "", owner_address: addr1},
+        {domain: "alice", subdomain: "pay", owner_address: addr2},
+      ],
     });
 
     const client = makeQueryClient();
     const {result} = renderHook(
-      () => useGetNameFromAddress(addr, false, false, NameType.ANS),
+      () => ({
+        first: useGetNameFromAddress(addr1, false, false, NameType.ANS),
+        second: useGetNameFromAddress(addr2, false, false, NameType.ANS),
+        third: useGetNameFromAddress(addr3, false, false, NameType.ANS),
+      }),
       {
         wrapper: ({children}) => (
           <TestQueryWrapper client={client}>{children}</TestQueryWrapper>
@@ -81,23 +92,38 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
     );
 
     await waitFor(() => {
-      expect(result.current).toBe("pay.alice.apt");
+      expect(result.current.first).toBe("greg.apt");
+      expect(result.current.second).toBe("pay.alice.apt");
     });
 
+    expect(result.current.third).toBeUndefined();
+    expect(mockGetPrimaryName).not.toHaveBeenCalled();
     expect(mockGetAccountNames).not.toHaveBeenCalled();
     expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
-    expect(mockQueryIndexer.mock.calls[0][0].query.query).toContain("limit: 1");
-    expect(mockQueryIndexer.mock.calls[0][0].query.query).not.toContain(
-      "current_aptos_names_aggregate",
-    );
+    const gqlQuery = mockQueryIndexer.mock.calls[0][0].query.query as string;
+    expect(gqlQuery).toContain("BatchAnsNames");
+    expect(gqlQuery).toContain("distinct_on: [registered_address]");
+    expect(gqlQuery).toContain("distinct_on: [owner_address]");
+    expect(gqlQuery).not.toContain("current_aptos_names_aggregate");
   });
 
   it("deduplicates concurrent lookups for the same address across separate query keys", async () => {
-    let resolvePrimary!: (name: string | null) => void;
-    mockGetPrimaryName.mockImplementation(
+    let resolveIndexer!: (data: {
+      primary?: Array<{
+        domain: string;
+        subdomain?: string;
+        registered_address: string;
+      }>;
+      owned?: Array<{
+        domain: string;
+        subdomain?: string;
+        owner_address: string;
+      }>;
+    }) => void;
+    mockQueryIndexer.mockImplementation(
       () =>
-        new Promise<string | null>((resolve) => {
-          resolvePrimary = resolve;
+        new Promise((resolve) => {
+          resolveIndexer = resolve;
         }),
     );
 
@@ -105,7 +131,7 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
     const client2 = makeQueryClient();
 
     const first = renderHook(
-      () => useGetNameFromAddress(addr, false, false, NameType.ANS),
+      () => useGetNameFromAddress(addr1, false, false, NameType.ANS),
       {
         wrapper: ({children}) => (
           <TestQueryWrapper client={client1}>{children}</TestQueryWrapper>
@@ -113,7 +139,7 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
       },
     );
     const second = renderHook(
-      () => useGetNameFromAddress(addr, false, false, NameType.ANY),
+      () => useGetNameFromAddress(addr1, false, false, NameType.ANY),
       {
         wrapper: ({children}) => (
           <TestQueryWrapper client={client2}>{children}</TestQueryWrapper>
@@ -122,24 +148,30 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
     );
 
     await waitFor(() => {
-      expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
+      expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
     });
 
-    resolvePrimary("greg");
+    resolveIndexer({
+      primary: [{domain: "greg", subdomain: "", registered_address: addr1}],
+      owned: [],
+    });
 
     await waitFor(() => {
       expect(first.result.current).toBe("greg.apt");
       expect(second.result.current).toBe("greg.apt");
     });
-    expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
-    expect(mockQueryIndexer).not.toHaveBeenCalled();
+    expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
+    expect(mockGetPrimaryName).not.toHaveBeenCalled();
   });
 
-  it("skips GraphQL fallback for validators, caches when shouldCache=true, and handles errors", async () => {
-    mockGetPrimaryName.mockResolvedValueOnce(null);
+  it("restricts validators to primary names, caches misses negatively, and falls back to getPrimaryName on single-address indexer error", async () => {
+    mockQueryIndexer.mockResolvedValueOnce({
+      primary: [],
+      owned: [{domain: "ownedonly", subdomain: "", owner_address: addr1}],
+    });
     const valClient = makeQueryClient();
     const valHook = renderHook(
-      () => useGetNameFromAddress(addr, false, true, NameType.ANS),
+      () => useGetNameFromAddress(addr1, false, true, NameType.ANS),
       {
         wrapper: ({children}) => (
           <TestQueryWrapper client={valClient}>{children}</TestQueryWrapper>
@@ -147,16 +179,30 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
       },
     );
     await waitFor(() => {
-      expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
+      expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
     });
-    expect(mockQueryIndexer).not.toHaveBeenCalled();
     expect(valHook.result.current).toBeUndefined();
 
+    // Subsequent lookup for the same validator miss hits negative cache (0 extra requests)
+    const valClient2 = makeQueryClient();
+    renderHook(() => useGetNameFromAddress(addr1, false, true, NameType.ANS), {
+      wrapper: ({children}) => (
+        <TestQueryWrapper client={valClient2}>{children}</TestQueryWrapper>
+      ),
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(mockQueryIndexer).toHaveBeenCalledTimes(1);
+
     // Caching primary name when shouldCache=true
-    mockGetPrimaryName.mockResolvedValueOnce("cachedname");
+    mockQueryIndexer.mockResolvedValueOnce({
+      primary: [
+        {domain: "cachedname", subdomain: "", registered_address: addr2},
+      ],
+      owned: [],
+    });
     const cacheClient = makeQueryClient();
     const cachedHook = renderHook(
-      () => useGetNameFromAddress(addr, true, false, NameType.ANS),
+      () => useGetNameFromAddress(addr2, true, false, NameType.ANS),
       {
         wrapper: ({children}) => (
           <TestQueryWrapper client={cacheClient}>{children}</TestQueryWrapper>
@@ -167,27 +213,40 @@ describe("useGetNameFromAddress ANS fallback & deduplication", () => {
       expect(cachedHook.result.current).toBe("cachedname.apt");
     });
 
-    // Error returns null gracefully without throwing
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockGetPrimaryName.mockRejectedValueOnce(new Error("boom"));
-    const errClient = makeQueryClient();
-    renderHook(
-      () =>
-        useGetNameFromAddress(
-          "0x2222222222222222222222222222222222222222222222222222222222222222",
-          false,
-          false,
-          NameType.ANS,
-        ),
+    // Single-address indexer failure falls back to getPrimaryName
+    mockQueryIndexer.mockRejectedValueOnce(new Error("indexer unavailable"));
+    mockGetPrimaryName.mockResolvedValueOnce("fallbackname");
+    const fallbackClient = makeQueryClient();
+    const fallbackHook = renderHook(
+      () => useGetNameFromAddress(addr3, false, false, NameType.ANS),
       {
         wrapper: ({children}) => (
-          <TestQueryWrapper client={errClient}>{children}</TestQueryWrapper>
+          <TestQueryWrapper client={fallbackClient}>
+            {children}
+          </TestQueryWrapper>
         ),
       },
     );
     await waitFor(() => {
+      expect(fallbackHook.result.current).toBe("fallbackname.apt");
+    });
+    expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
+
+    // Rate-limit (429) on indexer must NOT fall back to getPrimaryName
+    resetAnsLookupInFlight();
+    window.localStorage.clear();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockQueryIndexer.mockRejectedValueOnce({status: 429});
+    const rlClient = makeQueryClient();
+    renderHook(() => useGetNameFromAddress(addr3, false, false, NameType.ANS), {
+      wrapper: ({children}) => (
+        <TestQueryWrapper client={rlClient}>{children}</TestQueryWrapper>
+      ),
+    });
+    await waitFor(() => {
       expect(errorSpy).toHaveBeenCalled();
     });
+    expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
     errorSpy.mockRestore();
   });
 

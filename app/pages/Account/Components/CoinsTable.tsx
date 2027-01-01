@@ -46,9 +46,15 @@ import {monoKicker, tabularNums} from "../../../themes/tokens";
 import {getAssetSymbol} from "../../../utils";
 import {getLearnMoreTooltip} from "../../Transaction/helpers";
 import {
+  CoinVerificationFilterType,
+  matchesCoinVerificationFilter,
+} from "../utils/coinVerificationFilter";
+import {
   getPortfolioAssetKey,
   type PortfolioUsdSummary,
 } from "../utils/portfolioUsd";
+
+export {CoinVerificationFilterType, matchesCoinVerificationFilter};
 
 const CoinNameCell = React.memo(function CoinNameCell({name}: {name: string}) {
   return (
@@ -232,13 +238,6 @@ const CoinVerifiedCell = React.memo(function CoinVerifiedCell({
     },
   });
 });
-
-enum CoinVerificationFilterType {
-  VERIFIED,
-  RECOGNIZED,
-  ALL,
-  NONE, // Turns it off entirely
-}
 
 export type CoinDescriptionPlusAmount = {
   amount: number;
@@ -443,6 +442,10 @@ export function CoinsTable({
   getConfidentialStore,
   coinDataLoading = false,
   portfolioSummary,
+  showZeroBalance: controlledShowZeroBalance,
+  onShowZeroBalanceChange,
+  verificationFilter: controlledVerificationFilter,
+  onVerificationFilterChange,
 }: {
   coins: CoinDescriptionPlusAmount[];
   getConfidentialStore: (
@@ -450,23 +453,42 @@ export function CoinsTable({
   ) => ConfidentialStoreQueryState;
   coinDataLoading?: boolean;
   portfolioSummary?: PortfolioUsdSummary;
+  showZeroBalance?: boolean;
+  onShowZeroBalanceChange?: (showZero: boolean) => void;
+  verificationFilter?: CoinVerificationFilterType;
+  onVerificationFilterChange?: (filter: CoinVerificationFilterType) => void;
 }) {
   const {t, formatNumber, formatInteger} = useTranslation();
   const theme = useTheme();
   const networkName = useNetworkName();
   const inMainnet = useGetInMainnet();
-  const [verificationFilter, setVerificationFilter] = React.useState(
-    CoinVerificationFilterType.NONE,
-  );
+  const [internalVerificationFilter, setInternalVerificationFilter] =
+    React.useState(
+      networkName === Network.MAINNET
+        ? CoinVerificationFilterType.VERIFIED
+        : CoinVerificationFilterType.NONE,
+    );
   // 記錄是否顯示 0 餘額的狀態 (State to track if zero balance coins should be shown)
-  const [showZeroBalance, setShowZeroBalance] = React.useState(false);
+  const [internalShowZeroBalance, setInternalShowZeroBalance] =
+    React.useState(false);
 
-  // Set default filter based on network
+  const verificationFilter =
+    controlledVerificationFilter ?? internalVerificationFilter;
+  const setVerificationFilter =
+    onVerificationFilterChange ?? setInternalVerificationFilter;
+  const showZeroBalance = controlledShowZeroBalance ?? internalShowZeroBalance;
+  const setShowZeroBalance =
+    onShowZeroBalanceChange ?? setInternalShowZeroBalance;
+
+  // Set default filter based on network (when uncontrolled)
   React.useEffect(() => {
+    if (controlledVerificationFilter !== undefined) return;
     if (networkName === Network.MAINNET) {
-      setVerificationFilter(CoinVerificationFilterType.VERIFIED);
+      setInternalVerificationFilter(CoinVerificationFilterType.VERIFIED);
+    } else {
+      setInternalVerificationFilter(CoinVerificationFilterType.NONE);
     }
-  }, [networkName]);
+  }, [networkName, controlledVerificationFilter]);
 
   const toIndex = useCallback((coin: CoinDescriptionPlusAmount): number => {
     return coin.panoraOrderIndex

@@ -18,6 +18,7 @@ export default function HomeNetworkStrip() {
     queryKey: ["ledgerInfo", networkValue],
     queryFn: () => getLedgerInfo(aptosClient),
     refetchInterval: 10000,
+    refetchIntervalInBackground: false,
     staleTime: 10000,
     gcTime: 30 * 1000,
     refetchOnWindowFocus: false,

@@ -20,6 +20,7 @@ const USER_TXN_FUNCTION_INFO_QUERY = `
 export function useGetUserTransactionFunctionInfo(
   limit: number,
   sender: string,
+  options?: {enabled?: boolean},
 ): {
   isLoading: boolean;
   error: Error | undefined;
@@ -38,6 +39,12 @@ export function useGetUserTransactionFunctionInfo(
           variables: {limit, sender},
         },
       }),
+    enabled: (options?.enabled ?? true) && Boolean(sender),
+    // An account's first transaction signature type rarely changes once seen
+    staleTime: 30 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   return {

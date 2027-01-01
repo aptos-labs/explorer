@@ -15,6 +15,8 @@
 export const ARCHIVAL_FETCH_TIMEOUT_MS = 10_000;
 const PRUNED_WATERMARK_TTL_MS = 5 * 60 * 1000;
 
+const PRUNED_WATERMARK_STORAGE_PREFIX = "aptos-explorer-pruned-watermark-v1:";
+
 const archivalEndpointCache = new Map<string, string | null>();
 const archivalEndpointInFlight = new Map<
   string,
@@ -25,10 +27,80 @@ const prunedWatermarkCache = new Map<
   {maxPrunedVersion: bigint; updatedAt: number}
 >();
 
+function readStoredWatermark(
+  key: string,
+): {maxPrunedVersion: bigint; updatedAt: number; endpoint?: string} | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(
+      `${PRUNED_WATERMARK_STORAGE_PREFIX}${key}`,
+    );
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      maxPrunedVersion?: string;
+      updatedAt?: number;
+      endpoint?: string;
+    };
+    if (
+      typeof parsed.updatedAt !== "number" ||
+      Date.now() - parsed.updatedAt > PRUNED_WATERMARK_TTL_MS ||
+      typeof parsed.maxPrunedVersion !== "string" ||
+      !/^\d+$/.test(parsed.maxPrunedVersion)
+    ) {
+      return null;
+    }
+    return {
+      maxPrunedVersion: BigInt(parsed.maxPrunedVersion),
+      updatedAt: parsed.updatedAt,
+      endpoint:
+        typeof parsed.endpoint === "string" ? parsed.endpoint : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredWatermark(
+  key: string,
+  maxPrunedVersion: bigint,
+  updatedAt: number,
+  endpoint?: string | null,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      `${PRUNED_WATERMARK_STORAGE_PREFIX}${key}`,
+      JSON.stringify({
+        maxPrunedVersion: maxPrunedVersion.toString(),
+        updatedAt,
+        ...(endpoint ? {endpoint} : {}),
+      }),
+    );
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
+}
+
 export function resetArchivalEndpointCache(): void {
   archivalEndpointCache.clear();
   archivalEndpointInFlight.clear();
   prunedWatermarkCache.clear();
+  if (typeof window !== "undefined") {
+    try {
+      const toRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i++) {
+        const k = window.sessionStorage.key(i);
+        if (k?.startsWith(PRUNED_WATERMARK_STORAGE_PREFIX)) {
+          toRemove.push(k);
+        }
+      }
+      for (const k of toRemove) {
+        window.sessionStorage.removeItem(k);
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+  }
 }
 
 export function toStringHeaders(
@@ -220,6 +292,12 @@ function recordMaxPrunedVersion(
     return;
   }
   prunedWatermarkCache.set(key, {maxPrunedVersion, updatedAt: now});
+  writeStoredWatermark(
+    key,
+    maxPrunedVersion,
+    now,
+    archivalEndpointCache.get(key),
+  );
 }
 
 function recordOldestLedgerVersion(
@@ -230,6 +308,59 @@ function recordOldestLedgerVersion(
   if (oldest !== undefined && oldest > 0n) {
     recordMaxPrunedVersion(fullnodeUrl, oldest - 1n);
   }
+}
+
+/**
+ * Seed the pruned-version watermark (and derived archive host when pruning is
+ * active) from a normal `GET /v1` ledger info response so batched historical
+ * reads route directly to the archive without firing a burst of fullnode 410s.
+ */
+export function seedPrunedWatermarkFromLedgerInfo(
+  fullnodeUrl: string | undefined,
+  oldestLedgerVersion: unknown,
+  network?: string,
+): void {
+  if (!fullnodeUrl) return;
+  const key = normalizeNodeUrl(fullnodeUrl);
+  const oldest = parsePositiveBigInt(oldestLedgerVersion);
+  if (oldest === undefined) return;
+  if (oldest === 0n) {
+    if (!archivalEndpointCache.has(key)) {
+      archivalEndpointCache.set(key, null);
+    }
+    return;
+  }
+  if (!archivalEndpointCache.has(key)) {
+    const derived = fallbackArchiveNodeUrl(key, network);
+    if (derived) {
+      archivalEndpointCache.set(key, derived);
+    }
+  }
+  recordMaxPrunedVersion(key, oldest - 1n);
+}
+
+/** True when a non-expired pruned-version watermark is already cached. */
+export function hasFreshPrunedWatermark(
+  fullnodeUrl: string | undefined,
+): boolean {
+  if (!fullnodeUrl) return false;
+  const key = normalizeNodeUrl(fullnodeUrl);
+  const entry = prunedWatermarkCache.get(key);
+  if (entry && Date.now() - entry.updatedAt <= PRUNED_WATERMARK_TTL_MS) {
+    return true;
+  }
+  const stored = readStoredWatermark(key);
+  if (stored) {
+    prunedWatermarkCache.set(key, {
+      maxPrunedVersion: stored.maxPrunedVersion,
+      updatedAt: stored.updatedAt,
+    });
+    if (stored.endpoint && !archivalEndpointCache.has(key)) {
+      archivalEndpointCache.set(key, stored.endpoint);
+    }
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -284,10 +415,22 @@ export function isKnownPrunedVersion(
 ): boolean {
   if (!fullnodeUrl || !/^\d+$/.test(txnHashOrVersion)) return false;
   const key = normalizeNodeUrl(fullnodeUrl);
+  let entry = prunedWatermarkCache.get(key);
+  if (!entry) {
+    const stored = readStoredWatermark(key);
+    if (stored) {
+      entry = {
+        maxPrunedVersion: stored.maxPrunedVersion,
+        updatedAt: stored.updatedAt,
+      };
+      prunedWatermarkCache.set(key, entry);
+      if (stored.endpoint && !archivalEndpointCache.has(key)) {
+        archivalEndpointCache.set(key, stored.endpoint);
+      }
+    }
+  }
   const cachedEndpoint = archivalEndpointCache.get(key);
-  if (!cachedEndpoint) return false;
-  const entry = prunedWatermarkCache.get(key);
-  if (!entry) return false;
+  if (!cachedEndpoint || !entry) return false;
   if (Date.now() - entry.updatedAt > PRUNED_WATERMARK_TTL_MS) {
     prunedWatermarkCache.delete(key);
     return false;

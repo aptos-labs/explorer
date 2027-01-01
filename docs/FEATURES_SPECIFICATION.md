@@ -495,7 +495,7 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 
 | Aspect | Detail |
 |--------|--------|
-| **Route loader** | Does not `await` data. Prefetches four layout resources first (`0x1::account::Account`, `ObjectCore`, `0x4::token::Token`, `MultisigAccount`), plus APT balance and the default-tab transaction list in the same tick. The full `getAccountResources` list starts only after those layout probes settle. |
+| **Route loader** | Does not `await` data and is **tab-aware**. Prefetches four layout resources (`0x1::account::Account`, `ObjectCore`, `0x4::token::Token`, `MultisigAccount`) plus APT balance in the first tick. Indexer transaction count/versions (`accountTxnCount`, `accountTxnVersions`) prefetch only on the `transactions` tab; the full `getAccountResources` list prefetches (after layout settles) and fetches in `AccountPage` **only** on the `resources` tab. |
 | **First paint** | Header, title (address hash when known), a balance-card skeleton, and default tabs render immediately. The blocking `LoadingModal` overlay is gone. |
 | **Organize then fill** | Title flags (object / token / multisig / deleted) and the object-page redirect wait on the four layout probes, not the full resource list. GraphQL transaction history starts as soon as the address is known. Resources / Info / Multisig tab bodies skeleton until layout (and, for Resources, the full list) arrives. |
 | **404s** | Missing layout resources are treated as absent, not page failures. A missing `0x1::account::Account` resource is a stateless account, so the page does not show an "Account Not Found" warning. Invalid addresses, unresolved ANS names, and non-404 load failures still show an error. |
@@ -1053,8 +1053,8 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 
 | Aspect | Detail |
 |--------|--------|
-| **Behavior** | `preloadOnFocus` enabled: routes preloaded on hover/focus intent. |
-| **Data** | Loaders use `ensureQueryData` / prefetch in route `loader` functions. |
+| **Behavior** | Hover/intent preloading (`defaultPreload`) is disabled (`false`) to prevent pointer sweeps across dense tables from firing bursts of upstream RPC/GraphQL prefetches and 404 probes. |
+| **Data** | Route `loader` functions prefetch non-blockingly on actual navigation (tab-aware on account/object pages). |
 
 ---
 
@@ -1595,7 +1595,12 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Account/BalanceCard.test.tsx` | FEAT-ACCOUNT-002 (BalanceCard immediate APT balance render, progressive Total Portfolio USD display & skeleton on Mainnet, clean omission on Testnet/Devnet) |
 | `app/api/hooks/useGetAccountCoins.test.tsx` | FEAT-ACCOUNT-002 / FEAT-ACCOUNT-007 (single-request non-zero coin fetching for Total Portfolio USD, bounded concurrency and page cap on full coin pagination) |
 | `app/api/hooks/useGetAccountAllTransactions.test.tsx` | FEAT-ACCOUNT-006 (account transactions version/count hook error exposure, retry refetch, and non-array guard) |
-| `app/api/hooks/useGetANS.test.tsx` | FEAT-SEARCH-002 (ANS reverse lookup in-flight deduplication and lightweight limit-1 GraphQL fallback without aggregate/grace-period storms) |
+| `app/api/hooks/useGetANS.test.tsx` | FEAT-SEARCH-002 (micro-batched `BatchAnsNames` GraphQL reverse lookup, validator primary-only handling, negative miss caching, and non-429 single-address fallback) |
+| `app/api/hooks/useGetPrice.test.ts` | FEAT-ACCOUNT-001 / FEAT-DATA-001 (CoinGecko price `localStorage` cache, `Retry-After` 429 cooldown, stale-cache fallback) |
+| `app/api/hooks/useGetTPSByBlockHeight.test.tsx` | FEAT-ANALYTICS-001 (TPS block queries gated until `currentBlockHeight >= 600` to prevent pruned block 0/600 410s) |
+| `app/router.test.ts` | FEAT-ROUTING-005 (QueryClient global defaults, non-retryable 4xx/429 guard, `Retry-After` backoff) |
+| `app/api/queries.test.ts` | FEAT-TXN-015 / FEAT-BLOCK-001 (immutable `Infinity` staleTime for committed transactions, finalized blocks, and versioned resources) |
+| `app/components/Table/VerifiedCell.lazy.test.ts` | FEAT-ACCOUNT-002 (skipping redundant `paired_coin` RPC lookups for already-verified/native/banned FAs and scoping confidential store probes to active verification filter) |
 | `app/pages/Account/Components/AccountAllTransactions.test.tsx` | FEAT-ACCOUNT-006 (account transactions GraphQL error state with retry action instead of silent empty table) |
 | `app/pages/Account/hooks/useAccountPageLayout.test.ts` | FEAT-ACCOUNT-013 (layout 404s vs hard errors, derived flags), FEAT-ACCOUNT-004 (object redirect gating), FEAT-ACCOUNT-014 (not-found-on-network detection, non-404 errors excluded) |
 | `app/pages/Account/Components/NetworkNotFoundNotice.test.tsx` | FEAT-ACCOUNT-014 (switch buttons list other public networks; switching sets the network and navigates with `search: {network}`) |

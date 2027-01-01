@@ -16,6 +16,7 @@ export function useGetTPS() {
     queryKey: ["ledgerInfo", networkValue],
     queryFn: () => getLedgerInfo(aptosClient),
     refetchInterval: 10000,
+    refetchIntervalInBackground: false,
     staleTime: 10000,
     gcTime: 30 * 1000, // Keep in cache for 30 seconds
     refetchOnWindowFocus: false,

@@ -8,6 +8,12 @@ export function useGetCoinPairedFa(coinType: string): {
     "0x1::coin::paired_metadata",
     [coinType],
     [],
+    {
+      enabled: Boolean(coinType),
+      // Coin <-> FA pairing is immutable on-chain
+      staleTime: Number.POSITIVE_INFINITY,
+      gcTime: 24 * 60 * 60 * 1000,
+    },
   );
 
   if (data !== undefined) {

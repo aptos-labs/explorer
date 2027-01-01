@@ -4,7 +4,7 @@ import {getHardCodedCoins} from "../../data";
 import {useNetworkName} from "../../global-config/GlobalConfig";
 import type {NetworkName} from "../../lib/constants";
 import {tryStandardizeAddress} from "../../utils";
-import type {ResponseError} from "../client";
+import {parseRetryAfterHeader, type ResponseError} from "../client";
 
 export type CoinDescription = {
   chainId: number; // Chain id (1 if mainnet) TODO: Handle across all of explorer to filter based on testnet / mainnet
@@ -83,10 +83,47 @@ function baselineCoinListQueryData(networkName: NetworkName): {
 }
 
 const PANORA_CACHE_STORAGE_KEY = "aptos-explorer-panora-coinlist-v1";
+const PANORA_COOLDOWN_STORAGE_KEY = "aptos-explorer-panora-cooldown-v1";
 export const PANORA_CACHE_TTL_MS = 30 * 60 * 1000;
 export const PANORA_FETCH_TIMEOUT_MS = 8_000;
+export const PANORA_429_COOLDOWN_MS = 5 * 60 * 1000;
 export const COIN_LIST_STALE_TIME_MS = 60 * 60 * 1000;
 export const COIN_LIST_DEGRADED_STALE_TIME_MS = 60 * 1000;
+
+let panoraCooldownUntilMs = 0;
+
+function getPanoraCooldownUntil(): number {
+  let until = panoraCooldownUntilMs;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(PANORA_COOLDOWN_STORAGE_KEY);
+      if (raw) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > until) {
+          until = parsed;
+        }
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+  return until;
+}
+
+function setPanoraCooldown(durationMs: number): void {
+  const until = Date.now() + durationMs;
+  panoraCooldownUntilMs = Math.max(panoraCooldownUntilMs, until);
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(
+        PANORA_COOLDOWN_STORAGE_KEY,
+        String(panoraCooldownUntilMs),
+      );
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+}
 
 type PanoraCacheRecord = {
   cachedAt: number;
@@ -131,9 +168,11 @@ function writePanoraCache(data: CoinDescription[]): void {
 }
 
 export function clearPanoraCoinListCache(): void {
+  panoraCooldownUntilMs = 0;
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(PANORA_CACHE_STORAGE_KEY);
+    window.sessionStorage.removeItem(PANORA_COOLDOWN_STORAGE_KEY);
   } catch {
     // Ignore storage errors.
   }
@@ -145,6 +184,19 @@ export async function fetchMainnetCoinList(
   const cached = readPanoraCache();
   if (cached && Date.now() - cached.cachedAt < PANORA_CACHE_TTL_MS) {
     return {data: mergePanoraWithHardcodedCoins("mainnet", cached.data)};
+  }
+
+  if (Date.now() < getPanoraCooldownUntil()) {
+    if (cached) {
+      return {
+        data: mergePanoraWithHardcodedCoins("mainnet", cached.data),
+        isDegraded: true,
+      };
+    }
+    return {
+      data: getBaselineCoinList("mainnet"),
+      isDegraded: true,
+    };
   }
 
   const controller = new AbortController();
@@ -168,6 +220,14 @@ export async function fetchMainnetCoinList(
       },
       signal: controller.signal,
     });
+
+    if (response.status === 429) {
+      const retryAfter = parseRetryAfterHeader(
+        response.headers?.get?.("retry-after"),
+      );
+      setPanoraCooldown(Math.max(PANORA_429_COOLDOWN_MS, retryAfter ?? 0));
+      throw new Error("Panora tokenlist HTTP 429");
+    }
 
     if (!response.ok) {
       throw new Error(`Panora tokenlist HTTP ${response.status}`);
@@ -204,7 +264,10 @@ export async function fetchMainnetCoinList(
  * Fetch coin list from Panora API with network-specific hardcoded coins
  * Note: Panora API is mainnet-only, so testnet/devnet will only show hardcoded coins
  */
-export function useGetCoinList(options?: {retry?: number | boolean}) {
+export function useGetCoinList(options?: {
+  retry?: number | boolean;
+  enabled?: boolean;
+}) {
   const networkName = useNetworkName();
   const baselineData = useMemo(
     () => baselineCoinListQueryData(networkName),
@@ -222,16 +285,19 @@ export function useGetCoinList(options?: {retry?: number | boolean}) {
 
       return fetchMainnetCoinList(signal);
     },
+    enabled: options?.enabled ?? true,
     placeholderData: baselineData,
     retry: options?.retry ?? false,
     // Coin list is static metadata - cache full Panora responses for 1 hour,
-    // but retry degraded fallbacks (e.g. after a 429) after 1 minute.
+    // but retry degraded fallbacks (e.g. after a 429) after 1 minute (respecting 429 cooldown).
     staleTime: (query) =>
       query.state.data?.isDegraded
         ? COIN_LIST_DEGRADED_STALE_TIME_MS
         : COIN_LIST_STALE_TIME_MS,
     gcTime: 24 * 60 * 60 * 1000, // Keep in cache for 24 hours
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 }
 

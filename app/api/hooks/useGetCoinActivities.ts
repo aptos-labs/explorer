@@ -114,6 +114,10 @@ export function useGetCoinActivities(
           variables: {asset, limit, offset: offset ?? 0},
         },
       }),
+    enabled: !!asset,
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return {
@@ -165,7 +169,10 @@ export function useGetCoinActivitiesCursor(
             : {asset, limit: limit + 1, cursor},
         },
       }),
-    staleTime: 10_000,
+    enabled: !!asset,
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const activities = data?.fungible_asset_activities;
@@ -217,8 +224,11 @@ export function useGetFirstCoinActivity(asset: string): {
           variables: {asset},
         },
       }),
-    staleTime: 60 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    // First ever activity for an asset is immutable once recorded
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     enabled: !!asset,
   });
 

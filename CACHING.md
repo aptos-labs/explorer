@@ -11,11 +11,15 @@ Defined in `app/router.tsx` via `QueryClient.defaultOptions.queries`:
 | Setting | Value | Notes |
 |---|---|---|
 | `staleTime` | 30 s | Data considered fresh for 30 seconds |
-| `gcTime` | 5 min | Unused cache entries garbage-collected after 5 minutes |
-| `refetchOnWindowFocus` | `true` | Re-fetches stale queries when the browser tab regains focus |
+| `gcTime` | 10 min | Unused cache entries garbage-collected after 10 minutes |
+| `refetchOnWindowFocus` | `false` | Prevents tab-switch refetch storms; live views use `refetchInterval` |
+| `refetchOnReconnect` | `false` | Prevents reconnect burst refetches when waking from sleep |
+| `refetchIntervalInBackground` | `false` | Pauses all `refetchInterval` polling while the browser tab is hidden |
 | `refetchOnMount` | `true` | Re-fetches stale queries when a component mounts |
-| `retry` | 1 attempt | Retries once on failure; **no retry on 404** |
-| `retryDelay` | 1–5 s exponential | `Math.min(1000 * (attemptIndex + 1), 5000)` |
+| `retry` | 1 attempt (transient only) | Fails fast on `400`, `401`, `403`, `404`, `410`, `429` (`isNonRetryableError`) |
+| `retryDelay` | `Retry-After` or 1–5 s | Honors `Retry-After` header when present; else `Math.min(1000 * (attemptIndex + 1), 5000)` |
+
+Router navigation preloading (`defaultPreload` in `app/router.tsx`) is set to `false` so hovering across dense transaction/account tables does not trigger bursts of upstream RPC/GraphQL prefetches; route loaders still prefetch non-blockingly on actual navigation.
 
 Hooks marked **global default** in the tables below inherit these values. Hooks that explicitly set `staleTime` or `gcTime` override only those fields — all other settings still fall through to these defaults unless also overridden.
 
@@ -32,31 +36,31 @@ Used by route loaders **and** components. When a route loader pre-fetches data, 
 | `transactionsQueryOptions` | 10 s | *global default* | Latest 25 transactions |
 | `ledgerInfoQueryOptions` | 1 s (configurable param) | *global default* | Caller can pass custom `staleTime` |
 | `blocksQueryOptions` | 5 s | *global default* | Recent 20 blocks |
-| `transactionQueryOptions` | 1 h | 24 h | Immutable — single transaction |
-| `blockQueryOptions` | 1 h | *global default* | Immutable — single block |
+| `transactionQueryOptions` | `Infinity` (5 s pending) | 24 h | Immutable once committed (`refetchOnMount: false`); pending txns refresh after 5 s |
+| `blockQueryOptions` | `Infinity` | 24 h | Immutable finalized block (`refetchOnMount: false`) |
 | `accountInfoQueryOptions` | 30 s | *global default* | Account info |
-| `accountResourceQueryOptions` | 5 min | 1 h | Single resource; used for account-page layout probes |
-| `accountResourcesQueryOptions` | 5 min | 1 h | Full resource list (throws on 404; no longer swallows errors as `[]`) |
+| `accountResourceQueryOptions` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | Single resource; used for account-page layout probes |
+| `accountResourcesQueryOptions` | 5 min | 1 h | Full resource list — fetched lazily only on the `resources` tab |
 | `aptBalanceQueryOptions` | *global default* | *global default* | `retry: false`; skipped when address is empty |
 | `accountModulesQueryOptions` | 1 min | *global default* | Modules change less frequently |
 | `accountTransactionsQueryOptions` | 10 s | *global default* | Account transaction list |
 
-Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting. Account layout resource probes (`accountResourceQueryOptions` × 4) plus APT balance and the default-tab indexer list go out first; `accountResourcesQueryOptions` is scheduled only after those layout probes settle.
+Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting. Account prefetches are **tab-aware**: layout probes (`accountResourceQueryOptions` × 4) + `aptBalance` always prefetch; `accountTxnCount`/`accountTxnVersions` only prefetch on the `transactions` tab; `accountResourcesQueryOptions` only prefetches (after layout settles) on the `resources` tab.
 
 ### Ledger & TPS
 
 | Hook | File | staleTime | gcTime | refetchInterval | Overrides | Notes |
 |---|---|---|---|---|---|---|
-| `useGetTPS` | `useGetTPS.ts` | 10 s | 30 s | 10 s | `refetchOnWindowFocus: false` | Real-time polling |
+| `useGetTPS` | `useGetTPS.ts` | 10 s | 30 s | 10 s | `refetchOnWindowFocus: false`, `refetchIntervalInBackground: false` | Real-time polling (pauses in background tabs) |
 | `useGetPeakTPS` | `useGetTPS.ts` | — | — | — | — | Delegates to `useGetAnalyticsData` |
-| `useGetTPSByBlockHeight` | `useGetTPSByBlockHeight.ts` | — | — | — | — | Delegates to `useGetBlockByHeight`; `TPS_FREQUENCY = 600` blocks |
+| `useGetTPSByBlockHeight` | `useGetTPSByBlockHeight.ts` | — | — | — | `enabled: currentBlockHeight >= 600` | Delegates to `useGetBlockByHeight`; gated until `ledgerInfo` height is available |
 
 ### Blocks
 
 | Hook | File | staleTime | gcTime | refetchInterval | Overrides | Notes |
 |---|---|---|---|---|---|---|
-| `useGetBlockByHeight` | `useGetBlock.ts` | 30 s | 10 min | 20 min | — | Confirmed blocks |
-| `useGetBlockByVersion` | `useGetBlock.ts` | 1 h | 24 h | — | — | Immutable |
+| `useGetBlockByHeight` | `useGetBlock.ts` | `Infinity` | 24 h | — | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Finalized blocks are immutable (no polling) |
+| `useGetBlockByVersion` | `useGetBlock.ts` | `Infinity` | 24 h | — | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Finalized blocks are immutable |
 | `useGetMostRecentBlocks` (ledger) | `useGetMostRecentBlocks.ts` | 60 s | 5 min | — | `refetchOnWindowFocus: false` | Ledger info for block height |
 | `useGetMostRecentBlocks` (blocks) | `useGetMostRecentBlocks.ts` | 60 s | 10 min | — | `refetchOnWindowFocus: false` | REST `getBlockByHeight` batch for recent blocks |
 
@@ -64,7 +68,9 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 
 | Hook | File | staleTime | gcTime | Overrides | Notes |
 |---|---|---|---|---|---|
-| `useGetTransaction` | `useGetTransaction.ts` | 1 h | 24 h | — | Immutable — long cache; shares `transactionQueryOptions` with the route loader |
+| `useGetTransaction` | `useGetTransaction.ts` | `Infinity` (5 s pending) | 24 h | `refetchOnMount: false`, `refetchOnWindowFocus: false` | Immutable once committed; shares `transactionQueryOptions` with route loader |
+| `useTransactionBalanceChanges` | `Transaction/utils.tsx` | `Infinity` | 24 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Immutable per committed transaction version |
+| `useGetUserTransactionVersions` | `useGetUserTransactionVersions.ts` | 15 s | *global default* | `refetchOnWindowFocus: false`, optional `enabled` | Page 1 runs a single top query without an anchor query |
 | `useGetAccountTransactions` | `useGetAccountTransactions.ts` | 30 s | 5 min | — | Dynamic list |
 
 ### Accounts
@@ -72,12 +78,13 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 | Hook | File | staleTime | gcTime | Overrides | Notes |
 |---|---|---|---|---|---|
 | `useGetAccount` | `useGetAccount.ts` | 5 min | 1 h | `retry: false` | Semi-static account data |
-| `useGetAccountResources` | `useGetAccountResources.ts` | 5 min | 1 h | `retry: false` | Semi-static |
-| `useGetAccountResource` | `useGetAccountResource.ts` | 5 min | 1 h | `refetchOnWindowFocus: false` | Key delegation target for many hooks |
-| `useGetAccountModules` | `useGetAccountModules.ts` | 5 min | 1 h | — | Module code |
-| `useGetAccountModule` | `useGetAccountModule.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Single module |
+| `useGetAccountResources` | `useGetAccountResources.ts` | 5 min | 1 h | `retry: false`, lazy on `resources` tab | Fetched only when the `resources` tab is active |
+| `useGetAccountResource` | `useGetAccountResource.ts` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | `refetchOnWindowFocus: false` | Key delegation target for many hooks |
+| `useGetAccountModules` | `useGetAccountModules.ts` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | `refetchOnWindowFocus: false` | Module code |
+| `useGetAccountModule` | `useGetAccountModule.ts` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | `refetchOnWindowFocus: false` | Single module |
+| `useGetUserTransactionFunctionInfo` | `useUserTransactionFunctionInfo.ts` | 30 min | 24 h | `refetchOnWindowFocus: false`, optional `enabled` | Skipped for Objects, Tokens, and Multisigs |
 | `useGetAccountAPTBalance` | `useGetAccountAPTBalance.ts` | *global default* | *global default* | `retry: false`, `enabled: !!address` | APT balance |
-| `useGetProfile` | `useGetProfile.ts` | *global default* | *global default* | `retry: false` | aptid.xyz profile data |
+| `useGetProfile` | `useGetProfile.ts` | 10 min | 1 h | `retry: false`, `refetchOnWindowFocus: false` | aptid.xyz profile data (isolated `aptidProfile` query key) |
 
 **Hooks delegating to `useGetAccountResource`** (inherit its 5 min / 1 h / no-refocus config):
 - `useGetValidatorSet` — `0x1::stake::ValidatorSet`
@@ -89,26 +96,28 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 
 | Hook | File | staleTime | gcTime | Overrides | Notes |
 |---|---|---|---|---|---|
-| `useGetCoinList` | `useGetCoinList.ts` | 1 h | 24 h | `refetchOnWindowFocus: false`, `retry: false` | Static metadata |
+| `useGetCoinList` | `useGetCoinList.ts` | 1 h (1 min degraded) | 24 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: false`, optional `enabled` | 30 min localStorage cache + 5 min 429 cooldown; lazy in search bars |
 | `useGetCoinMarketData` | `useGetCoinMarketData.ts` | 30 min | 6 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1`, `retryDelay: 3 s` | CoinGecko prices |
 | `useGetAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | FA balances |
+| `useGetAccountNonZeroCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Shared by `BalanceCard` and `CoinsTab` (default when "Show 0 balance" is off) |
 | `useGetAccountCoinCount` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Coin count |
-| `useGetAllAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | All coins at once (shared by `CoinsTab` & `useGetAccountPortfolioUsd`) |
-| `useGetFaMetadata` | `useGetFaMetadata.ts` | 5 min | 30 min | `refetchOnWindowFocus: false` | Via `useViewFunction` with overrides |
-| `useGetCoinSupplyLimit` | `useGetCoinSupplyLimit.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
-| `useGetFASupply` | `useGetFaSupply.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
-| `useGetCoinPairedFa` | `useGetCoinPairedFa.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
-| `useGetFaPairedCoin` | `useGetFaPairedCoin.ts` | *global default* | *global default* | — | Direct `useQuery`, no overrides |
-| `useGetStakingRewardsRate` | `useGetStakingRewardsRate.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` (no overrides) |
-| `useGetPrice` | `useGetPrice.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, optional `enabled` | Single coin price (shared by `BalanceCard`, `CoinsTab`, `GasAndActivitySubTab`) |
-| `useGetCoinActivities` | `useGetCoinActivities.ts` | *global default* | *global default* | — | No overrides |
-| `useGetCoinHolders` | `useGetCoinHolders.ts` | *global default* | *global default* | — | No overrides |
+| `useGetAllAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Loaded lazily on `CoinsTab` only when "Show 0 balance" is enabled |
+| `useAccountHasConfidentialStores` | `useAccountHasConfidentialStores.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Scoped to coins matching the active verification filter |
+| `useGetFaMetadata` | `useGetFaMetadata.ts` | 15 min | 1 h | `refetchOnWindowFocus: false` | Via `useViewFunction` with overrides |
+| `useGetCoinSupplyLimit` | `useGetCoinSupplyLimit.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` |
+| `useGetFASupply` | `useGetFaSupply.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` |
+| `useGetCoinPairedFa` | `useGetCoinPairedFa.ts` | `Infinity` | 24 h | `refetchOnWindowFocus: false` | Immutable Coin ↔ FA pairing |
+| `useGetFaPairedCoin` | `useGetFaPairedCoin.ts` | `Infinity` | 24 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Immutable FA ↔ Coin pairing; skipped by `VerifiedCell` for already-verified/native/banned FAs |
+| `useGetStakingRewardsRate` | `useGetStakingRewardsRate.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` |
+| `useGetPrice` | `useGetPrice.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | 5 min localStorage cache + 5 min 429 cooldown + stale fallback |
+| `useGetCoinActivities` / `Cursor` | `useGetCoinActivities.ts` | 30 s | 5 min | `refetchOnWindowFocus: false` | `useGetFirstCoinActivity` uses `Infinity` / 24 h (immutable) |
+| `useGetCoinHolders` | `useGetCoinHolders.ts` | 2 min | 15 min | `refetchOnWindowFocus: false` | Top holders list |
 
 ### ANS (Aptos Name Service)
 
 | Hook | File | staleTime | gcTime | localStorage TTL | Notes |
 |---|---|---|---|---|---|
-| `useGetNameFromAddress` | `useGetANS.ts` | 30 min | 1 h | 30 min | Also caches in localStorage |
+| `useGetNameFromAddress` | `useGetANS.ts` | 30 min | 1 h | 30 min hit / 5 min miss | Micro-batched (25 ms, max 50 addrs) `BatchAnsNames` GraphQL query (`distinct_on`) + negative miss caching |
 | `useGetAddressFromName` | `useGetANS.ts` | 30 min | 1 h | — | Name → address |
 
 **Constant**: `TTL = 30 * 60 * 1000` (30 min) in `useGetANS.ts`

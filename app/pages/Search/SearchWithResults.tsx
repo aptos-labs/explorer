@@ -101,11 +101,16 @@ export default function SearchWithResults({
   const networkValue = useNetworkValue();
   const sdkV2Client = useSdkV2Client();
   const queryClient = useQueryClient();
-  const coinList = useGetCoinList();
+  const [query, setQuery] = useState(initialQuery ?? "");
+  const [searchActivated, setSearchActivated] = useState(
+    Boolean(initialQuery?.trim()),
+  );
+  const coinList = useGetCoinList({
+    enabled: searchActivated || query.trim().length > 0,
+  });
   const augmentToWithGlobalSearchParams = useAugmentToWithGlobalSearchParams();
   const {t} = useTranslation();
 
-  const [query, setQuery] = useState(initialQuery ?? "");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
   const [activeIndex, setActiveIndex] = useState<number>(-1);
@@ -427,7 +432,11 @@ export default function SearchWithResults({
         autoFocus={!!initialQuery}
         fullWidth
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onFocus={() => setSearchActivated(true)}
+        onChange={(e) => {
+          setSearchActivated(true);
+          setQuery(e.target.value);
+        }}
         onKeyDown={handleKeyDown}
         placeholder={t("search.placeholder")}
         helperText={<SearchHelperText />}

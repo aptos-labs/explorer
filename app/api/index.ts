@@ -12,6 +12,7 @@ import {isNumeric} from "../pages/utils";
 import {mapWithConcurrencyLimit} from "../utils/mapWithConcurrencyLimit";
 import {sortTransactions} from "../utils/utils";
 import type {AptosSdkClient} from "./aptosSdkClient";
+import {seedPrunedWatermarkFromLedgerInfo} from "./archivalNode";
 import {AptosClient} from "./legacyClient";
 
 // Error wrapper
@@ -108,10 +109,15 @@ function getTransactionByHash(
   return withResponseError(client.getTransactionByHash(hash));
 }
 
-export function getLedgerInfo(
+export async function getLedgerInfo(
   client: AptosClient,
 ): Promise<Types.IndexResponse> {
-  return withResponseError(client.getLedgerInfo());
+  const info = await withResponseError(client.getLedgerInfo());
+  seedPrunedWatermarkFromLedgerInfo(
+    client.nodeUrl,
+    info?.oldest_ledger_version,
+  );
+  return info;
 }
 
 export function getLedgerInfoWithoutResponseError(
