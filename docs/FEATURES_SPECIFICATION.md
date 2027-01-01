@@ -1050,12 +1050,12 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 |--------|--------|
 | **Behavior** | Router-level scroll restoration on navigation. |
 
-### FEAT-ROUTING-005 — Preloading
+### FEAT-ROUTING-005 — Preloading & SSR Query Hydration
 
 | Aspect | Detail |
 |--------|--------|
 | **Behavior** | Hover/intent preloading (`defaultPreload`) is disabled (`false`) to prevent pointer sweeps across dense tables from firing bursts of upstream RPC/GraphQL prefetches and 404 probes. |
-| **Data** | Route `loader` functions prefetch non-blockingly on actual navigation (tab-aware on account/object pages). |
+| **Data** | Route `loader` functions prefetch non-blockingly on actual navigation (tab-aware on account/object pages; guarded to no-op during SSR). Awaited SSR loaders (such as `/block/$height/$tab` via `loadBlockPageData`) dehydrate settled, strictly JSON-serializable `QueryClient` entries via TanStack Router's `dehydrate` / `hydrate` hooks so the client `QueryClient` hydrates without duplicate fetches on mount. |
 
 ---
 
@@ -1611,7 +1611,7 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/api/hooks/useGetDecibelMarketName.test.ts` | FEAT-TXN-005 (network-scoped Decibel contract selection and rethrowing 429/5xx so `staleTime: Infinity` is not poisoned) |
 | `app/api/hooks/useAccountHasConfidentialStores.test.ts` | FEAT-ACCOUNT-002 (confidential store `/v1/view` concurrency cap at 5) |
 | `app/api/hooks/useGetMostRecentBlocks.test.ts` | FEAT-BLOCK-001 (recent blocks cache reuse and individual `["block", height, false, networkValue]` population) |
-| `app/router.test.ts` | FEAT-ROUTING-005 (QueryClient global defaults, non-retryable 4xx/429 guard, `Retry-After` backoff) |
+| `app/router.test.ts` | FEAT-ROUTING-005 (QueryClient global defaults, non-retryable 4xx/429 guard, `Retry-After` backoff, SSR React Query dehydration/hydration and JSON-serializability filtering) |
 | `app/api/queries.test.ts` | FEAT-TXN-015 / FEAT-BLOCK-001 (immutable `Infinity` staleTime for committed transactions, finalized blocks, and versioned resources; `networkKey` scoping across query option factories and bounded `blocksQueryOptions` concurrency) |
 | `app/components/Table/VerifiedCell.lazy.test.ts` | FEAT-ACCOUNT-002 (skipping redundant `paired_coin` RPC lookups for already-verified/native/banned FAs and scoping confidential store probes to active verification filter) |
 | `app/pages/Account/Components/AccountAllTransactions.test.tsx` | FEAT-ACCOUNT-006 (account transactions GraphQL error state with retry action instead of silent empty table) |
@@ -1624,7 +1624,7 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Transactions/UserTransactionsTable.test.tsx` | FEAT-TXLIST-003 / FEAT-ACCOUNT-006 (`UserTransactionsTable` zero-REST batched GraphQL rendering, loading skeletons, per-row REST fallback for omitted/error/non-GraphQL rows, mobile detail dialog) |
 | `app/pages/layout/Search/SearchInput.test.tsx` | FEAT-SEARCH-001 (helper text with ANS tooltip renders without block-in-`<p>` nesting) |
 | `app/pages/Account/utils/accountInfo.test.ts` | FEAT-ACCOUNT-010 (stateless account info: auth key = address, sequence number 0, only when the address holds funds or has sent a transaction; on-chain Account resource wins), FEAT-ACCOUNT-013 (missing Account resource is not a page error) |
-| `app/api/prefetchEntityPages.test.ts` | FEAT-ACCOUNT-013 (layout resources before full resource list, `tab: "modules"` skipping txns/resources, SSR no-op guard), FEAT-TXN-015 (non-blocking transaction prefetch and SSR no-op guard) |
+| `app/api/prefetchEntityPages.test.ts` | FEAT-ACCOUNT-013 (layout resources before full resource list, `tab: "modules"` skipping txns/resources, SSR no-op guard), FEAT-TXN-015 (non-blocking transaction prefetch and SSR no-op guard), FEAT-BLOCK-001 / FEAT-ROUTING-005 (awaited SSR/client `loadBlockPageData`, localnet SSR skip, invalid height guard) |
 | `app/pages/Account/Tabs/ModulesTab/Contract.test.ts` | FEAT-MODULES-001 (contract result utilities, copy serialization) |
 | `app/pages/Account/Error.test.tsx` | FEAT-MODULES-008 (`AccountError` optional NOT_FOUND title/message) |
 | `app/pages/layout/Search/searchConstants.test.ts` | FEAT-SEARCH-001 (shared input tokens: placeholder, helper text, debounce, font, icon color), FEAT-SEARCH-003 (result-row type chip colors and labels) |
