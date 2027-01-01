@@ -3,6 +3,7 @@ import {getTimeDiffInSeconds, parseTimestamp} from "../../pages/utils";
 import {useGetBlockByHeight} from "./useGetBlock";
 
 const TPS_FREQUENCY = 600; // calculate TPS every 600 blocks
+export const TPS_BLOCK_GC_TIME = 5 * 60 * 1000;
 
 function calculateTPS(startBlock: Block, endBlock: Block): number | null {
   // Ensure blocks have required data
@@ -39,11 +40,13 @@ export function useGetTPSByBlockHeight(currentBlockHeight: number | undefined) {
     height: hasBlockRange ? currentBlockHeight - TPS_FREQUENCY : 0,
     withTransactions: false,
     enabled: hasBlockRange,
+    gcTime: TPS_BLOCK_GC_TIME,
   });
   const {data: endBlock} = useGetBlockByHeight({
     height: hasBlockRange ? currentBlockHeight : 0,
     withTransactions: false,
     enabled: hasBlockRange,
+    gcTime: TPS_BLOCK_GC_TIME,
   });
 
   // Calculate TPS during render instead of using useEffect

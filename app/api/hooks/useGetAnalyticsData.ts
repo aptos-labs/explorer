@@ -104,7 +104,10 @@ function useAnalyticsDataQuery() {
     queryFn: async () => {
       const response = await fetch(ANALYTICS_DATA_URL);
       if (!response.ok) {
-        throw new Error(`Failed to fetch analytics data: ${response.status}`);
+        throw Object.assign(
+          new Error(`Failed to fetch analytics data: ${response.status}`),
+          {status: response.status},
+        );
       }
       return response.json() as Promise<AnalyticsData>;
     },
@@ -113,7 +116,6 @@ function useAnalyticsDataQuery() {
     gcTime: ANALYTICS_DATA_GC_TIME,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    retry: 1,
   });
 }
 

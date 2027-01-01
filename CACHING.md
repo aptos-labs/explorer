@@ -45,24 +45,24 @@ Used by route loaders **and** components. When a route loader pre-fetches data, 
 | `accountModulesQueryOptions` | 1 min | *global default* | Modules change less frequently |
 | `accountTransactionsQueryOptions` | 10 s | *global default* | Account transaction list |
 
-Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting. Account prefetches are **tab-aware**: layout probes (`accountResourceQueryOptions` × 4) + `aptBalance` always prefetch; `accountTxnCount`/`accountTxnVersions` only prefetch on the `transactions` tab; `accountResourcesQueryOptions` only prefetches (after layout settles) on the `resources` tab.
+Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting (guarded to no-op during SSR where the per-request cache is not dehydrated). Account prefetches are **tab-aware**: layout probes (`accountResourceQueryOptions` × 4) + `aptBalance` always prefetch; `accountTxnCount`/`accountTxnVersions` only prefetch on the `transactions` tab; `accountResourcesQueryOptions` only prefetches (after layout settles) on the `resources` tab; `/modules/*` routes pass `tab: "modules"`.
 
 ### Ledger & TPS
 
 | Hook | File | staleTime | gcTime | refetchInterval | Overrides | Notes |
 |---|---|---|---|---|---|---|
-| `useGetTPS` | `useGetTPS.ts` | 10 s | 30 s | 10 s | `refetchOnWindowFocus: false`, `refetchIntervalInBackground: false` | Real-time polling (pauses in background tabs) |
+| `useGetTPS` | `useGetTPS.ts` | 30 s | 60 s | 30 s | `refetchOnWindowFocus: false`, `refetchIntervalInBackground: false` | Live polling (pauses in background tabs) |
 | `useGetPeakTPS` | `useGetTPS.ts` | — | — | — | — | Delegates to `useGetAnalyticsData` |
-| `useGetTPSByBlockHeight` | `useGetTPSByBlockHeight.ts` | — | — | — | `enabled: currentBlockHeight >= 600` | Delegates to `useGetBlockByHeight`; gated until `ledgerInfo` height is available |
+| `useGetTPSByBlockHeight` | `useGetTPSByBlockHeight.ts` | — | 5 min | — | `enabled: currentBlockHeight >= 600`, `gcTime: 5 min` | Delegates to `useGetBlockByHeight`; gated until `ledgerInfo` height is available; ephemeral TPS heights expire after 5 min |
 
 ### Blocks
 
 | Hook | File | staleTime | gcTime | refetchInterval | Overrides | Notes |
 |---|---|---|---|---|---|---|
-| `useGetBlockByHeight` | `useGetBlock.ts` | `Infinity` | 24 h | — | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Finalized blocks are immutable (no polling) |
-| `useGetBlockByVersion` | `useGetBlock.ts` | `Infinity` | 24 h | — | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Finalized blocks are immutable |
-| `useGetMostRecentBlocks` (ledger) | `useGetMostRecentBlocks.ts` | 60 s | 5 min | — | `refetchOnWindowFocus: false` | Ledger info for block height |
-| `useGetMostRecentBlocks` (blocks) | `useGetMostRecentBlocks.ts` | 60 s | 10 min | — | `refetchOnWindowFocus: false` | REST `getBlockByHeight` batch for recent blocks |
+| `useGetBlockByHeight` | `useGetBlock.ts` | `Infinity` | 24 h (configurable) | — | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Finalized blocks are immutable (no polling) |
+| `useGetBlockByVersion` | `useGetBlock.ts` | `Infinity` | 24 h | — | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Finalized blocks are immutable; metadata-only callers (`TransactionBlockRow`) pass `withTransactions: false` |
+| `useGetMostRecentBlocks` (ledger) | `useGetMostRecentBlocks.ts` | 60 s | 5 min | — | `refetchOnWindowFocus: false` | Shares `["ledgerInfo", networkValue]` query key |
+| `useGetMostRecentBlocks` (blocks) | `useGetMostRecentBlocks.ts` | 60 s | 10 min | — | `refetchOnWindowFocus: false` | REST `getBlockByHeight` batch; reads/populates individual `["block", height, false, networkValue]` cache entries so overlapping ranges only fetch missing heights |
 
 ### Transactions
 
@@ -97,12 +97,12 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 | Hook | File | staleTime | gcTime | Overrides | Notes |
 |---|---|---|---|---|---|
 | `useGetCoinList` | `useGetCoinList.ts` | 1 h (1 min degraded) | 24 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: false`, optional `enabled` | 30 min localStorage cache + 5 min 429 cooldown; lazy in search bars |
-| `useGetCoinMarketData` | `useGetCoinMarketData.ts` | 30 min | 6 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1`, `retryDelay: 3 s` | CoinGecko prices |
+| `useGetCoinMarketData` | `useGetCoinMarketData.ts` | 30 min | 6 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | 20 min per-coin `localStorage` cache + shared CoinGecko 429 cooldown with `useGetPrice`; breaks immediately on 429 with stale fallback |
 | `useGetAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | FA balances |
 | `useGetAccountNonZeroCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Shared by `BalanceCard` and `CoinsTab` (default when "Show 0 balance" is off) |
 | `useGetAccountCoinCount` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Coin count |
 | `useGetAllAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Loaded lazily on `CoinsTab` only when "Show 0 balance" is enabled |
-| `useAccountHasConfidentialStores` | `useAccountHasConfidentialStores.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Scoped to coins matching the active verification filter |
+| `useAccountHasConfidentialStores` | `useAccountHasConfidentialStores.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Scoped to coins matching the active verification filter; capped at 5 concurrent `/v1/view` calls |
 | `useGetFaMetadata` | `useGetFaMetadata.ts` | 15 min | 1 h | `refetchOnWindowFocus: false` | Via `useViewFunction` with overrides |
 | `useGetCoinSupplyLimit` | `useGetCoinSupplyLimit.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` |
 | `useGetFASupply` | `useGetFaSupply.ts` | *global default* | *global default* | `refetchOnWindowFocus: false` | Via `useViewFunction` |
@@ -139,7 +139,7 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 
 | Hook | File | staleTime | gcTime | Overrides | Notes |
 |---|---|---|---|---|---|
-| `useGetAnalyticsData` | `useGetAnalyticsData.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: 1` | GCS JSON |
+| `useGetAnalyticsData` | `useGetAnalyticsData.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | GCS JSON (inherits global `shouldRetryQuery`) |
 | `useGetFullnodeCount` | `useGetFullnodeCount.ts` | — | — | — | Delegates to `useGetAnalyticsData` |
 | `useGetAccountTransactionHeatmap` | `useGetAccountTransactionHeatmap.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false` | Lazy-loaded on Account Analytics tab only (never prefetched in route loaders); single batched keyset indexer query (2 aliased pages of 100 per batch, capped at 1,000 txns with per-batch 10 s timeout and 8 s follow-up budget) shared across Transaction Heatmap, Top Modules / dApps, Top Counterparties, and Gas & Activity sub-tabs |
 
@@ -238,8 +238,11 @@ All indexer transaction hooks use **global defaults** with no overrides:
 
 | Data | File | TTL | Key pattern |
 |---|---|---|---|
-| ANS names | `useGetANS.ts` | 30 min | ANS address → name mapping |
+| ANS names | `useGetANS.ts` | 30 min | `${networkName}:${address}:name` (network-namespaced positive hit) + 5 min negative miss |
 | Chain IDs | `useGetNetworkChainIds.ts` | 1 h | Per-network chain ID |
+| CoinGecko market data | `useGetCoinMarketData.ts` | 20 min | `aptos-explorer-coingecko-market-v1:<coinGeckoId>` (shares 429 cooldown with `useGetPrice`) |
+| AIPs list | `useGetAIPs.ts` | 2 h (`staleTime: 30 min`) | `aptos-explorer-aips-v1` |
+| Genesis timestamps | `genesisTimestamp.ts` | Immutable (persistent) | `aptos-explorer-genesis-v1:<network>` for immutable networks (`mainnet`, `testnet`, `decibel`, `shelbynet`) |
 
 ---
 
@@ -247,22 +250,22 @@ All indexer transaction hooks use **global defaults** with no overrides:
 
 | Source | File | Interval | Mechanism | Purpose |
 |---|---|---|---|---|
-| `useGetTPS` | `useGetTPS.ts` | 10 s | `refetchInterval` | Real-time TPS |
-| `useGetBlockByHeight` | `useGetBlock.ts` | 20 min | `refetchInterval` | Background block refresh |
+| `useGetTPS` | `useGetTPS.ts` | 30 s | `refetchInterval` | Live TPS (pauses in background tabs) |
+| `AllTransactions` (`ledgerInfo`) | `app/pages/Transactions/AllTransactions.tsx` | 30 s | `refetchInterval` | Latest ledger version on `/transactions?type=all` (pauses in background tabs) |
 | `useLocalnetDetection` | `app/hooks/useLocalnetDetection.ts` | 30 s | `setInterval` | Check localnet availability (2 s timeout) |
 
 ---
 
 ## External API Rate Limits
 
-### CoinGecko (`useGetCoinMarketData.ts`)
+### CoinGecko (`useGetCoinMarketData.ts` & `useGetPrice.ts`)
 
 | Setting | Value | Notes |
 |---|---|---|
 | `BATCH_DELAY_MS` | 1.5 s | Delay between batch requests (~40 calls/min) |
 | Batch size | 250 coins | CoinGecko per-request limit |
-| Rate limit handling | 429 → 2× delay | Adaptive backoff |
-| Retry | 1 attempt, 3 s delay | — |
+| Rate limit handling | Shared `localStorage` 429 cooldown (`≥5 min` / `Retry-After`) + immediate loop `break` | Stops remaining batches on 429 and serves stale cached data |
+| Retry | Global `shouldRetryQuery` | Fails fast on 403/429 |
 
 ---
 

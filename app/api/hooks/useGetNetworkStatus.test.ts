@@ -1,4 +1,5 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {clearGenesisTimestampCache} from "./genesisTimestamp";
 import {fetchNetworkStatus} from "./useGetNetworkStatus";
 
 const mockLedger = {
@@ -10,6 +11,7 @@ const mockLedger = {
 };
 
 afterEach(() => {
+  clearGenesisTimestampCache();
   vi.restoreAllMocks();
 });
 
@@ -214,5 +216,34 @@ describe("fetchNetworkStatus", () => {
 
     const result = await fetchNetworkStatus("devnet");
     expect(result.gitHash).toBeNull();
+  });
+
+  it("forwards apiKeyOverride as Authorization Bearer header and attaches status on non-ok ledger response", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith("/")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockLedger),
+        });
+      }
+      return Promise.resolve({ok: false, status: 404});
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchNetworkStatus("mainnet", "AG-user-override-key");
+
+    const ledgerCall = fetchMock.mock.calls.find(([u]) =>
+      (u as string).endsWith("/"),
+    );
+    const headers = (ledgerCall?.[1] as RequestInit | undefined)?.headers as
+      | Record<string, string>
+      | undefined;
+    expect(headers?.Authorization).toBe("Bearer AG-user-override-key");
+
+    fetchMock.mockResolvedValueOnce({ok: false, status: 429});
+    await expect(fetchNetworkStatus("mainnet")).rejects.toMatchObject({
+      message: "Fullnode returned 429",
+      status: 429,
+    });
   });
 });

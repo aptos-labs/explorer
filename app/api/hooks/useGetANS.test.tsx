@@ -233,20 +233,57 @@ describe("useGetNameFromAddress batched ANS lookup, caching & deduplication", ()
     expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
 
     // Rate-limit (429) on indexer must NOT fall back to getPrimaryName
+    // and must NOT negative-cache null in localStorage or memory
     resetAnsLookupInFlight();
     window.localStorage.clear();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mockQueryIndexer.mockRejectedValueOnce({status: 429});
     const rlClient = makeQueryClient();
-    renderHook(() => useGetNameFromAddress(addr3, false, false, NameType.ANS), {
-      wrapper: ({children}) => (
-        <TestQueryWrapper client={rlClient}>{children}</TestQueryWrapper>
-      ),
-    });
+    const rlHook = renderHook(
+      () => useGetNameFromAddress(addr3, false, false, NameType.ANS),
+      {
+        wrapper: ({children}) => (
+          <TestQueryWrapper client={rlClient}>{children}</TestQueryWrapper>
+        ),
+      },
+    );
     await waitFor(() => {
       expect(errorSpy).toHaveBeenCalled();
     });
     expect(mockGetPrimaryName).toHaveBeenCalledTimes(1);
+    expect(rlHook.result.current).toBeUndefined();
+    expect(window.localStorage.getItem(`mainnet:${addr3}:name`)).toBeNull();
+
+    // Subsequent lookup after 429 succeeds because 429 was not negative-cached
+    mockQueryIndexer.mockResolvedValueOnce({
+      primary: [
+        {domain: "recovered", subdomain: "", registered_address: addr3},
+      ],
+      owned: [],
+    });
+    const retryClient = makeQueryClient();
+    const retryHook = renderHook(
+      () => useGetNameFromAddress(addr3, true, false, NameType.ANS),
+      {
+        wrapper: ({children}) => (
+          <TestQueryWrapper client={retryClient}>{children}</TestQueryWrapper>
+        ),
+      },
+    );
+    await waitFor(() => {
+      expect(retryHook.result.current).toBe("recovered.apt");
+    });
+    // Positive cache key is namespaced by networkName
+    expect(
+      window.localStorage.getItem(`mainnet:${addr3}:name`) ??
+        window.localStorage.getItem(
+          `aptos_explorer_cache_mainnet:${addr3}:name`,
+        ),
+    ).toBeTruthy();
+    expect(window.localStorage.getItem(`${addr3}:name`)).toBeNull();
+    expect(
+      window.localStorage.getItem(`aptos_explorer_cache_${addr3}:name`),
+    ).toBeNull();
     errorSpy.mockRestore();
   });
 

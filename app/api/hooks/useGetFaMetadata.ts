@@ -23,6 +23,7 @@ export function useGetFaMetadata(
       gcTime: 60 * 60 * 1000,
       staleTime: 15 * 60 * 1000,
       ...options,
+      enabled: Boolean(address) && (options.enabled ?? true),
     },
   );
 

@@ -72,6 +72,7 @@ type ResolvedAnsPair = {
 
 type PendingBatchEntry = {
   resolve: (value: ResolvedAnsPair) => void;
+  reject: (error: unknown) => void;
 };
 
 type NetworkBatchState = {
@@ -134,6 +135,8 @@ async function flushAnsBatch(
   const client = getCachedV2Client(networkName);
   const resolved = new Map<string, ResolvedAnsPair>();
 
+  let batchFailure: unknown;
+
   try {
     const data = await client.queryIndexer<BatchAnsResponse>({
       query: {
@@ -189,7 +192,7 @@ async function flushAnsBatch(
           fallbackError,
           typeof fallbackError,
         );
-        resolved.set(addr, {primary: null, owned: null});
+        batchFailure = fallbackError;
       }
     } else {
       console.error(
@@ -198,10 +201,17 @@ async function flushAnsBatch(
         error,
         typeof error,
       );
-      for (const addr of addresses) {
-        resolved.set(addr, {primary: null, owned: null});
+      batchFailure = error;
+    }
+  }
+
+  if (batchFailure !== undefined) {
+    for (const waiters of entries.values()) {
+      for (const waiter of waiters) {
+        waiter.reject(batchFailure);
       }
     }
+    return;
   }
 
   for (const [addr, waiters] of entries.entries()) {
@@ -216,7 +226,7 @@ function enqueueAnsBatchLookup(
   networkName: NetworkName,
   standardizedAddress: string,
 ): Promise<ResolvedAnsPair> {
-  return new Promise<ResolvedAnsPair>((resolve) => {
+  return new Promise<ResolvedAnsPair>((resolve, reject) => {
     let batch = pendingBatches.get(networkName);
     if (!batch) {
       batch = {entries: new Map(), timer: null};
@@ -225,9 +235,9 @@ function enqueueAnsBatchLookup(
 
     const waiters = batch.entries.get(standardizedAddress);
     if (waiters) {
-      waiters.push({resolve});
+      waiters.push({resolve, reject});
     } else {
-      batch.entries.set(standardizedAddress, [{resolve}]);
+      batch.entries.set(standardizedAddress, [{resolve, reject}]);
     }
 
     if (batch.entries.size >= ANS_BATCH_MAX_SIZE) {
@@ -267,7 +277,7 @@ async function genANSName(
   if (!standardizedAddress) {
     return null;
   }
-  const cacheKey = `${standardizedAddress}:name`;
+  const cacheKey = `${networkName}:${standardizedAddress}:name`;
   const inFlightKey = `${networkName}:${standardizedAddress}:${isValidator ? "1" : "0"}`;
 
   const memEntry = ansMemoryCache.get(inFlightKey);
@@ -331,7 +341,9 @@ export function useGetNameFromAddress(
 ) {
   const networkName = useNetworkName();
   const standardizedAddress = tryStandardizeAddress(address);
-  const cacheKey = standardizedAddress ? `${standardizedAddress}:name` : null;
+  const cacheKey = standardizedAddress
+    ? `${networkName}:${standardizedAddress}:name`
+    : null;
   const isEnabled = (options?.enabled ?? true) && !!standardizedAddress;
 
   const queryResult = useQuery<string | null, ResponseError>({

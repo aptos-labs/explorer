@@ -47,16 +47,25 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
+const mockUseGetValidators = vi.hoisted(() => vi.fn(() => ({validators: []})));
+const mockUseGetDelegatedStakingPool = vi.hoisted(() =>
+  vi.fn(() => ({
+    delegatedStakingPool: undefined,
+    loading: false,
+  })),
+);
+
 vi.mock("../../api/hooks/useGetValidators", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../api/hooks/useGetValidators")>();
   return {
     ...actual,
-    useGetValidators: () => ({validators: []}),
+    useGetValidators: mockUseGetValidators,
   };
 });
 
 vi.mock("../../api/hooks/delegations", () => ({
+  useGetDelegatedStakingPool: mockUseGetDelegatedStakingPool,
   useGetDelegatedStakingPoolList: () => ({
     delegatedStakingPools: [],
     loading: false,
@@ -172,6 +181,8 @@ describe("FEAT-VALDEL-001 — Validator page", () => {
 
     expect(screen.getByText("Invalid Input")).toBeTruthy();
     expect(screen.queryByText("StakingBar")).toBeNull();
+    expect(mockUseGetValidators).toHaveBeenCalledWith({enabled: false});
+    expect(mockUseGetDelegatedStakingPool).toHaveBeenCalledWith(undefined);
   });
 
   it("shows the resource error when the StakePool query fails", () => {

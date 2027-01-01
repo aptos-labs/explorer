@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {
+  clearGenesisTimestampCache,
   fetchGenesisTimestamp,
   resolveGenesisTimestamp,
 } from "./genesisTimestamp";
@@ -7,6 +8,7 @@ import {
 const MAINNET_GENESIS_US = "1665609760857472";
 
 afterEach(() => {
+  clearGenesisTimestampCache();
   vi.restoreAllMocks();
 });
 
@@ -170,5 +172,55 @@ describe("fetchGenesisTimestamp", () => {
     );
 
     expect(result).toEqual({timestamp: MAINNET_GENESIS_US, version: "1"});
+  });
+
+  it("caches immutable network genesis timestamps across calls without re-fetching", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes("/blocks/by_height/0")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          headers: {get: () => null},
+          json: () => Promise.resolve({block_timestamp: MAINNET_GENESIS_US}),
+        });
+      }
+      throw new Error(`unexpected ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await fetchGenesisTimestamp(
+      "mainnet",
+      "https://fullnode.example/v1",
+      {},
+    );
+    const second = await fetchGenesisTimestamp(
+      "mainnet",
+      "https://fullnode.example/v1",
+      {},
+    );
+
+    expect(first).toEqual({timestamp: MAINNET_GENESIS_US, version: "0"});
+    expect(second).toEqual(first);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not cache ephemeral devnet genesis timestamps", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes("/blocks/by_height/0")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          headers: {get: () => null},
+          json: () => Promise.resolve({block_timestamp: MAINNET_GENESIS_US}),
+        });
+      }
+      throw new Error(`unexpected ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchGenesisTimestamp("devnet", "https://fullnode.example/v1", {});
+    await fetchGenesisTimestamp("devnet", "https://fullnode.example/v1", {});
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

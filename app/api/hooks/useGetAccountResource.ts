@@ -2,8 +2,8 @@ import {type UseQueryResult, useQuery} from "@tanstack/react-query";
 import {orderBy} from "es-toolkit";
 import type {Types} from "~/types/aptos";
 import {useAptosClientV2, useNetworkValue} from "../../global-config";
-import {accountResourceQueryOptions} from "../queries";
 import {type ResponseError, ResponseErrorType} from "../client";
+import {accountResourceQueryOptions} from "../queries";
 
 export type ModuleMetadata = {
   name: string;
@@ -34,7 +34,7 @@ export function useGetAccountResource(
   address: string | undefined,
   resource: string,
   ledgerVersion?: number,
-  options?: {retry?: number | boolean},
+  options?: {retry?: number | boolean; enabled?: boolean},
 ): UseQueryResult<Types.MoveResource, ResponseError> {
   const networkValue = useNetworkValue();
   const aptosClient = useAptosClientV2();
@@ -48,7 +48,7 @@ export function useGetAccountResource(
       ledgerVersion,
     ),
     ...(options?.retry !== undefined ? {retry: options.retry} : {}),
-    enabled: !!address,
+    enabled: Boolean(address) && (options?.enabled ?? true),
   });
 }
 

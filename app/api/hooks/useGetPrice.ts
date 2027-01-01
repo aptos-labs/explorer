@@ -17,11 +17,13 @@ type PriceCacheRecord = {
 
 let coinGeckoCooldownUntilMs = 0;
 
-function getCoinGeckoCooldownUntil(): number {
+export function getCoinGeckoCooldownUntil(): number {
   let until = coinGeckoCooldownUntilMs;
   if (typeof window !== "undefined") {
     try {
-      const raw = window.sessionStorage.getItem(PRICE_COOLDOWN_STORAGE_KEY);
+      const raw =
+        window.localStorage.getItem(PRICE_COOLDOWN_STORAGE_KEY) ??
+        window.sessionStorage.getItem(PRICE_COOLDOWN_STORAGE_KEY);
       if (raw) {
         const parsed = Number(raw);
         if (Number.isFinite(parsed) && parsed > until) {
@@ -35,18 +37,33 @@ function getCoinGeckoCooldownUntil(): number {
   return until;
 }
 
-function setCoinGeckoCooldown(durationMs: number): void {
+export function isInCoinGeckoCooldown(nowMs: number = Date.now()): boolean {
+  return nowMs < getCoinGeckoCooldownUntil();
+}
+
+export function setCoinGeckoCooldown(durationMs: number): void {
   const until = Date.now() + durationMs;
   coinGeckoCooldownUntilMs = Math.max(coinGeckoCooldownUntilMs, until);
   if (typeof window !== "undefined") {
     try {
-      window.sessionStorage.setItem(
+      window.localStorage.setItem(
         PRICE_COOLDOWN_STORAGE_KEY,
         String(coinGeckoCooldownUntilMs),
       );
     } catch {
       // Ignore storage errors.
     }
+  }
+}
+
+export function clearCoinGeckoCooldown(): void {
+  coinGeckoCooldownUntilMs = 0;
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PRICE_COOLDOWN_STORAGE_KEY);
+    window.sessionStorage.removeItem(PRICE_COOLDOWN_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
   }
 }
 
@@ -85,7 +102,7 @@ function writePriceCache(coinId: string, price: number): void {
 }
 
 export function clearPriceCache(): void {
-  coinGeckoCooldownUntilMs = 0;
+  clearCoinGeckoCooldown();
   if (typeof window === "undefined") return;
   try {
     const toRemove: string[] = [];
@@ -98,7 +115,6 @@ export function clearPriceCache(): void {
     for (const k of toRemove) {
       window.localStorage.removeItem(k);
     }
-    window.sessionStorage.removeItem(PRICE_COOLDOWN_STORAGE_KEY);
   } catch {
     // Ignore storage errors.
   }

@@ -23,7 +23,6 @@ export function useSentioCallTrace(opts: {
     enabled: Boolean(opts.enabled && networkId !== undefined && opts.txHash),
     staleTime: 60 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
-    retry: 1,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });

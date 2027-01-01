@@ -25,7 +25,7 @@ import {
   Typography,
 } from "@mui/material";
 import {useQueryClient} from "@tanstack/react-query";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useGetCoinList} from "../../api/hooks/useGetCoinList";
 import {Surface} from "../../components/ui";
 import {
@@ -108,13 +108,54 @@ export default function SearchWithResults({
   const coinList = useGetCoinList({
     enabled: searchActivated || query.trim().length > 0,
   });
+  const coinListData = coinList?.data?.data;
+  const coinListDataRef = useRef(coinListData);
+  coinListDataRef.current = coinListData;
   const augmentToWithGlobalSearchParams = useAugmentToWithGlobalSearchParams();
   const {t} = useTranslation();
 
-  const [results, setResults] = useState<SearchResult[]>([]);
+  const [rpcResults, setRpcResults] = useState<SearchResult[]>([]);
+  const [rpcQuery, setRpcQuery] = useState<string>("");
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
+
+  const results = useMemo<SearchResult[]>(() => {
+    if (status !== "done" || !rpcQuery) return [];
+    let normalized = rpcQuery;
+    if (normalized.endsWith(".petra")) normalized = `${normalized}.apt`;
+    const inputType = detectInputType(normalized);
+
+    const combined: (SearchResult | null)[] = [...rpcResults];
+    if (
+      inputType.isStruct ||
+      inputType.is32Hex ||
+      inputType.isValidAccountAddr ||
+      inputType.isGeneric
+    ) {
+      combined.push(...handleCoinLookup(normalized, coinListData));
+    }
+
+    let filtered = filterSearchResults(combined);
+    if (
+      filtered.length === 0 &&
+      (inputType.is32Hex || inputType.isValidAccountAddr)
+    ) {
+      const fallback = createFallbackAddressResult(normalized);
+      if (fallback) filtered = [fallback];
+    }
+
+    const grouped = groupSearchResults(filtered);
+    return (grouped.length > 0 ? grouped : [NotFoundResult]).map((r) =>
+      r.to ? {...r, to: augmentToWithGlobalSearchParams(r.to)} : r,
+    );
+  }, [
+    status,
+    rpcQuery,
+    rpcResults,
+    coinListData,
+    augmentToWithGlobalSearchParams,
+  ]);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -168,10 +209,8 @@ export default function SearchWithResults({
 
       const cached = getLocalStorageWithExpiry<SearchResult[]>(cacheKey);
       if (cached && cached.length > 0) {
-        const augmented = cached.map((r) =>
-          r.to ? {...r, to: augmentToWithGlobalSearchParams(r.to)} : r,
-        );
-        setResults(augmented);
+        setRpcResults(cached);
+        setRpcQuery(searchText);
         setStatus("done");
         return;
       }
@@ -192,9 +231,6 @@ export default function SearchWithResults({
           if (signal.aborted) return;
           if (r) resultsList.push(r);
         } else if (inputType.isStruct) {
-          resultsList.push(
-            ...handleCoinLookup(normalized, coinList?.data?.data),
-          );
           const r = await handleCoin(normalized, sdkV2Client, signal);
           if (signal.aborted) return;
           if (r) resultsList.push(r);
@@ -207,22 +243,27 @@ export default function SearchWithResults({
           if (signal.aborted) return;
           resultsList.push(...blockResults);
         } else if (inputType.is32Hex) {
-          const [txnResult, addressResults] = await Promise.all([
-            handleTransaction(normalized, sdkV2Client, signal),
-            handleAddress(
+          // Check transaction hash first so valid txn hashes do not fire 3
+          // guaranteed-404 address/object/FA probes in parallel.
+          const txnResult = await handleTransaction(
+            normalized,
+            sdkV2Client,
+            signal,
+          );
+          if (signal.aborted) return;
+          if (txnResult) {
+            resultsList.push(txnResult);
+          } else {
+            const addressResults = await handleAddress(
               normalized,
               sdkV2Client,
               queryClient,
               networkValue,
               signal,
-            ),
-          ]);
-          if (signal.aborted) return;
-          if (txnResult) resultsList.push(txnResult);
-          resultsList.push(...addressResults);
-          resultsList.push(
-            ...handleCoinLookup(normalized, coinList?.data?.data),
-          );
+            );
+            if (signal.aborted) return;
+            resultsList.push(...addressResults);
+          }
         } else if (inputType.isValidAccountAddr) {
           const addressResults = await handleAddress(
             normalized,
@@ -233,9 +274,6 @@ export default function SearchWithResults({
           );
           if (signal.aborted) return;
           resultsList.push(...addressResults);
-          resultsList.push(
-            ...handleCoinLookup(normalized, coinList?.data?.data),
-          );
         } else if (inputType.isEmoji) {
           const emojiResults = await handleEmojiCoinLookup(
             normalized,
@@ -245,13 +283,26 @@ export default function SearchWithResults({
           if (signal.aborted) return;
           resultsList.push(...emojiResults);
         } else if (inputType.isGeneric) {
-          resultsList.push(
-            ...handleCoinLookup(normalized, coinList?.data?.data),
-          );
           resultsList.push(...handleLabelLookup(normalized, networkName));
         }
 
-        let filtered = filterSearchResults(resultsList);
+        const nonNullRpc = resultsList.filter(
+          (r): r is SearchResult => r !== null,
+        );
+
+        const combinedForCache: (SearchResult | null)[] = [...nonNullRpc];
+        if (
+          inputType.isStruct ||
+          inputType.is32Hex ||
+          inputType.isValidAccountAddr ||
+          inputType.isGeneric
+        ) {
+          combinedForCache.push(
+            ...handleCoinLookup(normalized, coinListDataRef.current),
+          );
+        }
+
+        let filtered = filterSearchResults(combinedForCache);
 
         if (
           filtered.length === 0 &&
@@ -272,15 +323,16 @@ export default function SearchWithResults({
             ? 60 * 60 * 1000
             : 5 * 60 * 1000;
 
-        if (grouped.length > 0) {
-          setLocalStorageWithExpiry(cacheKey, grouped, ttl);
+        if (nonNullRpc.length > 0 && grouped.length > 0) {
+          setLocalStorageWithExpiry(cacheKey, nonNullRpc, ttl);
         }
 
         const augmented = (grouped.length > 0 ? grouped : [NotFoundResult]).map(
           (r) => (r.to ? {...r, to: augmentToWithGlobalSearchParams(r.to)} : r),
         );
 
-        setResults(augmented);
+        setRpcResults(nonNullRpc);
+        setRpcQuery(searchText);
         setActiveIndex(-1);
         setStatus("done");
         if (navigateOnResolveRef.current) {
@@ -294,7 +346,8 @@ export default function SearchWithResults({
       } catch (_err) {
         if (signal.aborted) return;
         navigateOnResolveRef.current = false;
-        setResults([NotFoundResult]);
+        setRpcResults([]);
+        setRpcQuery(searchText);
         setActiveIndex(-1);
         setStatus("done");
       } finally {
@@ -306,7 +359,6 @@ export default function SearchWithResults({
       networkValue,
       sdkV2Client,
       queryClient,
-      coinList?.data?.data,
       augmentToWithGlobalSearchParams,
       navigate,
       recordSelection,
@@ -323,13 +375,15 @@ export default function SearchWithResults({
 
     const trimmed = query.trim();
     if (!trimmed) {
-      setResults([]);
+      setRpcResults([]);
+      setRpcQuery("");
       setStatus("idle");
       return;
     }
 
     // Clear stale results immediately so Enter never navigates to a prior query
-    setResults([]);
+    setRpcResults([]);
+    setRpcQuery("");
     setStatus("loading");
 
     const timer = setTimeout(() => {
@@ -349,7 +403,8 @@ export default function SearchWithResults({
 
   const handleClear = useCallback(() => {
     setQuery("");
-    setResults([]);
+    setRpcResults([]);
+    setRpcQuery("");
     setActiveIndex(-1);
     setStatus("idle");
     inputRef.current?.focus();

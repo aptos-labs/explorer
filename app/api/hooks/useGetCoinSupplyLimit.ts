@@ -1,5 +1,5 @@
 import {supplyLimitOverrides} from "../../constants";
-import {useViewFunction} from "./useViewFunction";
+import {type UseViewFunctionOptions, useViewFunction} from "./useViewFunction";
 
 // Override table for coins that have burnt their mint and burn, but did not properly track on-chain supply
 // This will not override an existing supply, but will set a supply if it is not already set
@@ -10,7 +10,10 @@ export enum SupplyType {
   NO_SUPPLY_TRACKED = "No supply tracked",
 }
 
-export function useGetCoinSupplyLimit(coinType: string): {
+export function useGetCoinSupplyLimit(
+  coinType: string,
+  options: UseViewFunctionOptions = {},
+): {
   isLoading: boolean;
   data: [bigint | null, SupplyType | null];
 } {
@@ -18,6 +21,10 @@ export function useGetCoinSupplyLimit(coinType: string): {
     "0x1::coin::supply",
     [coinType],
     [],
+    {
+      ...options,
+      enabled: Boolean(coinType) && (options.enabled ?? true),
+    },
   );
   const override = supplyLimitOverrides[coinType];
 

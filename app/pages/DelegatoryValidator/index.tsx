@@ -3,7 +3,7 @@ import {useParams} from "@tanstack/react-router";
 import {useMemo} from "react";
 import {ResponseErrorType} from "../../api/client";
 import {
-  useGetDelegatedStakingPoolList,
+  useGetDelegatedStakingPool,
   useGetDelegationNodeCommissionChange,
   useGetDelegationNodeInfo,
 } from "../../api/hooks/delegations";
@@ -32,7 +32,7 @@ export default function ValidatorPage() {
   const params = useParams({strict: false}) as {address?: string};
   const address = params?.address ?? "";
   const addressHex = useMemo(() => tryStandardizeAddress(address), [address]);
-  const {validators} = useGetValidators();
+  const {validators} = useGetValidators({enabled: Boolean(addressHex)});
   const {connected} = useWallet();
   const {
     data: accountResource,
@@ -45,7 +45,7 @@ export default function ValidatorPage() {
     isSkeletonLoading,
   } = useGetValidatorPageSkeletonLoading();
 
-  const {delegatedStakingPools = []} = useGetDelegatedStakingPoolList();
+  const {delegatedStakingPool} = useGetDelegatedStakingPool(addressHex);
 
   const validator = useMemo(
     () =>
@@ -53,11 +53,13 @@ export default function ValidatorPage() {
         ? resolveValidatorData({
             addressHex,
             validators,
-            delegatedStakingPools,
+            delegatedStakingPools: delegatedStakingPool
+              ? [delegatedStakingPool]
+              : [],
             stakePool: moveResourceData<StakePoolResourceData>(accountResource),
           })
         : undefined,
-    [addressHex, validators, delegatedStakingPools, accountResource],
+    [addressHex, validators, delegatedStakingPool, accountResource],
   );
 
   const validatorAddress = validator?.owner_address ?? addressHex ?? "";

@@ -85,8 +85,11 @@ export async function fetchAptosFeatureFlagNamesFromUpstream(): Promise<
 > {
   const res = await fetch(APTOS_FEATURES_RUST_URL);
   if (!res.ok) {
-    throw new Error(
-      `Failed to fetch aptos-core feature flags (${res.status} ${res.statusText})`,
+    throw Object.assign(
+      new Error(
+        `Failed to fetch aptos-core feature flags (${res.status} ${res.statusText})`,
+      ),
+      {status: res.status},
     );
   }
   const text = await res.text();

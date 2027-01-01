@@ -311,7 +311,11 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
         >
           {t("table.stakingPoolAddress")}
         </Typography>
-        <HashButton hash={validator.owner_address} type={HashType.ACCOUNT} />
+        <HashButton
+          hash={validator.owner_address}
+          type={HashType.ACCOUNT}
+          resolveName={false}
+        />
       </Box>
       {/* Operator Address */}
       <Box sx={{mb: 1.5}}>
@@ -325,6 +329,7 @@ function ValidatorCard({validator}: {validator: ValidatorData}) {
           hash={validator.operator_address}
           type={HashType.ACCOUNT}
           isValidator
+          resolveName={false}
         />
       </Box>
       {/* Stats */}

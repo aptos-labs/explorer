@@ -1,6 +1,7 @@
-import {describe, expect, it, vi} from "vitest";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {
   loadAccountPagePrefetch,
+  loadTransactionPagePrefetch,
   prefetchAccountPageData,
   prefetchTransactionPageData,
   tryStandardizeRouteAddress,
@@ -30,6 +31,32 @@ describe("tryStandardizeRouteAddress", () => {
 });
 
 describe("prefetchAccountPageData", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("no-ops during SSR when window is undefined", () => {
+    vi.unstubAllGlobals();
+    const queryClient = {
+      prefetchQuery: vi.fn(() => Promise.resolve()),
+    };
+
+    prefetchAccountPageData({
+      queryClient: queryClient as never,
+      address: "0x1",
+      client: {} as never,
+      networkName: "mainnet",
+      networkValue: "https://api.mainnet.aptoslabs.com/v1",
+      tab: "transactions",
+    });
+
+    expect(queryClient.prefetchQuery).not.toHaveBeenCalled();
+  });
+
   it("prefetches transactions without full resources on the default transactions tab", async () => {
     // Covers FEAT-ACCOUNT-013 — tab-aware layout-first prefetch order
     const calls: string[] = [];
@@ -146,6 +173,30 @@ describe("prefetchAccountPageData", () => {
 });
 
 describe("prefetchTransactionPageData", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("no-ops during SSR when window is undefined", () => {
+    vi.unstubAllGlobals();
+    const queryClient = {
+      prefetchQuery: vi.fn(() => Promise.resolve()),
+    };
+
+    prefetchTransactionPageData(
+      queryClient as never,
+      "0xabc",
+      {} as never,
+      "https://api.mainnet.aptoslabs.com/v1",
+    );
+
+    expect(queryClient.prefetchQuery).not.toHaveBeenCalled();
+  });
+
   it("prefetches the transaction without awaiting", () => {
     // Covers FEAT-TXN-015 — non-blocking transaction prefetch
     const calls: string[] = [];
@@ -182,6 +233,33 @@ describe("prefetchTransactionPageData", () => {
 });
 
 describe("loadAccountPagePrefetch", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("returns networkName without prefetching during SSR", () => {
+    vi.unstubAllGlobals();
+    const prefetchQuery = vi.fn(() => Promise.resolve());
+    const accountResult = loadAccountPagePrefetch({
+      address: "0x1",
+      queryClient: {prefetchQuery} as never,
+      search: {network: "mainnet"},
+      tab: "modules",
+    });
+    const txnResult = loadTransactionPagePrefetch({
+      txnHashOrVersion: "123",
+      queryClient: {prefetchQuery} as never,
+      search: {network: "mainnet"},
+    });
+    expect(accountResult).toEqual({networkName: "mainnet"});
+    expect(txnResult).toEqual({networkName: "mainnet"});
+    expect(prefetchQuery).not.toHaveBeenCalled();
+  });
+
   it("does not prefetch ANS names", () => {
     const prefetchQuery = vi.fn();
     loadAccountPagePrefetch({
@@ -201,5 +279,24 @@ describe("loadAccountPagePrefetch", () => {
       search: {network: "mainnet", page: "2"},
     });
     expect(prefetchQuery.mock.calls.length).toBeGreaterThan(0);
+  });
+
+  it("skips transaction and full-resource prefetches when tab is modules", async () => {
+    const calls: string[] = [];
+    const prefetchQuery = vi.fn((opts: {queryKey: unknown}) => {
+      calls.push(queryKeyName(opts));
+      return Promise.resolve();
+    });
+    loadAccountPagePrefetch({
+      address: "0x1",
+      queryClient: {prefetchQuery} as never,
+      search: {network: "mainnet"},
+      tab: "modules",
+    });
+    await Promise.resolve();
+    expect(calls).toContain("accountResource");
+    expect(calls).not.toContain("accountTxnCount");
+    expect(calls).not.toContain("accountTxnVersions");
+    expect(calls).not.toContain("accountResources");
   });
 });

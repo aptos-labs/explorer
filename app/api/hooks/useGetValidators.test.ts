@@ -1,10 +1,11 @@
-import {describe, expect, it} from "vitest";
-import {
-  type ValidatorData,
-  buildValidatorsFromSources,
-  isOperatorAddressMissing,
-} from "./useGetValidators";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import type {Validator} from "./useGetValidatorSet";
+import {
+  buildValidatorsFromSources,
+  fetchValidatorsRawData,
+  isOperatorAddressMissing,
+  type ValidatorData,
+} from "./useGetValidators";
 
 // Covers FEAT-VALIDATORS-002 — All Nodes table data merge / fallback
 
@@ -225,5 +226,38 @@ describe("isOperatorAddressMissing", () => {
     // Short-form addresses are accepted because tryStandardizeAddress expands
     // them to their canonical 32-byte form.
     expect(isOperatorAddressMissing("0x1")).toBe(false);
+  });
+});
+
+describe("fetchValidatorsRawData", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("throws an error with HTTP status when GCS returns non-ok instead of parsing XML as JSON", async () => {
+    const jsonSpy = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+        json: jsonSpy,
+      }),
+    );
+
+    await expect(fetchValidatorsRawData("mainnet")).rejects.toMatchObject({
+      message: "Failed to fetch validator stats: 503",
+      status: 503,
+    });
+    expect(jsonSpy).not.toHaveBeenCalled();
+  });
+
+  it("returns empty array for networks without a GCS validator stats URL", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    await expect(fetchValidatorsRawData("devnet")).resolves.toEqual([]);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

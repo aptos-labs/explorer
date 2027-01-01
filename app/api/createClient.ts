@@ -91,6 +91,10 @@ export function createAptosClient(
     fullnode: nodeUrl,
     indexer: indexerUri,
     clientConfig: aptosSdkClientConfig(apiKey),
+    // Disable SDK automatic archive retry: archive hosts reject gateway API keys
+    // with 401, which would mask the fullnode's 410 and break watermark seeding.
+    // Explorer handles archival recovery explicitly without credentials.
+    archivalFallback: false,
   });
 
   return new AptosSdkClient(config);

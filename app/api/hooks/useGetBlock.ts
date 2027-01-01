@@ -10,10 +10,12 @@ export function useGetBlockByHeight({
   height,
   withTransactions = true,
   enabled = true,
+  gcTime = IMMUTABLE_BLOCK_GC_TIME,
 }: {
   height: number;
   withTransactions?: boolean;
   enabled?: boolean;
+  gcTime?: number;
 }) {
   const networkValue = useNetworkValue();
   const sdkV2Client = useSdkV2Client();
@@ -25,7 +27,7 @@ export function useGetBlockByHeight({
     enabled: enabled && isValidHeight,
     // Confirmed blocks are immutable once finalized
     staleTime: Number.POSITIVE_INFINITY,
-    gcTime: IMMUTABLE_BLOCK_GC_TIME,
+    gcTime,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     refetchOnMount: false,

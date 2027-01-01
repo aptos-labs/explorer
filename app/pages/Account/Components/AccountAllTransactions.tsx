@@ -33,6 +33,17 @@ import FunctionFilter from "../../Transactions/Components/FunctionFilter";
 import {UserTransactionsTable} from "../../Transactions/TransactionsTable";
 import {downloadCSV, transactionsToCSV} from "../../utils";
 import {useLogEventWithBasic} from "../hooks/useLogEventWithBasic";
+import {
+  abortableSleep,
+  CSV_EXPORT_BATCH_DELAY_MS,
+  CSV_EXPORT_BATCH_SIZE,
+  CSV_EXPORT_PARTIAL_BATCH_DELAY_MS,
+  createRateLimitCircuitBreaker,
+  isAbortError,
+  isCsvExportRateLimitError,
+  type RateLimitCircuitBreaker,
+  retryCsvExportRequest,
+} from "./csvExportHelpers";
 
 const MAX_DISPLAYABLE_TRANSACTIONS = 10000;
 
@@ -340,93 +351,18 @@ function CSVExportButton({
   const [exportProgress, setExportProgress] = React.useState(0);
   const logEvent = useLogEventWithBasic();
   const sdkV2Client = useSdkV2Client();
+  const exportAbortRef = React.useRef<AbortController | null>(null);
 
-  const isRateLimitError = (error: unknown): boolean => {
-    if (error && typeof error === "object") {
-      const errorObj = error as Record<string, unknown>;
-      if (
-        errorObj.statusCode === 429 ||
-        (errorObj.networkError &&
-          typeof errorObj.networkError === "object" &&
-          (errorObj.networkError as Record<string, unknown>).statusCode === 429)
-      ) {
-        return true;
-      }
-      const message =
-        typeof errorObj.message === "string"
-          ? errorObj.message.toLowerCase()
-          : "";
-      if (message.includes("rate limit")) {
-        return true;
-      }
-      if (errorObj.networkError && typeof errorObj.networkError === "object") {
-        const networkError = errorObj.networkError as Record<string, unknown>;
-        if (networkError.result && typeof networkError.result === "object") {
-          const result = networkError.result as Record<string, unknown>;
-          if (Array.isArray(result.errors)) {
-            const hasRateLimitError = result.errors.some(
-              (e: unknown) =>
-                e &&
-                typeof e === "object" &&
-                typeof (e as Record<string, unknown>).message === "string" &&
-                ((e as Record<string, unknown>).message as string)
-                  .toLowerCase()
-                  .includes("rate limit"),
-            );
-            if (hasRateLimitError) {
-              return true;
-            }
-          }
-        }
-      }
-    }
-    return false;
-  };
-
-  const sleep = (ms: number): Promise<void> => {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  };
-
-  const retryWithBackoff = async <T,>(
-    fn: () => Promise<T>,
-    maxRetries: number = 3,
-    baseDelay: number = 1000,
-  ): Promise<T> => {
-    let lastError: unknown;
-    for (let attempt = 0; attempt < maxRetries; attempt++) {
-      try {
-        return await fn();
-      } catch (error) {
-        lastError = error;
-        const isRateLimit = isRateLimitError(error);
-
-        if (isRateLimit && attempt < maxRetries - 1) {
-          const delay = baseDelay * 2 ** attempt;
-          if (process.env.NODE_ENV === "development") {
-            console.warn(
-              `Rate limit hit, retrying in ${delay}ms (attempt ${attempt + 1}/${maxRetries})`,
-            );
-          }
-          await sleep(delay);
-        } else if (!isRateLimit && attempt < maxRetries - 1) {
-          const delay = baseDelay * (attempt + 1);
-          if (process.env.NODE_ENV === "development") {
-            console.warn(
-              `Error occurred, retrying in ${delay}ms (attempt ${attempt + 1}/${maxRetries})`,
-              error,
-            );
-          }
-          await sleep(delay);
-        } else {
-          throw error;
-        }
-      }
-    }
-    throw lastError;
-  };
+  React.useEffect(() => {
+    return () => {
+      exportAbortRef.current?.abort();
+    };
+  }, []);
 
   const fetchAllTransactionVersions = async (
     maxCount: number,
+    signal: AbortSignal,
+    circuitBreaker: RateLimitCircuitBreaker,
   ): Promise<number[]> => {
     const addr64Hash = tryStandardizeAddress(address);
     if (!addr64Hash) {
@@ -440,22 +376,32 @@ function CSVExportButton({
     let consecutiveErrors = 0;
     const maxConsecutiveErrors = 3;
 
-    while (hasMore && allVersions.length < maxCount) {
+    while (
+      hasMore &&
+      allVersions.length < maxCount &&
+      !signal.aborted &&
+      !circuitBreaker.isOpen()
+    ) {
       try {
-        const result = await retryWithBackoff(async () => {
-          return await sdkV2Client.queryIndexer<{
-            account_transactions: {transaction_version: number}[];
-          }>({
-            query: {
-              query: ACCOUNT_TRANSACTIONS_QUERY,
-              variables: {
-                address: addr64Hash,
-                limit: pageSize,
-                offset: offset,
+        const result = await retryCsvExportRequest(
+          async () => {
+            return await sdkV2Client.queryIndexer<{
+              account_transactions: {transaction_version: number}[];
+            }>({
+              query: {
+                query: ACCOUNT_TRANSACTIONS_QUERY,
+                variables: {
+                  address: addr64Hash,
+                  limit: pageSize,
+                  offset: offset,
+                },
               },
-            },
-          });
-        });
+            });
+          },
+          {signal, circuitBreaker},
+        );
+
+        if (signal.aborted) break;
 
         if (!result) {
           throw new Error("No data returned from GraphQL query");
@@ -485,9 +431,15 @@ function CSVExportButton({
         }
 
         if (hasMore && allVersions.length < maxCount) {
-          await sleep(200);
+          await abortableSleep(CSV_EXPORT_BATCH_DELAY_MS, signal);
         }
       } catch (error) {
+        if (signal.aborted || isAbortError(error)) {
+          throw error;
+        }
+        if (circuitBreaker.isOpen()) {
+          throw error;
+        }
         consecutiveErrors++;
         console.error(
           `Error fetching transaction versions (offset: ${offset}, consecutive errors: ${consecutiveErrors}):`,
@@ -501,7 +453,7 @@ function CSVExportButton({
           hasMore = false;
         } else {
           const delay = 1000 * consecutiveErrors;
-          await sleep(delay);
+          await abortableSleep(delay, signal);
         }
       }
     }
@@ -510,6 +462,12 @@ function CSVExportButton({
   };
 
   const handleExport = async () => {
+    exportAbortRef.current?.abort();
+    const controller = new AbortController();
+    exportAbortRef.current = controller;
+    const {signal} = controller;
+    const circuitBreaker = createRateLimitCircuitBreaker();
+
     setIsExporting(true);
     setExportProgress(0);
 
@@ -524,31 +482,45 @@ function CSVExportButton({
 
     try {
       setExportProgress(0);
-      const versions = await fetchAllTransactionVersions(maxTransactions);
+      const versions = await fetchAllTransactionVersions(
+        maxTransactions,
+        signal,
+        circuitBreaker,
+      );
+
+      if (signal.aborted) return;
 
       if (versions.length === 0) {
         alert(t("accountUi.exportNone"));
-        setIsExporting(false);
         return;
       }
 
       const transactions: Types.Transaction[] = [];
       const failedVersions: number[] = [];
-      const batchSize = 10;
 
-      for (let i = 0; i < versions.length; i += batchSize) {
-        const batch = versions.slice(i, i + batchSize);
+      for (let i = 0; i < versions.length; i += CSV_EXPORT_BATCH_SIZE) {
+        if (signal.aborted || circuitBreaker.isOpen()) {
+          break;
+        }
+        const batch = versions.slice(i, i + CSV_EXPORT_BATCH_SIZE);
 
         const batchPromises = batch.map(async (version) => {
           try {
-            return await retryWithBackoff(
+            return await retryCsvExportRequest(
               async () => {
                 return await getTransaction(String(version), sdkV2Client);
               },
-              3,
-              500,
+              {
+                maxRetries: 2,
+                baseDelayMs: 1000,
+                signal,
+                circuitBreaker,
+              },
             );
           } catch (error) {
+            if (signal.aborted || isAbortError(error)) {
+              return null;
+            }
             console.error(
               `Failed to fetch transaction ${version} after retries:`,
               error,
@@ -559,21 +531,34 @@ function CSVExportButton({
         });
 
         const batchResults = await Promise.all(batchPromises);
+        if (signal.aborted) return;
+
         const validTransactions = batchResults.filter(
           (txn): txn is Types.Transaction => txn !== null,
         );
         transactions.push(...validTransactions);
 
-        const processedSoFar = i + batchSize;
+        const processedSoFar = i + batch.length;
         const fetchProgress =
           50 + Math.round((processedSoFar / versions.length) * 50);
         setExportProgress(Math.min(fetchProgress, 100));
 
-        if (i + batchSize < versions.length) {
-          const delay = validTransactions.length < batch.length ? 300 : 100;
-          await sleep(delay);
+        if (circuitBreaker.isOpen()) {
+          const remaining = versions.slice(i + CSV_EXPORT_BATCH_SIZE);
+          failedVersions.push(...remaining);
+          break;
+        }
+
+        if (i + CSV_EXPORT_BATCH_SIZE < versions.length) {
+          const delay =
+            validTransactions.length < batch.length
+              ? CSV_EXPORT_PARTIAL_BATCH_DELAY_MS
+              : CSV_EXPORT_BATCH_DELAY_MS;
+          await abortableSleep(delay, signal);
         }
       }
+
+      if (signal.aborted) return;
 
       if (failedVersions.length > 0) {
         if (process.env.NODE_ENV === "development") {
@@ -590,8 +575,11 @@ function CSVExportButton({
       }
 
       if (transactions.length === 0) {
-        alert(t("accountUi.exportNoneFailed"));
-        setIsExporting(false);
+        alert(
+          circuitBreaker.isOpen()
+            ? t("accountUi.exportRateLimit")
+            : t("accountUi.exportNoneFailed"),
+        );
         return;
       }
 
@@ -616,8 +604,12 @@ function CSVExportButton({
         total_available: maxTransactions.toString(),
       });
     } catch (error) {
+      if (signal.aborted || isAbortError(error)) {
+        return;
+      }
       console.error("Error exporting transactions:", error);
-      const errorMessage = isRateLimitError(error)
+      const isRateLimit = isCsvExportRateLimitError(error);
+      const errorMessage = isRateLimit
         ? t("accountUi.exportRateLimit")
         : error instanceof Error
           ? t("accountUi.exportErrorDetail", {message: error.message})
@@ -626,11 +618,13 @@ function CSVExportButton({
       logEvent("export_transactions_csv_error", 0, {
         address: address,
         error: error instanceof Error ? error.message : "Unknown error",
-        is_rate_limit: isRateLimitError(error).toString(),
+        is_rate_limit: isRateLimit.toString(),
       });
     } finally {
-      setIsExporting(false);
-      setExportProgress(0);
+      if (!signal.aborted) {
+        setIsExporting(false);
+        setExportProgress(0);
+      }
     }
   };
 

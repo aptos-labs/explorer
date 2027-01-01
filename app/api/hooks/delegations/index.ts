@@ -4,7 +4,10 @@ export type {DelegatorPoolInfo} from "./useGetDelegatedStaking";
 export {useGetDelegatedStaking} from "./useGetDelegatedStaking";
 // Export types
 export type {DelegatedStakingPool} from "./useGetDelegatedStakingPoolList";
-export {useGetDelegatedStakingPoolList} from "./useGetDelegatedStakingPoolList";
+export {
+  useGetDelegatedStakingPool,
+  useGetDelegatedStakingPoolList,
+} from "./useGetDelegatedStakingPoolList";
 export {useGetDelegationNodeCommissionChange} from "./useGetDelegationNodeCommissionChange";
 export {useGetDelegationNodeInfo} from "./useGetDelegationNodeInfo";
 export type {DelegationState} from "./useGetDelegationState";

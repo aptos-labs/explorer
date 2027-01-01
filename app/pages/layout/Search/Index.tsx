@@ -291,22 +291,27 @@ export default function HeaderSearch({initialSearch}: HeaderSearchProps) {
             return;
           }
         } else if (inputType.is32Hex) {
-          // 32-byte hex (transaction hash or address)
-          // Run txn + address lookups in parallel to avoid blocking address results
-          // behind a potentially-slow transaction lookup (common for 32-byte addresses).
-          const [txnResult, addressResults] = await Promise.all([
-            handleTransaction(normalizedSearchText, sdkV2Client, signal),
-            handleAddress(
+          // 32-byte hex (transaction hash or address). Check transaction hash
+          // first so valid transaction hashes skip 3 guaranteed-404 address/FA/object probes.
+          const txnResult = await handleTransaction(
+            normalizedSearchText,
+            sdkV2Client,
+            signal,
+          );
+          if (signal.aborted) return;
+          if (txnResult) {
+            resultsList.push(txnResult);
+          } else {
+            const addressResults = await handleAddress(
               normalizedSearchText,
               sdkV2Client,
               queryClient,
               networkValue,
               signal,
-            ),
-          ]);
-          if (signal.aborted) return;
-          if (txnResult) resultsList.push(txnResult);
-          resultsList.push(...addressResults);
+            );
+            if (signal.aborted) return;
+            resultsList.push(...addressResults);
+          }
 
           // Coin lookup (fast, no API call)
           const coinResults = handleCoinLookup(

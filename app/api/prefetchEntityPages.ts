@@ -59,6 +59,8 @@ export function prefetchAccountPageData({
   page = 1,
   tab,
 }: PrefetchAccountPageArgs): void {
+  if (typeof window === "undefined") return;
+
   const layout = Promise.all(
     ACCOUNT_LAYOUT_RESOURCE_TYPES.map((resource) =>
       queryClient.prefetchQuery(
@@ -105,6 +107,7 @@ export function prefetchTransactionPageData(
   client: AptosSdkClient,
   networkValue: string,
 ): void {
+  if (typeof window === "undefined") return;
   if (!txnHashOrVersion) return;
   void queryClient.prefetchQuery(
     transactionQueryOptions(txnHashOrVersion, client, networkValue),
@@ -143,8 +146,9 @@ export function loadAccountPagePrefetch(args: {
   tab?: unknown;
 }): {networkName: NetworkName} {
   const search = searchRecord(args.search);
-  const client = getClientFromSearch(search);
   const networkName = getNetworkFromSearch(search);
+  if (typeof window === "undefined") return {networkName};
+  const client = getClientFromSearch(search);
   const networkValue = networks[networkName];
   const address = tryStandardizeRouteAddress(routeParam(args.address));
   const page = Number(search.page) || 1;
@@ -170,8 +174,9 @@ export function loadTransactionPagePrefetch(args: {
   search: unknown;
 }): {networkName: NetworkName} {
   const search = searchRecord(args.search);
-  const client = getClientFromSearch(search);
   const networkName = getNetworkFromSearch(search);
+  if (typeof window === "undefined") return {networkName};
+  const client = getClientFromSearch(search);
   const networkValue = networks[networkName];
   prefetchTransactionPageData(
     args.queryClient,
