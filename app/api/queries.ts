@@ -24,6 +24,10 @@ import {
 } from "./archivalNode";
 import {getTransaction, type ResponseError, withResponseError} from "./client";
 import {toMoveResource} from "./moveResource";
+import {
+  MAX_CONCURRENT_TRANSACTION_FETCHES,
+  runWithTransactionConcurrencyLimit,
+} from "./transactionConcurrency";
 import {getBlockByHeight} from "./v2";
 
 export const ACCOUNT_RESOURCE_TYPE = "0x1::account::Account";
@@ -119,7 +123,12 @@ export function transactionQueryOptions(
 ) {
   return queryOptions<Types.Transaction, ResponseError>({
     queryKey: ["transaction", {txnHashOrVersion}, networkKey],
-    queryFn: () => getTransaction(txnHashOrVersion, client),
+    queryFn: ({signal}) =>
+      runWithTransactionConcurrencyLimit(
+        () => getTransaction(txnHashOrVersion, client),
+        MAX_CONCURRENT_TRANSACTION_FETCHES,
+        signal,
+      ),
     // Committed transactions are immutable; pending transactions still refresh.
     staleTime: (query) =>
       query.state.data?.type === "pending_transaction"

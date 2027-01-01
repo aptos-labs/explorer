@@ -5,6 +5,7 @@ import {
   getTransactionAmount,
   getTransactionCounterparty,
   isMultisigTransaction,
+  parseIndexerActivitiesForBalanceChanges,
   parseRawEventsForBalanceChanges,
   TRANSACTION_BALANCE_CHANGES_QUERY,
 } from "./utils";
@@ -866,5 +867,161 @@ describe("TRANSACTION_BALANCE_CHANGES_QUERY", () => {
     expect(TRANSACTION_BALANCE_CHANGES_QUERY).not.toMatch(
       /\$txn_version:\s*String/,
     );
+  });
+});
+
+// Covers FEAT-TXLIST-003 / FEAT-ACCOUNT-006 — Batched indexer balance-change parsing
+describe("parseIndexerActivitiesForBalanceChanges", () => {
+  const SENDER =
+    "0x0000000000000000000000000000000000000000000000000000000000000aaa";
+  const RECEIVER =
+    "0x0000000000000000000000000000000000000000000000000000000000000bbb";
+  const APT_FA =
+    "0x000000000000000000000000000000000000000000000000000000000000000a";
+  const USDt_METADATA =
+    "0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b";
+
+  it("parses deposits and withdrawals, standardizes short FA IDs (0xa), and preserves event direction", () => {
+    const changes = parseIndexerActivitiesForBalanceChanges(
+      [
+        {
+          transaction_version: 100,
+          amount: "500000000",
+          asset_type: "0xa",
+          owner_address: SENDER,
+          type: "0x1::fungible_asset::Withdraw",
+          metadata: {asset_type: "0xa", decimals: 8, symbol: "APT"},
+        },
+        {
+          transaction_version: 100,
+          amount: "100000000",
+          asset_type: "0xa",
+          owner_address: SENDER,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: {asset_type: "0xa", decimals: 8, symbol: "APT"},
+        },
+        {
+          transaction_version: 100,
+          amount: "400000000",
+          asset_type: "0xa",
+          owner_address: RECEIVER,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: {asset_type: "0xa", decimals: 8, symbol: "APT"},
+        },
+      ],
+      undefined,
+      "mainnet",
+    );
+
+    expect(changes).toHaveLength(3);
+    expect(changes[0]).toMatchObject({
+      address: SENDER,
+      amount: BigInt(-500000000),
+      type: "Withdraw",
+      asset: {id: APT_FA, symbol: "APT", decimals: 8, type: "v2"},
+    });
+    expect(changes[1]).toMatchObject({
+      address: SENDER,
+      amount: BigInt(100000000),
+      type: "Deposit",
+      asset: {id: APT_FA, symbol: "APT", decimals: 8, type: "v2"},
+    });
+    expect(changes[2]).toMatchObject({
+      address: RECEIVER,
+      amount: BigInt(400000000),
+      type: "Deposit",
+      asset: {id: APT_FA, symbol: "APT", decimals: 8, type: "v2"},
+    });
+  });
+
+  it("resolves known tokens from hardcoded/Panora lists and falls back to indexer metadata for unknown tokens", () => {
+    const unknownFa =
+      "0x000000000000000000000000000000000000000000000000000000000000cafe";
+    const changes = parseIndexerActivitiesForBalanceChanges(
+      [
+        {
+          transaction_version: 101,
+          amount: "2500000",
+          asset_type: USDt_METADATA,
+          owner_address: RECEIVER,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: {asset_type: USDt_METADATA, decimals: 6, symbol: "USDt"},
+        },
+        {
+          transaction_version: 101,
+          amount: "100",
+          asset_type: unknownFa,
+          owner_address: RECEIVER,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: {asset_type: unknownFa, decimals: 4, symbol: "CAFE"},
+        },
+        {
+          transaction_version: 101,
+          amount: "50",
+          asset_type: "0x1::aptos_coin::AptosCoin",
+          owner_address: RECEIVER,
+          type: "0x1::coin::DepositEvent",
+          metadata: null,
+        },
+      ],
+      undefined,
+      "mainnet",
+    );
+
+    const usdt = changes.find((c) => c.asset.symbol === "USDt");
+    expect(usdt?.known).toBe(true);
+    expect(usdt?.asset.decimals).toBe(6);
+
+    const cafe = changes.find((c) => c.asset.symbol === "CAFE");
+    expect(cafe?.known).toBe(false);
+    expect(cafe?.asset.decimals).toBe(4);
+
+    const coinApt = changes.find((c) => c.asset.type === "v1");
+    expect(coinApt?.asset.id).toBe(APT_FA);
+    expect(coinApt?.asset.symbol).toBe("APT");
+    expect(coinApt?.amount).toBe(BigInt(50));
+  });
+
+  it("skips non-deposit/withdraw, missing fields, and invalid numeric amounts", () => {
+    const changes = parseIndexerActivitiesForBalanceChanges(
+      [
+        {
+          transaction_version: 102,
+          amount: "not-a-number",
+          asset_type: "0xa",
+          owner_address: RECEIVER,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: null,
+        },
+        {
+          transaction_version: 102,
+          amount: "50",
+          asset_type: "0xa",
+          owner_address: RECEIVER,
+          type: "0x1::fungible_asset::Frozen",
+          metadata: null,
+        },
+        {
+          transaction_version: 102,
+          amount: null,
+          asset_type: null,
+          owner_address: null,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: null,
+        },
+        {
+          transaction_version: 102,
+          amount: "10",
+          asset_type: "",
+          owner_address: RECEIVER,
+          type: "0x1::fungible_asset::Deposit",
+          metadata: null,
+        },
+      ],
+      undefined,
+      "mainnet",
+    );
+
+    expect(changes).toEqual([]);
   });
 });

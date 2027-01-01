@@ -36,7 +36,7 @@ Used by route loaders **and** components. When a route loader pre-fetches data, 
 | `transactionsQueryOptions` | 10 s | *global default* | Latest 25 transactions (scoped by `networkKey`) |
 | `ledgerInfoQueryOptions` | 1 s (configurable param) | *global default* | Caller can pass custom `staleTime` |
 | `blocksQueryOptions` | 5 s | *global default* | Recent 20 blocks (scoped by `networkKey`, bounded to 6 concurrent fetches) |
-| `transactionQueryOptions` | `Infinity` (5 s pending) | 24 h | Immutable once committed (`refetchOnMount: false`); pending txns refresh after 5 s |
+| `transactionQueryOptions` | `Infinity` (5 s pending) | 24 h | Immutable once committed (`refetchOnMount: false`); pending txns refresh after 5 s; capped at 6 concurrent `getTransaction` REST calls (`AbortSignal`-aware) |
 | `blockQueryOptions` | `Infinity` | 24 h | Immutable finalized block (`refetchOnMount: false`) |
 | `accountInfoQueryOptions` | 30 s | *global default* | Account info |
 | `accountResourceQueryOptions` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | Single resource; used for account-page layout probes |
@@ -68,7 +68,8 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 
 | Hook | File | staleTime | gcTime | Overrides | Notes |
 |---|---|---|---|---|---|
-| `useGetTransaction` | `useGetTransaction.ts` | `Infinity` (5 s pending) | 24 h | `refetchOnMount: false`, `refetchOnWindowFocus: false` | Immutable once committed; shares `transactionQueryOptions` with route loader |
+| `useGetTransaction` | `useGetTransaction.ts` | `Infinity` (5 s pending) | 24 h | `refetchOnMount: false`, `refetchOnWindowFocus: false` | Immutable once committed; shares `transactionQueryOptions` with route loader (concurrency capped at 6 with `AbortSignal` cancellation) |
+| `useGetUserTransactionSummaries` | `useGetUserTransactionSummaries.ts` | `Infinity` | 24 h | `refetchOnMount: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, optional `enabled` | Single batched Indexer GraphQL query hydrating `UserTransactionsTable` rows (`user_transactions`, `block_metadata_transactions`, `signatures`, gas + chunked transfer `fungible_asset_activities`); omits edge-case/saturated versions for per-row REST fallback |
 | `useTransactionBalanceChanges` | `Transaction/utils.tsx` | `Infinity` | 24 h | `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Immutable per committed transaction version |
 | `useGetUserTransactionVersions` | `useGetUserTransactionVersions.ts` | 15 s | *global default* | `refetchOnWindowFocus: false`, optional `enabled` | Page 1 runs a single top query without an anchor query |
 | `useGetAccountTransactions` | `useGetAccountTransactions.ts` | 30 s | 5 min | — | Dynamic list |
@@ -288,6 +289,7 @@ Some hooks disable themselves based on network:
 | `useGetValidators` | Not mainnet / testnet | `enabled: false` |
 | `useGetAnalyticsData` | Not mainnet | `enabled: false` |
 | `useGetAccountTransactionHeatmap` | GraphQL indexer unsupported or invalid address | `enabled: false` |
+| `useGetUserTransactionSummaries` | GraphQL indexer unsupported or empty versions list | `enabled: false` (falls back to throttled per-row `useGetTransaction` REST calls) |
 | `useGetANS` | Invalid network or non-`.apt` name / invalid address | `enabled: false` / returns `null` |
 
 ---
