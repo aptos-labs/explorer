@@ -4,12 +4,15 @@
 // FEAT-SEARCH-001 (header search navigation)
 import {describe, expect, it} from "vitest";
 import {
+  ACCOUNT_ANALYTICS_ENABLED,
   getPortfolioUrl,
+  resolveAccountTabRedirect,
   resolveEntityRedirect,
   resolveHeaderSearchNavigation,
   resolveTokenLegacyRedirect,
   resolveValidatorsEnhancedRedirect,
   resolveValidatorsRedirect,
+  rewriteAccountTab,
   rewriteTxnTab,
   rewriteValidatorsTab,
   shouldBlockWalletSubmission,
@@ -186,6 +189,53 @@ describe("FEAT-VALIDATORS-006 — rewriteValidatorsTab", () => {
   it("leaves canonical tabs unchanged", () => {
     expect(rewriteValidatorsTab("all")).toBe("all");
     expect(rewriteValidatorsTab("delegation")).toBe("delegation");
+  });
+});
+
+describe("FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 — rewriteAccountTab & resolveAccountTabRedirect", () => {
+  it("rewrites analytics to transactions while ACCOUNT_ANALYTICS_ENABLED is false", () => {
+    expect(ACCOUNT_ANALYTICS_ENABLED).toBe(false);
+    expect(rewriteAccountTab("analytics")).toBe("transactions");
+  });
+
+  it("leaves active account tabs unchanged", () => {
+    expect(rewriteAccountTab("transactions")).toBe("transactions");
+    expect(rewriteAccountTab("coins")).toBe("coins");
+    expect(rewriteAccountTab("tokens")).toBe("tokens");
+    expect(rewriteAccountTab("resources")).toBe("resources");
+    expect(rewriteAccountTab("modules")).toBe("modules");
+    expect(rewriteAccountTab("multisig")).toBe("multisig");
+    expect(rewriteAccountTab("info")).toBe("info");
+  });
+
+  it("preserves analytics when analyticsEnabled is true", () => {
+    expect(rewriteAccountTab("analytics", true)).toBe("analytics");
+  });
+
+  it("returns redirect target preserving network and other search params for analytics", () => {
+    expect(
+      resolveAccountTabRedirect("analytics", {network: "testnet", page: "2"}),
+    ).toEqual({
+      tab: "transactions",
+      search: {network: "testnet", page: "2"},
+    });
+    expect(resolveAccountTabRedirect("analytics", {})).toEqual({
+      tab: "transactions",
+      search: undefined,
+    });
+    expect(resolveAccountTabRedirect("analytics", undefined)).toEqual({
+      tab: "transactions",
+      search: undefined,
+    });
+  });
+
+  it("returns null when no redirect is needed", () => {
+    expect(
+      resolveAccountTabRedirect("transactions", {network: "mainnet"}),
+    ).toBeNull();
+    expect(
+      resolveAccountTabRedirect("analytics", {network: "mainnet"}, true),
+    ).toBeNull();
   });
 });
 

@@ -10,6 +10,7 @@
 import type {QueryClient} from "@tanstack/react-query";
 import {getGraphqlURI, type NetworkName, networks} from "../lib/constants";
 import {tryStandardizeAddress} from "../utils";
+import {rewriteAccountTab} from "../utils/routeRedirects";
 import type {AptosSdkClient} from "./aptosSdkClient";
 import {getClientFromSearch, getNetworkFromSearch} from "./createClient";
 import {
@@ -74,7 +75,8 @@ export function prefetchAccountPageData({
     aptBalanceQueryOptions(address, client, networkValue),
   );
 
-  const isTransactionsTab = !tab || tab === "transactions";
+  const resolvedTab = tab ? rewriteAccountTab(tab) : undefined;
+  const isTransactionsTab = !resolvedTab || resolvedTab === "transactions";
   if (isTransactionsTab && getGraphqlURI(networkName)) {
     const addr64 = tryStandardizeAddress(address) ?? address;
     const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;

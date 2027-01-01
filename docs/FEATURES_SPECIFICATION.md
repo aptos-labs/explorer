@@ -429,11 +429,13 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 
 | Condition | Tabs |
 |-----------|------|
-| GraphQL on | transactions, coins (Assets), tokens (NFTs), resources, modules, analytics, info |
+| GraphQL on | transactions, coins (Assets), tokens (NFTs), resources, modules, info |
 | GraphQL off | transactions, resources, modules, info |
-| Multisig + GraphQL | transactions, multisig, coins, tokens, resources, modules, analytics, info |
-| Object + GraphQL | transactions, coins, tokens, resources, modules, analytics, info |
+| Multisig + GraphQL | transactions, multisig, coins, tokens, resources, modules, info |
+| Object + GraphQL | transactions, coins, tokens, resources, modules, info |
 | Object − GraphQL | transactions, resources, modules, info |
+
+> **Note:** `analytics` is temporarily omitted from all tab sets while `ACCOUNT_ANALYTICS_ENABLED = false` in `app/utils/routeRedirects.ts` (see `FEAT-ACCOUNT-015`).
 
 ### FEAT-ACCOUNT-006 — Transactions Tab
 
@@ -490,7 +492,8 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 | Aspect | Detail |
 |--------|--------|
 | **Behavior** | `/account/$address` → `/account/$address/transactions`. Same for `/object/$address`. |
-| **Legacy params** | `?tab=` → `/$tab`; `?modulesTab=` on exact 2-segment path → modules route. Network param preserved. |
+| **Legacy params** | `?tab=` → `/$tab`; `?modulesTab=` on exact 2-segment path → modules route. Network and other relevant query params preserved. |
+| **Disabled tab redirect** | While `ACCOUNT_ANALYTICS_ENABLED` is `false`, direct visits to `/account/$address/analytics`, `/object/$address/analytics`, `?tab=analytics`, and `#analytics` redirect to `transactions` while preserving `network` and other query parameters. |
 
 ### FEAT-ACCOUNT-013 — Progressive Account Page Load
 
@@ -515,7 +518,8 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 
 | Aspect | Detail |
 |--------|--------|
-| **Route** | `/account/$address/analytics` and `/object/$address/analytics`. Included in GraphQL-enabled tab sets before `info`; direct URL visits on non-GraphQL networks display an indexer-unavailable empty state. |
+| **Status** | **Temporarily disabled** (`ACCOUNT_ANALYTICS_ENABLED = false` in `app/utils/routeRedirects.ts`) while upstream loading issues are resolved. Hidden from account/object tab bars, never mounted or queried, and direct `/account/$address/analytics`, `/object/$address/analytics`, `?tab=analytics`, and `#analytics` URLs redirect to `transactions` (preserving `network` and other search params). The `AnalyticsTab` component tree and tests remain intact for re-enabling later. |
+| **Route** | `/account/$address/analytics` and `/object/$address/analytics` (currently redirect to `transactions` while `ACCOUNT_ANALYTICS_ENABLED = false`). When enabled, included in GraphQL-enabled tab sets before `info`; direct URL visits on non-GraphQL networks display an indexer-unavailable empty state. |
 | **Sub-tabs** | Secondary `StyledTabs` bar inside `AnalyticsTab` with 4 sub-tabs, defaulting to **Transaction Heatmap** (`heatmap`): **Transaction Heatmap** (`heatmap`), **Top Modules / dApps** (`modules`), **Top Counterparties** (`counterparties`), and **Gas & Activity** (`gas`). Non-default sub-tabs are code-split via `React.lazy` + `Suspense` so `chart.js` and breakdown UIs never load until selected. |
 | **Data fetching** | `AnalyticsTab` is code-split via `React.lazy` + `Suspense` (`AnalyticsTabSkeleton`) behind a post-hydration client mount guard in `AccountTabs` (preventing React `#419` SSR hydration errors), and `useGetAccountTransactionHeatmap` is never prefetched in route loaders—it runs only when the Analytics tab is mounted. A single shared batched GraphQL query fetches recent `account_transactions` with `user_transaction` metadata (`timestamp`, `sender`, `entry_function_*`) and bounded `fungible_asset_activities` (gas fee + counterparty events) in 2 aliased pages of 100 per batch, up to 5 batches / 1,000 transactions via keyset cursor (`transaction_version < $cursor`), with a 10 s per-batch timeout and 8 s follow-up wall-clock budget, cached in React Query (`staleTime: 10 min`, `gcTime: 1 h`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false`, `refetchOnMount: false`). Stops early for smaller accounts; rejects cleanly on `AbortSignal` without poisoning cache; gracefully retains partial data if a follow-up batch fails or times out; displays a clear `SamplingNoticeBanner` (`truncatedNotice` / `partialErrorNotice`) across all sub-tabs when capped. |
 | **Transaction Heatmap** | 7-row (Sun–Sat) × week-column calendar grid supporting **Last 365 Days** (default) or any calendar year present in the account's sampled history (leap-year safe). Respects the user's `timestampTimeZone` setting (UTC or local). Dynamic 5-level intensity scale (0–4) with quantile thresholds and Aptos light/dark color ramps, localized month & weekday labels, hover/focus floating tooltip, clickable day selection + live readout, keyboard arrow/`Home`/`End` cell navigation, intensity legend, and 4 `StatTile` KPIs (Transactions, Active Days, Peak Day, Longest Streak). |
@@ -1587,9 +1591,10 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Transaction/cctp/parseCctpEvents.test.ts` | FEAT-TXN-009 (CCTP DepositForBurn / MintAndWithdraw event parsing) |
 | `app/pages/Transaction/cctp/cctpScan.test.ts` | FEAT-TXN-009 (WormholeScan transfer link helper) |
 | `app/pages/Transaction/confidentialAsset/parseConfidentialAssetEvents.test.ts` | FEAT-TXN-009 (confidential asset event and payload parsing) |
-| `app/pages/Account/hooks/useAccountTabValues.test.ts` | FEAT-ACCOUNT-005 (tab set computation: all GraphQL/object/multisig combos, invariants) |
+| `app/pages/Account/hooks/useAccountTabValues.test.ts` | FEAT-ACCOUNT-005 (tab set computation: all GraphQL/object/multisig combos, analytics temporarily disabled by default + re-enable flag, invariants) |
 | `app/api/hooks/useGetAccountTransactionHeatmap.test.ts` | FEAT-ACCOUNT-015 (indexer timestamp/entry-function/gas/counterparty parsing, batched keyset GraphQL queries, bounded pagination, deduplication, abort safety, partial-error degradation, React Query cache policy) |
-| `app/pages/Account/Tabs.test.tsx` | FEAT-ACCOUNT-015 (React.lazy + Suspense code-splitting for AnalyticsTab, no query on non-analytics tabs, cached revisit across tab switches) |
+| `app/pages/Account/Tabs.test.tsx` | FEAT-ACCOUNT-015 (disabled Account Analytics tab hidden from tab bar & never mounts/queries; re-enabled React.lazy + Suspense code-splitting, cached revisit, SSR skeleton) |
+| `app/utils/accountTabRoutes.test.ts` | FEAT-ACCOUNT-012 / FEAT-ACCOUNT-015 (direct `/account/$address/analytics`, `/object/$address/analytics`, and `?tab=analytics` redirect to `transactions` preserving search params) |
 | `app/pages/Account/Tabs/AnalyticsTab/heatmapUtils.test.ts` | FEAT-ACCOUNT-015 (timezone date bucketing, leap years, quantile intensity scaling, rolling 365-day & year grids, streaks, peak day) |
 | `app/pages/Account/Tabs/AnalyticsTab/analyticsUtils.test.ts` | FEAT-ACCOUNT-015 (Top Modules / dApps aggregation & branding enrichment, Top Counterparties directional counts & shares, Gas & Activity rolling/year series, account vs transaction gas source fallback, adaptive APT formatting) |
 | `app/pages/Account/Tabs/AnalyticsTab/AnalyticsTab.test.tsx` | FEAT-ACCOUNT-015 (Analytics tab & all 4 sub-tabs: Transaction Heatmap, Top Modules / dApps, Top Counterparties, Gas & Activity — unsupported network, loading, error/retry, empty states, KPIs, calendar cells, keyboard nav, charts, bounded sampling disclosure) |

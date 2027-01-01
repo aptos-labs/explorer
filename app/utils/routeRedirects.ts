@@ -43,6 +43,51 @@ export function rewriteValidatorsTab(tab: string): string {
   return tab === LEGACY_VALIDATORS_ENHANCED_DELEGATION_TAB ? "delegation" : tab;
 }
 
+/**
+ * Temporarily disable the Account / Object Analytics tab while upstream
+ * loading issues are resolved. Flip to `true` to re-enable the tab and
+ * direct `/account/:address/analytics` / `/object/:address/analytics` routes.
+ */
+export const ACCOUNT_ANALYTICS_ENABLED: boolean = false;
+
+/**
+ * Rewrite an account or object `$tab` segment to the active tab name.
+ * When `ACCOUNT_ANALYTICS_ENABLED` is `false`, `"analytics"` rewrites to `"transactions"`.
+ */
+export function rewriteAccountTab(
+  tab: string,
+  analyticsEnabled: boolean = ACCOUNT_ANALYTICS_ENABLED,
+): string {
+  if (!analyticsEnabled && tab === "analytics") {
+    return "transactions";
+  }
+  return tab;
+}
+
+/**
+ * Compute redirect target for `/account/$address/$tab` and `/object/$address/$tab`
+ * when the requested tab must be rewritten (e.g. disabled `"analytics"` -> `"transactions"`).
+ * Returns `null` when no redirect is needed.
+ */
+export function resolveAccountTabRedirect(
+  tab: string,
+  search: unknown,
+  analyticsEnabled: boolean = ACCOUNT_ANALYTICS_ENABLED,
+): {tab: string; search: Record<string, unknown> | undefined} | null {
+  const rewritten = rewriteAccountTab(tab, analyticsEnabled);
+  if (rewritten === tab) {
+    return null;
+  }
+  const searchRecord =
+    search && typeof search === "object"
+      ? (search as Record<string, unknown>)
+      : {};
+  return {
+    tab: rewritten,
+    search: Object.keys(searchRecord).length > 0 ? searchRecord : undefined,
+  };
+}
+
 export function resolveEntityRedirect(
   pathname: string,
   search: {tab?: string; modulesTab?: string; network?: string},

@@ -1,11 +1,25 @@
-// Covers FEAT-ACCOUNT-005 — Account tab set computation
+// Covers FEAT-ACCOUNT-005, FEAT-ACCOUNT-015 — Account tab set computation
 import {describe, expect, it} from "vitest";
+import {ACCOUNT_ANALYTICS_ENABLED} from "../../../utils/routeRedirects";
 import {getTabValues} from "./useAccountTabValues";
 
 describe("FEAT-ACCOUNT-005 — getTabValues", () => {
   describe("standard account", () => {
-    it("returns full tabs when GraphQL is supported", () => {
+    it("returns full tabs without analytics while ACCOUNT_ANALYTICS_ENABLED is false", () => {
+      expect(ACCOUNT_ANALYTICS_ENABLED).toBe(false);
       const tabs = getTabValues(true, false, false);
+      expect(tabs).toEqual([
+        "transactions",
+        "coins",
+        "tokens",
+        "resources",
+        "modules",
+        "info",
+      ]);
+    });
+
+    it("includes analytics before info when analyticsEnabled is true", () => {
+      const tabs = getTabValues(true, false, false, true);
       expect(tabs).toEqual([
         "transactions",
         "coins",
@@ -24,8 +38,21 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
   });
 
   describe("multisig account", () => {
-    it("includes multisig tab after transactions when GraphQL on", () => {
+    it("includes multisig tab after transactions without analytics by default when GraphQL on", () => {
       const tabs = getTabValues(true, false, true);
+      expect(tabs).toEqual([
+        "transactions",
+        "multisig",
+        "coins",
+        "tokens",
+        "resources",
+        "modules",
+        "info",
+      ]);
+    });
+
+    it("includes multisig and analytics when GraphQL on and analyticsEnabled is true", () => {
+      const tabs = getTabValues(true, false, true, true);
       expect(tabs).toEqual([
         "transactions",
         "multisig",
@@ -51,8 +78,20 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
   });
 
   describe("object account", () => {
-    it("returns full object tabs when GraphQL on", () => {
+    it("returns full object tabs without analytics by default when GraphQL on", () => {
       const tabs = getTabValues(true, true, false);
+      expect(tabs).toEqual([
+        "transactions",
+        "coins",
+        "tokens",
+        "resources",
+        "modules",
+        "info",
+      ]);
+    });
+
+    it("includes analytics on object tabs when GraphQL on and analyticsEnabled is true", () => {
+      const tabs = getTabValues(true, true, false, true);
       expect(tabs).toEqual([
         "transactions",
         "coins",
@@ -93,10 +132,21 @@ describe("FEAT-ACCOUNT-005 — getTabValues", () => {
       }
     });
 
+    it("never includes analytics by default across any account/object configuration", () => {
+      for (const gql of [true, false]) {
+        for (const obj of [true, false]) {
+          for (const ms of [true, false]) {
+            const tabs = getTabValues(gql, obj, ms);
+            expect(tabs).not.toContain("analytics");
+          }
+        }
+      }
+    });
+
     it("never includes coins, tokens, or analytics without GraphQL", () => {
       for (const obj of [true, false]) {
         for (const ms of [true, false]) {
-          const tabs = getTabValues(false, obj, ms);
+          const tabs = getTabValues(false, obj, ms, true);
           expect(tabs).not.toContain("coins");
           expect(tabs).not.toContain("tokens");
           expect(tabs).not.toContain("analytics");

@@ -201,6 +201,25 @@ describe("buildWebMcpTools", () => {
       expect(r.path).toBe("/account/alice.apt?network=devnet");
     });
 
+    it("omits analytics from open_account tab schema and rewrites tab='analytics' to transactions", async () => {
+      const {navigate, byName} = setup();
+      const schema = byName.open_account.inputSchema as {
+        properties: {tab: {enum: string[]}};
+      };
+      expect(schema.properties.tab.enum).not.toContain("analytics");
+
+      const r = await byName.open_account.execute({
+        address: "0x1",
+        tab: "analytics",
+        network: "testnet",
+      });
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/account/0x1/transactions",
+        search: {network: "testnet"},
+      });
+      expect(r.path).toBe("/account/0x1/transactions?network=testnet");
+    });
+
     it("rejects invalid inputs", async () => {
       const {byName} = setup();
       await expect(

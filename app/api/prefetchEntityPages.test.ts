@@ -151,6 +151,30 @@ describe("prefetchAccountPageData", () => {
     expect(calls).not.toContain("accountResources");
   });
 
+  it("rewrites disabled analytics tab to transactions and never prefetches heatmap", () => {
+    // Covers FEAT-ACCOUNT-015 — disabled analytics tab falls back to transactions
+    const calls: string[] = [];
+    const queryClient = {
+      prefetchQuery: vi.fn((opts: {queryKey: unknown}) => {
+        calls.push(queryKeyName(opts));
+        return Promise.resolve();
+      }),
+    };
+
+    prefetchAccountPageData({
+      queryClient: queryClient as never,
+      address: "0x1",
+      client: {} as never,
+      networkName: "mainnet",
+      networkValue: "https://api.mainnet.aptoslabs.com/v1",
+      tab: "analytics",
+    });
+
+    expect(calls).toContain("accountTxnCount");
+    expect(calls).toContain("accountTxnVersions");
+    expect(calls).not.toContain("accountTransactionHeatmap");
+  });
+
   it("skips indexer prefetches when GraphQL is unavailable", () => {
     const calls: string[] = [];
     const queryClient = {
