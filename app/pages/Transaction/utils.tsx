@@ -1,6 +1,10 @@
 import {useQuery} from "@tanstack/react-query";
 import type {Types} from "~/types/aptos";
 import type {CoinDescription} from "../../api/hooks/useGetCoinList";
+import {
+  type IndexerTransferActivity,
+  toBigIntOrNull,
+} from "../../api/hooks/useGetUserTransactionSummaries";
 import {TransactionTypeName} from "../../components/TransactionType";
 import {getHardCodedCoins} from "../../data";
 import {useNetworkValue, useSdkV2Client} from "../../global-config";
@@ -846,6 +850,68 @@ export function parseRawEventsForBalanceChanges(
         logoUrl: "https://assets.panora.exchange/tokens/aptos/APT.svg",
       });
     }
+  }
+
+  return changes;
+}
+
+/**
+ * Convert non-gas `fungible_asset_activities` rows from a batched indexer query
+ * into the same `BalanceChange[]` shape produced by `parseRawEventsForBalanceChanges`
+ * so `TokenTransferDisplay` renders verified token transfers without fetching
+ * fullnode REST events/changes per row.
+ */
+export function parseIndexerActivitiesForBalanceChanges(
+  activities: readonly IndexerTransferActivity[],
+  coinData: CoinDescription[] | undefined,
+  networkName?: NetworkName,
+): BalanceChange[] {
+  const changes: BalanceChange[] = [];
+
+  for (const activity of activities) {
+    const activityType = activity.type ?? "";
+    const isDeposit = /Deposit(?:Event)?$/i.test(activityType);
+    const isWithdraw = !isDeposit && /Withdraw(?:Event)?$/i.test(activityType);
+    if (!isDeposit && !isWithdraw) {
+      continue;
+    }
+
+    const ownerAddress = tryStandardizeAddress(activity.owner_address ?? "");
+    if (!ownerAddress) {
+      continue;
+    }
+
+    const rawAmount = toBigIntOrNull(activity.amount);
+    if (rawAmount === null) {
+      continue;
+    }
+
+    const assetType = activity.asset_type?.trim();
+    if (!assetType) {
+      continue;
+    }
+
+    const entry = findCoinData(coinData, assetType, networkName);
+    const rawId = entry?.faAddress ?? entry?.tokenAddress ?? assetType;
+    const assetId = rawId.includes("::")
+      ? rawId
+      : (tryStandardizeAddress(rawId) ?? rawId);
+
+    changes.push({
+      address: ownerAddress,
+      amount: isDeposit ? rawAmount : -rawAmount,
+      type: isDeposit ? "Deposit" : "Withdraw",
+      asset: {
+        decimals: entry?.decimals ?? activity.metadata?.decimals ?? 8,
+        symbol: entry?.symbol ?? activity.metadata?.symbol ?? "FA",
+        type: assetType.includes("::") ? "v1" : "v2",
+        id: assetId,
+      },
+      known: entry !== undefined,
+      isInPanoraTokenList: entry?.isInPanoraTokenList,
+      isBanned: entry?.isBanned,
+      logoUrl: entry?.logoUrl,
+    });
   }
 
   return changes;

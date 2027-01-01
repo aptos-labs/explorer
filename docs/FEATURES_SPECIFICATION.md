@@ -178,6 +178,7 @@ Both search surfaces share their input tokens (placeholder, helper text, debounc
 | **System rows** | Genesis, block metadata, state checkpoint, block epilogue, and validator transactions (`isSystemTransaction`) show a muted "— System —" placeholder with an explainer tooltip in otherwise-empty Sender / Sent To / Function / Amount cells. User and pending transactions never show it. |
 | **Pagination** | Cursor-based pagination with start param. |
 | **Virtualization** | Uses `@tanstack/react-virtual` via `VirtualizedTableBody` when row count > 20. |
+| **Batched hydration** | `UserTransactionsTable` (`/transactions?type=user` and `/account/$address/transactions`) hydrates all visible rows in a single Indexer GraphQL query (`useGetUserTransactionSummaries`, `staleTime: Infinity`) when GraphQL is available, falling back individually to concurrency-limited fullnode REST (`MAX_CONCURRENT_TRANSACTION_FETCHES = 6`, `AbortSignal`-aware) for non-GraphQL networks, scripts/multisigs/encrypted payloads, non-FA object transfers, or truncated chunks. |
 
 ---
 
@@ -1622,6 +1623,10 @@ FEAT-TELEMETRY-002 (Vercel Web Analytics) and FEAT-TELEMETRY-003 (Vercel Speed I
 | `app/pages/Account/hooks/useAccountPageLayout.test.ts` | FEAT-ACCOUNT-013 (layout 404s vs hard errors, derived flags), FEAT-ACCOUNT-004 (object redirect gating), FEAT-ACCOUNT-014 (not-found-on-network detection, non-404 errors excluded) |
 | `app/pages/Account/Components/NetworkNotFoundNotice.test.tsx` | FEAT-ACCOUNT-014 (switch buttons list other public networks; switching sets the network and navigates with `search: {network}`) |
 | `app/pages/Transactions/isSystemTransaction.test.ts` | FEAT-TXLIST-003 (system-row placeholder applies to chain-generated types only, never user/pending) |
+| `app/api/transactionConcurrency.test.ts` | FEAT-TXLIST-003 / FEAT-RATELIMIT-002 (`AbortSignal`-aware FIFO concurrency limiter capping parallel `getTransaction` REST calls at 6) |
+| `app/api/hooks/useGetUserTransactionSummaries.test.ts` | FEAT-TXLIST-003 / FEAT-ACCOUNT-006 (batched Indexer GraphQL summary query builder, counterparty/gas/PQ-signature reconstruction, chunk saturation & edge-case REST fallback omission) |
+| `app/pages/Transactions/Components/TokenTransferDisplay.test.tsx` | FEAT-TXLIST-003 / FEAT-ACCOUNT-006 (`TokenTransferDisplay` rendering verified transfers from batched `indexerActivities` and skipping Panora coin-list fetch when empty) |
+| `app/pages/Transactions/UserTransactionsTable.test.tsx` | FEAT-TXLIST-003 / FEAT-ACCOUNT-006 (`UserTransactionsTable` zero-REST batched GraphQL rendering, loading skeletons, per-row REST fallback for omitted/error/non-GraphQL rows, mobile detail dialog) |
 | `app/pages/layout/Search/SearchInput.test.tsx` | FEAT-SEARCH-001 (helper text with ANS tooltip renders without block-in-`<p>` nesting) |
 | `app/pages/Account/utils/accountInfo.test.ts` | FEAT-ACCOUNT-010 (stateless account info: auth key = address, sequence number 0, only when the address holds funds or has sent a transaction; on-chain Account resource wins), FEAT-ACCOUNT-013 (missing Account resource is not a page error) |
 | `app/api/prefetchEntityPages.test.ts` | FEAT-ACCOUNT-013 (layout resources before full resource list, `tab: "modules"` skipping txns/resources, SSR no-op guard), FEAT-TXN-015 (non-blocking transaction prefetch and SSR no-op guard) |

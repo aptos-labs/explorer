@@ -23,6 +23,12 @@ import type {Types} from "~/types/aptos";
 import {getLedgerInfo} from "../../api";
 import {hasFreshPrunedWatermark} from "../../api/archivalNode";
 import {useGetTransaction} from "../../api/hooks/useGetTransaction";
+import {
+  type IndexerTransferActivity,
+  type SummaryCounterparty,
+  useGetUserTransactionSummaries,
+} from "../../api/hooks/useGetUserTransactionSummaries";
+import {useGetIsGraphqlClientSupported} from "../../api/hooks/useGraphqlClient";
 import HashButton, {HashType} from "../../components/HashButton";
 import GasFeeValue from "../../components/IndividualPageContent/ContentValue/GasFeeValue";
 import IntegerValue from "../../components/IndividualPageContent/ContentValue/IntegerValue";
@@ -64,6 +70,8 @@ import {isSystemTransaction} from "./isSystemTransaction";
 type TransactionCellProps = {
   transaction: Types.Transaction;
   address?: string;
+  counterpartyOverride?: SummaryCounterparty;
+  indexerActivities?: IndexerTransferActivity[];
 };
 
 /** Muted placeholder for cells that are structurally empty on system transactions. */
@@ -177,9 +185,11 @@ function TransactionSenderCell({transaction}: TransactionCellProps) {
 
 function TransactionReceiverOrCounterPartyCell({
   transaction,
+  counterpartyOverride,
 }: TransactionCellProps) {
   const {t} = useTranslation();
-  const counterparty = getTransactionCounterparty(transaction);
+  const counterparty =
+    counterpartyOverride ?? getTransactionCounterparty(transaction);
   // TODO: Look into adding a different column for smart contract, so it doesn't get confused with the receiver.
   return (
     <GeneralTableCell>
@@ -231,14 +241,17 @@ function TransactionFunctionCell({transaction}: TransactionCellProps) {
 function TransactionTokenTransfer({
   transaction,
   address,
+  indexerActivities,
 }: {
   transaction: Types.Transaction;
   address?: string;
+  indexerActivities?: IndexerTransferActivity[];
 }) {
   return (
     <TokenTransferDisplay
       transaction={transaction}
       address={address}
+      indexerActivities={indexerActivities}
       emptyFallback={
         isSystemTransaction(transaction) ? <SystemCellPlaceholder /> : undefined
       }
@@ -249,6 +262,7 @@ function TransactionTokenTransfer({
 function TransactionAmountGasCell({
   transaction,
   address,
+  indexerActivities,
 }: TransactionCellProps) {
   const theme = useTheme();
   const {t} = useTranslation();
@@ -256,7 +270,11 @@ function TransactionAmountGasCell({
   return (
     <GeneralTableCell sx={{paddingY: 1}}>
       <Stack sx={{textAlign: "right"}}>
-        <TransactionTokenTransfer transaction={transaction} address={address} />
+        <TransactionTokenTransfer
+          transaction={transaction}
+          address={address}
+          indexerActivities={indexerActivities}
+        />
         <Box sx={{fontSize: 11, color: theme.palette.text.secondary}}>
           {"gas_used" in transaction && "gas_unit_price" in transaction ? (
             <span>
@@ -292,6 +310,8 @@ type TransactionDetailDialogProps = {
   onClose: () => void;
   transaction: Types.Transaction;
   address?: string;
+  counterpartyOverride?: SummaryCounterparty;
+  indexerActivities?: IndexerTransferActivity[];
 };
 
 function TransactionDetailDialog({
@@ -299,6 +319,8 @@ function TransactionDetailDialog({
   onClose,
   transaction,
   address,
+  counterpartyOverride,
+  indexerActivities,
 }: TransactionDetailDialogProps) {
   const {t, locale, timestampTimeZone} = useTranslation();
   const theme = useTheme();
@@ -315,7 +337,8 @@ function TransactionDetailDialog({
           timestampTimeZone,
         )
       : "-";
-  const counterparty = getTransactionCounterparty(transaction);
+  const counterparty =
+    counterpartyOverride ?? getTransactionCounterparty(transaction);
   const sender =
     transaction.type === TransactionTypeName.User
       ? standardizeAddress((transaction as Types.UserTransaction).sender)
@@ -569,6 +592,7 @@ function TransactionDetailDialog({
               <TransactionTokenTransfer
                 transaction={transaction}
                 address={address}
+                indexerActivities={indexerActivities}
               />
             </Box>
           </Box>
@@ -616,9 +640,16 @@ function TransactionDetailDialog({
 type TransactionCardProps = {
   transaction: Types.Transaction;
   address?: string;
+  counterpartyOverride?: SummaryCounterparty;
+  indexerActivities?: IndexerTransferActivity[];
 };
 
-function TransactionCard({transaction, address}: TransactionCardProps) {
+function TransactionCard({
+  transaction,
+  address,
+  counterpartyOverride,
+  indexerActivities,
+}: TransactionCardProps) {
   const {t, locale, timestampTimeZone} = useTranslation();
   const theme = useTheme();
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -632,7 +663,8 @@ function TransactionCard({transaction, address}: TransactionCardProps) {
           timestampTimeZone,
         )
       : "-";
-  const counterparty = getTransactionCounterparty(transaction);
+  const counterparty =
+    counterpartyOverride ?? getTransactionCounterparty(transaction);
 
   const handleClick = () => {
     setDialogOpen(true);
@@ -768,6 +800,7 @@ function TransactionCard({transaction, address}: TransactionCardProps) {
             <TransactionTokenTransfer
               transaction={transaction}
               address={address}
+              indexerActivities={indexerActivities}
             />
             {"gas_used" in transaction && "gas_unit_price" in transaction && (
               <Typography
@@ -793,6 +826,8 @@ function TransactionCard({transaction, address}: TransactionCardProps) {
         onClose={handleDialogClose}
         transaction={transaction}
         address={address}
+        counterpartyOverride={counterpartyOverride}
+        indexerActivities={indexerActivities}
       />
     </>
   );
@@ -813,11 +848,17 @@ const DEFAULT_COLUMNS: TransactionColumn[] = [
 type TransactionRowProps = {
   transaction: Types.Transaction;
   columns: TransactionColumn[];
+  address?: string;
+  counterpartyOverride?: SummaryCounterparty;
+  indexerActivities?: IndexerTransferActivity[];
 };
 
 const TransactionRow = React.memo(function TransactionRow({
   transaction,
   columns,
+  address,
+  counterpartyOverride,
+  indexerActivities,
 }: TransactionRowProps) {
   return (
     <GeneralTableRow
@@ -825,7 +866,15 @@ const TransactionRow = React.memo(function TransactionRow({
     >
       {columns.map((column) => {
         const Cell = TransactionCells[column];
-        return <Cell key={column} transaction={transaction} />;
+        return (
+          <Cell
+            key={column}
+            transaction={transaction}
+            address={address}
+            counterpartyOverride={counterpartyOverride}
+            indexerActivities={indexerActivities}
+          />
+        );
       })}
     </GeneralTableRow>
   );
@@ -1098,12 +1147,39 @@ export function UserTransactionsTable({
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const networkValue = useNetworkValue();
   const aptosClient = useAptosClient();
+  const isGraphqlSupported = useGetIsGraphqlClientSupported();
 
-  // Seed the fullnode's oldest_ledger_version once before mounting a batch of
-  // version rows so historical tables route pruned versions straight to archive
-  // instead of firing a burst of parallel 410s against the fullnode.
+  // Hydrate the entire page in a single batched Indexer GraphQL query instead
+  // of firing 20-25 parallel per-row fullnode REST calls. Rows that require
+  // fullnode-only payloads (e.g. scripts, multisig, encrypted, non-FA object
+  // transfers, or truncated slices) fall back individually to throttled REST.
+  const summariesQuery = useGetUserTransactionSummaries(versions, {
+    enabled: isGraphqlSupported && versions.length > 0,
+  });
+  const waitingForSummaries =
+    isGraphqlSupported &&
+    versions.length > 0 &&
+    summariesQuery.isPending &&
+    !summariesQuery.isError;
+  const summaries =
+    isGraphqlSupported && !summariesQuery.isError
+      ? summariesQuery.data
+      : undefined;
+
+  const fallbackCount = useMemo(() => {
+    if (waitingForSummaries) return 0;
+    return versions.reduce(
+      (count, version) => count + (summaries?.has(version) ? 0 : 1),
+      0,
+    );
+  }, [waitingForSummaries, versions, summaries]);
+
+  // Seed the fullnode's oldest_ledger_version once before mounting multiple
+  // REST fallback rows so historical tables route pruned versions straight to
+  // archive instead of firing parallel 410s against the fullnode.
   const needsWatermarkSeed =
-    versions.length > 1 &&
+    !waitingForSummaries &&
+    fallbackCount > 1 &&
     Boolean(networkValue) &&
     !hasFreshPrunedWatermark(networkValue);
   const watermarkQuery = useQuery({
@@ -1118,11 +1194,17 @@ export function UserTransactionsTable({
   const waitingForWatermark =
     needsWatermarkSeed && watermarkQuery.isPending && !watermarkQuery.isError;
 
-  if ((isLoading && versions.length === 0) || waitingForWatermark) {
+  if (
+    (isLoading && versions.length === 0) ||
+    waitingForSummaries ||
+    waitingForWatermark
+  ) {
+    const skeletonCount =
+      versions.length > 0 ? Math.min(versions.length, 25) : 8;
     if (isMobile) {
       return (
         <Box aria-busy="true" aria-label={t("common.loadingTransactions")}>
-          {Array.from({length: 8}, (_, i) => (
+          {Array.from({length: skeletonCount}, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
             <TransactionCardSkeleton key={i} />
           ))}
@@ -1131,24 +1213,26 @@ export function UserTransactionsTable({
     }
     return (
       <TokenTransferModalProvider>
-        <Table
-          aria-label={t("common.loadingTransactions")}
-          data-entity-type="transaction"
-        >
-          <TableHead>
-            <TableRow>
-              {columns.map((column) => (
-                <TransactionHeaderCell key={column} column={column} />
+        <DataTableShell>
+          <Table
+            aria-label={t("common.loadingTransactions")}
+            data-entity-type="transaction"
+          >
+            <TableHead>
+              <TableRow>
+                {columns.map((column) => (
+                  <TransactionHeaderCell key={column} column={column} />
+                ))}
+              </TableRow>
+            </TableHead>
+            <GeneralTableBody>
+              {Array.from({length: skeletonCount}, (_, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
+                <TransactionRowSkeleton key={i} columnCount={columns.length} />
               ))}
-            </TableRow>
-          </TableHead>
-          <GeneralTableBody>
-            {Array.from({length: 8}, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders
-              <TransactionRowSkeleton key={i} columnCount={columns.length} />
-            ))}
-          </GeneralTableBody>
-        </Table>
+            </GeneralTableBody>
+          </Table>
+        </DataTableShell>
       </TokenTransferModalProvider>
     );
   }
@@ -1158,13 +1242,27 @@ export function UserTransactionsTable({
     return (
       <TokenTransferModalProvider>
         <Box>
-          {versions.map((version) => (
-            <UserTransactionCard
-              key={version}
-              version={version}
-              address={address}
-            />
-          ))}
+          {versions.map((version) => {
+            const summary = summaries?.get(version);
+            if (summary) {
+              return (
+                <TransactionCard
+                  key={version}
+                  transaction={summary.transaction}
+                  address={address}
+                  counterpartyOverride={summary.counterparty}
+                  indexerActivities={summary.transferActivities}
+                />
+              );
+            }
+            return (
+              <UserTransactionCard
+                key={version}
+                version={version}
+                address={address}
+              />
+            );
+          })}
         </Box>
       </TokenTransferModalProvider>
     );
@@ -1187,6 +1285,19 @@ export function UserTransactionsTable({
           </TableHead>
           <GeneralTableBody>
             {versions.map((version) => {
+              const summary = summaries?.get(version);
+              if (summary) {
+                return (
+                  <TransactionRow
+                    key={version}
+                    transaction={summary.transaction}
+                    columns={columns}
+                    address={address}
+                    counterpartyOverride={summary.counterparty}
+                    indexerActivities={summary.transferActivities}
+                  />
+                );
+              }
               return (
                 <UserTransactionRow
                   key={version}
