@@ -1,6 +1,7 @@
 import {Box, CircularProgress, Stack, Typography} from "@mui/material";
+import {useQuery} from "@tanstack/react-query";
 import {useParams} from "@tanstack/react-router";
-import {Fragment, useEffect, useMemo, useState} from "react";
+import {Fragment, useMemo, useState} from "react";
 import type {Current_Token_Datas_V2} from "~/types/aptos";
 import {useGetTokenOwners} from "../../../api/hooks/useGetAccountTokens";
 import HashButton, {HashType} from "../../../components/HashButton";
@@ -14,6 +15,9 @@ import {
   toIpfsUrl,
   toSafeExternalUrl,
 } from "../../utils";
+
+export const TOKEN_METADATA_TIMEOUT_MS = 8_000;
+export const TOKEN_METADATA_STALE_TIME_MS = 10 * 60 * 1000;
 
 function OwnersRow() {
   const params = useParams({strict: false}) as {tokenId?: string};
@@ -57,11 +61,89 @@ function getDisplayUrl(url: string): string {
   return isValidIpfsUrl(url) ? toIpfsDisplayUrl(url) : url;
 }
 
+/**
+ * Fetch external NFT `token_uri` metadata with an 8 s timeout and resolve the
+ * displayable image URL. Returns `null` on HTTP 4xx/5xx or timeout so callers
+ * do not re-request a failing/rate-limited host a second time via `<img src>`.
+ */
+export async function fetchTokenMetadataImageUrl(
+  url: string,
+  signal?: AbortSignal,
+  timeoutMs: number = TOKEN_METADATA_TIMEOUT_MS,
+): Promise<string | null> {
+  if (!url) return null;
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onParentAbort = () => controller.abort();
+
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timeoutId);
+      controller.abort();
+    } else {
+      signal.addEventListener("abort", onParentAbort, {once: true});
+    }
+  }
+
+  try {
+    const response = await fetch(url, {signal: controller.signal});
+    if (!response.ok) {
+      return null;
+    }
+
+    const contentType = response.headers.get("content-type")?.toLowerCase();
+    if (contentType?.startsWith("image/")) {
+      return url;
+    }
+
+    try {
+      const metadata = (await response.json()) as {
+        image?: unknown;
+        animation_url?: unknown;
+      } | null;
+      if (metadata && typeof metadata === "object") {
+        if (typeof metadata.image === "string" && metadata.image) {
+          return getLoadUrl(metadata.image);
+        }
+        if (
+          typeof metadata.animation_url === "string" &&
+          metadata.animation_url
+        ) {
+          return getLoadUrl(metadata.animation_url);
+        }
+      }
+      return url;
+    } catch {
+      // 2xx response was not valid JSON — fall back to loading as direct image.
+      return url;
+    }
+  } catch (error) {
+    if (signal?.aborted) {
+      throw error;
+    }
+    if (timedOut || controller.signal.aborted) {
+      return null;
+    }
+    // Cross-origin image hosts without CORS headers fail fetch() with TypeError
+    // even when <img> can render them directly.
+    return url;
+  } finally {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onParentAbort);
+  }
+}
+
 // TODO: add more contents
 export default function OverviewTab({data}: OverviewTabProps) {
-  const [imageState, setImageState] = useState<ImageState>("loading");
-  const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
-  const [fetchedImageUrl, setFetchedImageUrl] = useState<string | null>(null);
+  const [imageLoad, setImageLoad] = useState<{
+    url: string | null;
+    state: ImageState;
+  }>({url: null, state: "loading"});
 
   const rawUrl = data?.token_uri ?? "";
   const metadataLoadUrl = getLoadUrl(rawUrl);
@@ -85,82 +167,32 @@ export default function OverviewTab({data}: OverviewTabProps) {
     [safeMetadataLoadUrl],
   );
 
+  const shouldFetchMetadata =
+    !looksLikeDirectImage && Boolean(safeMetadataLoadUrl);
+
+  const metadataQuery = useQuery<string | null>({
+    queryKey: ["tokenMetadataImage", safeMetadataLoadUrl],
+    queryFn: ({signal}) =>
+      fetchTokenMetadataImageUrl(safeMetadataLoadUrl ?? "", signal),
+    enabled: shouldFetchMetadata,
+    staleTime: TOKEN_METADATA_STALE_TIME_MS,
+    gcTime: 30 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const isLoadingMetadata = shouldFetchMetadata && metadataQuery.isLoading;
+
   // For direct images, use URL directly; for metadata URLs, use fetched URL
   const resolvedImageUrl = looksLikeDirectImage
     ? safeMetadataLoadUrl
-    : fetchedImageUrl;
+    : (metadataQuery.data ?? null);
   // The fetched metadata JSON is attacker-hosted, so its image field is too
   const safeResolvedImageUrl = toSafeExternalUrl(resolvedImageUrl ?? "");
 
-  // Fetch metadata JSON to extract image URL (only for non-direct images)
-  useEffect(() => {
-    // Skip if it's a direct image URL or not a loadable external URL
-    if (looksLikeDirectImage || !safeMetadataLoadUrl) {
-      return;
-    }
-
-    // Use AbortController for cleanup
-    const controller = new AbortController();
-    let isCancelled = false;
-
-    // Start loading - use a microtask to avoid synchronous setState in effect
-    queueMicrotask(() => {
-      if (!isCancelled) {
-        setIsLoadingMetadata(true);
-        setImageState("loading");
-      }
-    });
-
-    // Try to fetch metadata as JSON
-    fetch(safeMetadataLoadUrl, {signal: controller.signal})
-      .then((response) => {
-        const contentType = response.headers.get("content-type");
-        // If it's JSON, parse it and look for image field
-        if (
-          contentType?.includes("application/json") ||
-          contentType?.includes("text/plain")
-        ) {
-          return response.json();
-        }
-        // If it's an image, use the URL directly
-        if (contentType?.startsWith("image/")) {
-          return {_directImage: true};
-        }
-        // Try parsing as JSON anyway (some servers don't set content-type correctly)
-        return response.json();
-      })
-      .then((metadata) => {
-        if (isCancelled) return;
-        if (metadata._directImage) {
-          setFetchedImageUrl(safeMetadataLoadUrl);
-        } else if (metadata.image) {
-          // Found image field in JSON metadata - normalize it for loading
-          setFetchedImageUrl(getLoadUrl(metadata.image));
-        } else if (metadata.animation_url) {
-          // Some NFTs use animation_url for the media
-          setFetchedImageUrl(getLoadUrl(metadata.animation_url));
-        } else {
-          // No image field found, try using the URL directly
-          setFetchedImageUrl(safeMetadataLoadUrl);
-        }
-      })
-      .catch(() => {
-        // Failed to parse as JSON, try using URL directly as image
-        if (!isCancelled) {
-          setFetchedImageUrl(safeMetadataLoadUrl);
-        }
-      })
-      .finally(() => {
-        if (!isCancelled) {
-          setIsLoadingMetadata(false);
-        }
-      });
-
-    return () => {
-      isCancelled = true;
-      controller.abort();
-    };
-  }, [safeMetadataLoadUrl, looksLikeDirectImage]);
+  const imageState: ImageState =
+    imageLoad.url === safeResolvedImageUrl ? imageLoad.state : "loading";
 
   const showImage = safeResolvedImageUrl !== null && imageState !== "failed";
 
@@ -245,8 +277,18 @@ export default function OverviewTab({data}: OverviewTabProps) {
                       src={safeResolvedImageUrl ?? undefined}
                       alt={data?.token_name}
                       width={150}
-                      onLoad={() => setImageState("loaded")}
-                      onError={() => setImageState("failed")}
+                      onLoad={() =>
+                        setImageLoad({
+                          url: safeResolvedImageUrl,
+                          state: "loaded",
+                        })
+                      }
+                      onError={() =>
+                        setImageLoad({
+                          url: safeResolvedImageUrl,
+                          state: "failed",
+                        })
+                      }
                     />
                   </a>
                 </Box>

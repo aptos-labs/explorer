@@ -33,17 +33,17 @@ Used by route loaders **and** components. When a route loader pre-fetches data, 
 
 | Query factory | staleTime | gcTime | Notes |
 |---|---|---|---|
-| `transactionsQueryOptions` | 10 s | *global default* | Latest 25 transactions |
+| `transactionsQueryOptions` | 10 s | *global default* | Latest 25 transactions (scoped by `networkKey`) |
 | `ledgerInfoQueryOptions` | 1 s (configurable param) | *global default* | Caller can pass custom `staleTime` |
-| `blocksQueryOptions` | 5 s | *global default* | Recent 20 blocks |
+| `blocksQueryOptions` | 5 s | *global default* | Recent 20 blocks (scoped by `networkKey`, bounded to 6 concurrent fetches) |
 | `transactionQueryOptions` | `Infinity` (5 s pending) | 24 h | Immutable once committed (`refetchOnMount: false`); pending txns refresh after 5 s |
 | `blockQueryOptions` | `Infinity` | 24 h | Immutable finalized block (`refetchOnMount: false`) |
 | `accountInfoQueryOptions` | 30 s | *global default* | Account info |
 | `accountResourceQueryOptions` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | Single resource; used for account-page layout probes |
 | `accountResourcesQueryOptions` | 5 min | 1 h | Full resource list — fetched lazily only on the `resources` tab |
 | `aptBalanceQueryOptions` | *global default* | *global default* | `retry: false`; skipped when address is empty |
-| `accountModulesQueryOptions` | 1 min | *global default* | Modules change less frequently |
-| `accountTransactionsQueryOptions` | 10 s | *global default* | Account transaction list |
+| `accountModulesQueryOptions` | 1 min | *global default* | Modules change less frequently (scoped by `networkKey`) |
+| `accountTransactionsQueryOptions` | 10 s | *global default* | Account transaction list (scoped by `networkKey`) |
 
 Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting (guarded to no-op during SSR where the per-request cache is not dehydrated). Account prefetches are **tab-aware**: layout probes (`accountResourceQueryOptions` × 4) + `aptBalance` always prefetch; `accountTxnCount`/`accountTxnVersions` only prefetch on the `transactions` tab; `accountResourcesQueryOptions` only prefetches (after layout settles) on the `resources` tab; `/modules/*` routes pass `tab: "modules"`.
 
@@ -82,7 +82,7 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 | `useGetAccountResource` | `useGetAccountResource.ts` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | `refetchOnWindowFocus: false` | Key delegation target for many hooks |
 | `useGetAccountModules` | `useGetAccountModules.ts` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | `refetchOnWindowFocus: false` | Module code |
 | `useGetAccountModule` | `useGetAccountModule.ts` | 5 min (`Infinity` if `ledgerVersion`) | 1 h (24 h if versioned) | `refetchOnWindowFocus: false` | Single module |
-| `useGetUserTransactionFunctionInfo` | `useUserTransactionFunctionInfo.ts` | 30 min | 24 h | `refetchOnWindowFocus: false`, optional `enabled` | Skipped for Objects, Tokens, and Multisigs |
+| `useGetUserTransactionFunctionInfo` | `useUserTransactionFunctionInfo.ts` | 30 min | 24 h | `refetchOnWindowFocus: false`, optional `enabled` | Skipped while layout is pending, for Objects/Tokens/Multisigs, when `sequence_number === "0"`, and for stateless accounts without sent transactions |
 | `useGetAccountAPTBalance` | `useGetAccountAPTBalance.ts` | *global default* | *global default* | `retry: false`, `enabled: !!address` | APT balance |
 | `useGetProfile` | `useGetProfile.ts` | 10 min | 1 h | `retry: false`, `refetchOnWindowFocus: false` | aptid.xyz profile data (isolated `aptidProfile` query key) |
 
@@ -99,7 +99,7 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 | `useGetCoinList` | `useGetCoinList.ts` | 1 h (1 min degraded) | 24 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, `retry: false`, optional `enabled` | 30 min localStorage cache + 5 min 429 cooldown; lazy in search bars |
 | `useGetCoinMarketData` | `useGetCoinMarketData.ts` | 30 min | 6 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | 20 min per-coin `localStorage` cache + shared CoinGecko 429 cooldown with `useGetPrice`; breaks immediately on 429 with stale fallback |
 | `useGetAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` | FA balances |
-| `useGetAccountNonZeroCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Shared by `BalanceCard` and `CoinsTab` (default when "Show 0 balance" is off) |
+| `useGetAccountNonZeroCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` / `maxPages` | Shared by `BalanceCard` (`maxPages: 1` on non-`coins` tabs; seeds full cache when `<100` rows) and `CoinsTab` (`maxPages: 5`, reuses cached page 1 when expanding) |
 | `useGetAccountCoinCount` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Coin count |
 | `useGetAllAccountCoins` | `useGetAccountCoins.ts` | 10 min | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false`, optional `enabled` | Loaded lazily on `CoinsTab` only when "Show 0 balance" is enabled |
 | `useAccountHasConfidentialStores` | `useAccountHasConfidentialStores.ts` | 5 min | 30 min | `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | Scoped to coins matching the active verification filter; capped at 5 concurrent `/v1/view` calls |
@@ -118,7 +118,7 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 | Hook | File | staleTime | gcTime | localStorage TTL | Notes |
 |---|---|---|---|---|---|
 | `useGetNameFromAddress` | `useGetANS.ts` | 30 min | 1 h | 30 min hit / 5 min miss | Micro-batched (25 ms, max 50 addrs) `BatchAnsNames` GraphQL query (`distinct_on`) + negative miss caching |
-| `useGetAddressFromName` | `useGetANS.ts` | 30 min | 1 h | — | Name → address |
+| `useGetAddressFromName` | `useGetANS.ts` | 30 min | 1 h | — | Name → address (`enabled: normalizedName.endsWith(".apt")`) |
 
 **Constant**: `TTL = 30 * 60 * 1000` (30 min) in `useGetANS.ts`
 
@@ -151,25 +151,20 @@ Account and transaction **detail** route loaders call `prefetchAccountPageData` 
 - `HEATMAP_STALE_TIME = 10 * 60 * 1000` (10 min)
 - `HEATMAP_GC_TIME = 60 * 60 * 1000` (1 h)
 
-### Network & Chain IDs
-
-| Hook / Function | File | staleTime | gcTime | localStorage TTL | Notes |
-|---|---|---|---|---|---|
-| `useGetChainIdAndCache` | `useGetNetworkChainIds.ts` | 1 h | 1 h | 1 h | `refetchOnWindowFocus: false`, `refetchOnMount: false` |
-| `useGetChainIdCached` (plain function) | `useGetNetworkChainIds.ts` | — | — | — | Not a React Query hook; reads localStorage directly |
-
-**Constant**: `TTL = 3600000` (1 h) in `useGetNetworkChainIds.ts`
-
 ### Table Items (Indexer)
 
 | Hook | File | staleTime | gcTime | Notes |
 |---|---|---|---|---|
 | `useGetTableItemsData` | `useGetTableItemData.ts` | `Infinity` | 24 h | Immutable table data — never re-fetched |
-| `useGetTableItemsMetadata` | `useGetTableItemData.ts` | `Infinity` | 24 h | Immutable table metadata — never re-fetched |
+| `useGetTableItemsMetadata` | `useGetTableItemData.ts` | `Infinity` | 24 h | Immutable table metadata — never re-fetched (sorts a copy of `handles` for key stability) |
 
 ### Tokens & NFTs
 
-All token hooks use **global defaults** (30 s stale, 5 min gc) with no overrides:
+| Hook / Query | File | staleTime | gcTime | Overrides | Notes |
+|---|---|---|---|---|---|
+| `tokenMetadataImage` (`useQuery`) | `Token/Tabs/OverviewTab.tsx` | 10 min | 30 min | `retry: false`, `refetchOnWindowFocus: false`, `refetchOnReconnect: false` | External `token_uri` JSON/image resolution with 8 s `AbortController` timeout; skips `<img>` fallback on 4xx/5xx or timeout |
+
+All other token hooks use **global defaults** (30 s stale, 10 min gc) with no overrides:
 
 | Hook | File |
 |---|---|
@@ -239,7 +234,6 @@ All indexer transaction hooks use **global defaults** with no overrides:
 | Data | File | TTL | Key pattern |
 |---|---|---|---|
 | ANS names | `useGetANS.ts` | 30 min | `${networkName}:${address}:name` (network-namespaced positive hit) + 5 min negative miss |
-| Chain IDs | `useGetNetworkChainIds.ts` | 1 h | Per-network chain ID |
 | CoinGecko market data | `useGetCoinMarketData.ts` | 20 min | `aptos-explorer-coingecko-market-v1:<coinGeckoId>` (shares 429 cooldown with `useGetPrice`) |
 | AIPs list | `useGetAIPs.ts` | 2 h (`staleTime: 30 min`) | `aptos-explorer-aips-v1` |
 | Genesis timestamps | `genesisTimestamp.ts` | Immutable (persistent) | `aptos-explorer-genesis-v1:<network>` for immutable networks (`mainnet`, `testnet`, `decibel`, `shelbynet`) |
@@ -294,8 +288,7 @@ Some hooks disable themselves based on network:
 | `useGetValidators` | Not mainnet / testnet | `enabled: false` |
 | `useGetAnalyticsData` | Not mainnet | `enabled: false` |
 | `useGetAccountTransactionHeatmap` | GraphQL indexer unsupported or invalid address | `enabled: false` |
-| `useGetANS` | Invalid network or address | Returns `null` immediately |
-| `useGetChainIdAndCache` | Non-local network | Caches to localStorage |
+| `useGetANS` | Invalid network or non-`.apt` name / invalid address | `enabled: false` / returns `null` |
 
 ---
 

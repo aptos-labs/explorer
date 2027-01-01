@@ -13,7 +13,8 @@ import {mapWithConcurrencyLimit} from "../utils/mapWithConcurrencyLimit";
 import {sortTransactions} from "../utils/utils";
 import type {AptosSdkClient} from "./aptosSdkClient";
 import {seedPrunedWatermarkFromLedgerInfo} from "./archivalNode";
-import {AptosClient} from "./legacyClient";
+import {withResponseError as withClientResponseError} from "./client";
+import type {AptosClient} from "./legacyClient";
 
 // Error wrapper
 export async function withResponseError<T>(promise: Promise<T>): Promise<T> {
@@ -120,13 +121,6 @@ export async function getLedgerInfo(
   return info;
 }
 
-export function getLedgerInfoWithoutResponseError(
-  nodeUrl: string,
-): Promise<Types.IndexResponse> {
-  const client = new AptosClient(nodeUrl);
-  return client.getLedgerInfo();
-}
-
 export function getAccount(
   requestParameters: {address: string},
   client: AptosClient,
@@ -218,7 +212,7 @@ export function view(
     parsedVersion = undefined;
   }
 
-  return client.view(request, parsedVersion);
+  return withClientResponseError(client.view(request, parsedVersion));
 }
 
 export function getTableItem(

@@ -16,6 +16,7 @@ import {
   isRateLimitLike,
 } from "../context/rate-limit/rateLimitEvents";
 import {objectCoreResource, tokenV2Address} from "../lib/constants";
+import {mapWithConcurrencyLimit} from "../utils/mapWithConcurrencyLimit";
 import type {AptosSdkClient} from "./aptosSdkClient";
 import {
   networkNameFromAptosClient,
@@ -37,10 +38,15 @@ export const ACCOUNT_LAYOUT_RESOURCE_TYPES = [
   MULTISIG_ACCOUNT_RESOURCE_TYPE,
 ] as const;
 
+export const BLOCKS_QUERY_CONCURRENCY = 6;
+
 // Transactions list query
-export function transactionsQueryOptions(client: AptosSdkClient) {
+export function transactionsQueryOptions(
+  client: AptosSdkClient,
+  networkKey: string,
+) {
   return queryOptions({
-    queryKey: ["transactions", "latest"],
+    queryKey: ["transactions", "latest", networkKey],
     queryFn: async () => {
       const response = await client.getTransactions({
         options: {limit: 25},
@@ -76,25 +82,29 @@ export function ledgerInfoQueryOptions(
 export function blocksQueryOptions(
   client: AptosSdkClient,
   currentBlockHeight: number,
+  networkKey: string,
 ) {
   return queryOptions({
-    queryKey: ["blocks", currentBlockHeight],
+    queryKey: ["blocks", currentBlockHeight, networkKey],
     queryFn: async () => {
       if (!currentBlockHeight) return [];
 
-      const blockPromises = [];
+      const heights: number[] = [];
       for (let i = 0; i < 20; i++) {
         const height = currentBlockHeight - i;
         if (height >= 0) {
-          blockPromises.push(
-            client.getBlockByHeight({
-              blockHeight: height,
-              options: {withTransactions: false},
-            }),
-          );
+          heights.push(height);
         }
       }
-      return Promise.all(blockPromises);
+      return mapWithConcurrencyLimit(
+        heights,
+        BLOCKS_QUERY_CONCURRENCY,
+        (height) =>
+          client.getBlockByHeight({
+            blockHeight: height,
+            options: {withTransactions: false},
+          }),
+      );
     },
     enabled: currentBlockHeight > 0,
     staleTime: 5 * 1000, // 5 seconds
@@ -257,9 +267,10 @@ export function aptBalanceQueryOptions(
 export function accountModulesQueryOptions(
   address: string,
   client: AptosSdkClient,
+  networkKey: string,
 ) {
   return queryOptions({
-    queryKey: ["accountModules", address],
+    queryKey: ["accountModules", address, networkKey],
     queryFn: async () => {
       try {
         const modules = await client.getAccountModules({
@@ -279,9 +290,10 @@ export function accountModulesQueryOptions(
 export function accountTransactionsQueryOptions(
   address: string,
   client: AptosSdkClient,
+  networkKey: string,
 ) {
   return queryOptions({
-    queryKey: ["accountTransactions", address],
+    queryKey: ["accountTransactions", address, networkKey],
     queryFn: async () => {
       try {
         const transactions = await client.getAccountTransactions({

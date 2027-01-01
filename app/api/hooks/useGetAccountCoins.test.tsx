@@ -157,6 +157,98 @@ describe("FEAT-ACCOUNT-002 / FEAT-ACCOUNT-007 — coin query hooks", () => {
     expect(mockHookQueryIndexer).toHaveBeenCalledTimes(1);
   });
 
+  it("caps non-coins tab fetches to 1 page, seeds full cache when <100 rows, and reuses page 1 when expanding to full scan", async () => {
+    // Case 1: <100 rows on maxPages=1 seeds the full query cache so /coins does 0 extra GQL calls
+    mockHookQueryIndexer.mockResolvedValueOnce({
+      current_fungible_asset_balances: [makeBalance(1), makeBalance(2)],
+    });
+    const smallClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const smallSinglePage = renderHook(
+      () => useGetAccountNonZeroCoins(addr, {maxPages: 1}),
+      {
+        wrapper: ({children}) => (
+          <CoinQueryWrapper client={smallClient}>{children}</CoinQueryWrapper>
+        ),
+      },
+    );
+    await waitFor(() => {
+      expect(smallSinglePage.result.current.data).toHaveLength(2);
+    });
+    expect(mockHookQueryIndexer).toHaveBeenCalledTimes(1);
+
+    const smallFull = renderHook(() => useGetAccountNonZeroCoins(addr), {
+      wrapper: ({children}) => (
+        <CoinQueryWrapper client={smallClient}>{children}</CoinQueryWrapper>
+      ),
+    });
+    await waitFor(() => {
+      expect(smallFull.result.current.data).toHaveLength(2);
+    });
+    expect(mockHookQueryIndexer).toHaveBeenCalledTimes(1);
+
+    // Case 2: >=100 rows on maxPages=1 stops after 1 page, and switching to full scan reuses page 1
+    mockHookQueryIndexer.mockReset();
+    const pageOne = Array.from({length: NON_ZERO_COINS_PAGE_SIZE}, (_, i) =>
+      makeBalance(i),
+    );
+    const pageTwo = [makeBalance(100), makeBalance(101)];
+    mockHookQueryIndexer
+      .mockResolvedValueOnce({current_fungible_asset_balances: pageOne})
+      .mockResolvedValueOnce({current_fungible_asset_balances: pageTwo});
+
+    const whaleClient = new QueryClient({
+      defaultOptions: {queries: {retry: false}},
+    });
+    const whaleSinglePage = renderHook(
+      () => useGetAccountNonZeroCoins(addr, {maxPages: 1}),
+      {
+        wrapper: ({children}) => (
+          <CoinQueryWrapper client={whaleClient}>{children}</CoinQueryWrapper>
+        ),
+      },
+    );
+    await waitFor(() => {
+      expect(whaleSinglePage.result.current.data).toHaveLength(
+        NON_ZERO_COINS_PAGE_SIZE,
+      );
+    });
+    expect(mockHookQueryIndexer).toHaveBeenCalledTimes(1);
+
+    // Switching to /coins (default maxPages=5) starts at offset 100 instead of re-fetching page 0
+    const whaleFull = renderHook(() => useGetAccountNonZeroCoins(addr), {
+      wrapper: ({children}) => (
+        <CoinQueryWrapper client={whaleClient}>{children}</CoinQueryWrapper>
+      ),
+    });
+    await waitFor(() => {
+      expect(whaleFull.result.current.data).toHaveLength(
+        NON_ZERO_COINS_PAGE_SIZE + 2,
+      );
+    });
+    expect(mockHookQueryIndexer).toHaveBeenCalledTimes(2);
+    expect(mockHookQueryIndexer.mock.calls[1][0].query.variables.offset).toBe(
+      NON_ZERO_COINS_PAGE_SIZE,
+    );
+
+    // Returning to a non-coins tab reuses the cached full result with 0 extra GQL calls
+    const whaleBackToTxn = renderHook(
+      () => useGetAccountNonZeroCoins(addr, {maxPages: 1}),
+      {
+        wrapper: ({children}) => (
+          <CoinQueryWrapper client={whaleClient}>{children}</CoinQueryWrapper>
+        ),
+      },
+    );
+    await waitFor(() => {
+      expect(whaleBackToTxn.result.current.data).toHaveLength(
+        NON_ZERO_COINS_PAGE_SIZE + 2,
+      );
+    });
+    expect(mockHookQueryIndexer).toHaveBeenCalledTimes(2);
+  });
+
   it("loads count + paginated coins via useGetAllAccountCoins and single page via useGetAccountCoins", async () => {
     mockHookQueryIndexer
       .mockResolvedValueOnce({

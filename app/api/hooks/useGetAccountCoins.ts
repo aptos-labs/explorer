@@ -1,4 +1,4 @@
-import {useQuery} from "@tanstack/react-query";
+import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {useNetworkValue, useSdkV2Client} from "../../global-config";
 import {tryStandardizeAddress} from "../../utils";
 import type {AptosSdkClient} from "../aptosSdkClient";
@@ -6,9 +6,20 @@ import type {ResponseError} from "../client";
 
 export const NON_ZERO_COINS_PAGE_SIZE = 100;
 export const NON_ZERO_COINS_MAX_PAGES = 5;
+export const NON_ZERO_COINS_STALE_TIME = 10 * 60 * 1000;
 export const ALL_COINS_PAGE_SIZE = 100;
 export const ALL_COINS_MAX_PAGES = 20;
 export const ALL_COINS_CONCURRENCY = 3;
+
+export function getNonZeroCoinsQueryKey(
+  addressKey: string,
+  networkValue: string,
+  maxPages: number = NON_ZERO_COINS_MAX_PAGES,
+) {
+  return maxPages >= NON_ZERO_COINS_MAX_PAGES
+    ? (["nonZeroCoinsQuery", addressKey, networkValue] as const)
+    : (["nonZeroCoinsQuery", addressKey, maxPages, networkValue] as const);
+}
 
 const COINS_QUERY = `
     query CoinsData($owner_address: String, $limit: Int, $offset: Int) {
@@ -163,9 +174,22 @@ export async function fetchAccountNonZeroCoins(
   sdkV2Client: Pick<AptosSdkClient, "queryIndexer">,
   standardizedAddress: string,
   maxPages: number = NON_ZERO_COINS_MAX_PAGES,
+  initialRows?: readonly FaBalance[],
 ): Promise<FaBalance[]> {
-  const balances: FaBalance[] = [];
-  for (let page = 0; page < maxPages; page++) {
+  const balances: FaBalance[] = initialRows ? [...initialRows] : [];
+  if (
+    initialRows &&
+    (initialRows.length === 0 ||
+      initialRows.length % NON_ZERO_COINS_PAGE_SIZE !== 0)
+  ) {
+    return balances;
+  }
+
+  const startPage = initialRows
+    ? Math.floor(initialRows.length / NON_ZERO_COINS_PAGE_SIZE)
+    : 0;
+
+  for (let page = startPage; page < maxPages; page++) {
     const response = await sdkV2Client.queryIndexer<{
       current_fungible_asset_balances: FaBalance[];
     }>({
@@ -189,27 +213,80 @@ export async function fetchAccountNonZeroCoins(
 
 export function useGetAccountNonZeroCoins(
   address: string,
-  options?: {enabled?: boolean},
+  options?: {enabled?: boolean; maxPages?: number},
 ) {
+  const queryClient = useQueryClient();
   const sdkV2Client = useSdkV2Client();
   const standardizedAddress = tryStandardizeAddress(address);
   const networkValue = useNetworkValue();
   const isEnabled = (options?.enabled ?? true) && !!standardizedAddress;
+  const addressKey = standardizedAddress ?? address;
+
+  const requestedMaxPages = Math.max(
+    1,
+    Math.min(
+      options?.maxPages ?? NON_ZERO_COINS_MAX_PAGES,
+      NON_ZERO_COINS_MAX_PAGES,
+    ),
+  );
+  const fullQueryKey = getNonZeroCoinsQueryKey(
+    addressKey,
+    networkValue,
+    NON_ZERO_COINS_MAX_PAGES,
+  );
+  const hasCachedFullData =
+    requestedMaxPages < NON_ZERO_COINS_MAX_PAGES &&
+    queryClient.getQueryData<FaBalance[]>(fullQueryKey) !== undefined;
+  const useFullKey =
+    requestedMaxPages >= NON_ZERO_COINS_MAX_PAGES || hasCachedFullData;
+  const effectiveMaxPages = useFullKey
+    ? NON_ZERO_COINS_MAX_PAGES
+    : requestedMaxPages;
+  const queryKey = getNonZeroCoinsQueryKey(
+    addressKey,
+    networkValue,
+    effectiveMaxPages,
+  );
 
   return useQuery<FaBalance[], ResponseError>({
-    queryKey: [
-      "nonZeroCoinsQuery",
-      standardizedAddress ?? address,
-      networkValue,
-    ],
+    queryKey,
     queryFn: async (): Promise<FaBalance[]> => {
       if (!standardizedAddress) {
         return [];
       }
-      return fetchAccountNonZeroCoins(sdkV2Client, standardizedAddress);
+
+      if (useFullKey) {
+        const singlePageState = queryClient.getQueryState<FaBalance[]>(
+          getNonZeroCoinsQueryKey(addressKey, networkValue, 1),
+        );
+        const freshPageOne =
+          singlePageState?.data &&
+          singlePageState.data.length === NON_ZERO_COINS_PAGE_SIZE &&
+          Date.now() - singlePageState.dataUpdatedAt < NON_ZERO_COINS_STALE_TIME
+            ? singlePageState.data
+            : undefined;
+        return fetchAccountNonZeroCoins(
+          sdkV2Client,
+          standardizedAddress,
+          NON_ZERO_COINS_MAX_PAGES,
+          freshPageOne,
+        );
+      }
+
+      const rows = await fetchAccountNonZeroCoins(
+        sdkV2Client,
+        standardizedAddress,
+        effectiveMaxPages,
+      );
+      // Fewer rows than the capped limit means there are no further pages —
+      // seed the full query key so switching to /coins is an instant cache hit.
+      if (rows.length < effectiveMaxPages * NON_ZERO_COINS_PAGE_SIZE) {
+        queryClient.setQueryData(fullQueryKey, rows);
+      }
+      return rows;
     },
     enabled: isEnabled,
-    staleTime: 10 * 60 * 1000,
+    staleTime: NON_ZERO_COINS_STALE_TIME,
     gcTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,

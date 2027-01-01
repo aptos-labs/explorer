@@ -41,10 +41,10 @@ vi.mock("../../components/StyledTooltip", () => ({
 
 const lightTheme = createTheme(getDesignTokens("light"));
 
-function renderCard(address = "0x1") {
+function renderCard(address = "0x1", isCoinsTab?: boolean) {
   return render(
     <ThemeProvider theme={lightTheme}>
-      <BalanceCard address={address} />
+      <BalanceCard address={address} isCoinsTab={isCoinsTab} />
     </ThemeProvider>,
   );
 }
@@ -153,5 +153,59 @@ describe("FEAT-ACCOUNT-002 — BalanceCard Total Portfolio USD", () => {
     renderCard();
     expect(screen.getByText(/5 APT/)).toBeTruthy();
     expect(screen.queryByText("Total Portfolio")).toBeNull();
+  });
+
+  it("caps eager portfolio pagination to 1 page on non-coins tabs and marks truncated totals with +", () => {
+    mockUseNetworkName.mockReturnValue("mainnet");
+    mockUseGetAccountAPTBalance.mockReturnValue({
+      data: "1000000000",
+      isLoading: false,
+      isPending: false,
+    });
+    mockUseGetAccountPortfolioUsd.mockReturnValue({
+      summary: {
+        totalUsd: 1234.56,
+        pricedAssetCount: 10,
+        eligibleAssetCount: 10,
+        shareByAssetKey: {},
+      },
+      aptPriceUsd: 10,
+      isLoading: false,
+      isError: false,
+      isPartial: true,
+    });
+
+    renderCard("0x1", false);
+    expect(mockUseGetAccountPortfolioUsd).toHaveBeenCalledWith("0x1", {
+      maxPages: 1,
+    });
+    expect(screen.getByText(/\$1,234\.56\+ USD/)).toBeTruthy();
+  });
+
+  it("requests full multi-page portfolio scan on the coins tab", () => {
+    mockUseNetworkName.mockReturnValue("mainnet");
+    mockUseGetAccountAPTBalance.mockReturnValue({
+      data: "1000000000",
+      isLoading: false,
+      isPending: false,
+    });
+    mockUseGetAccountPortfolioUsd.mockReturnValue({
+      summary: {
+        totalUsd: 2500,
+        pricedAssetCount: 12,
+        eligibleAssetCount: 12,
+        shareByAssetKey: {},
+      },
+      aptPriceUsd: 10,
+      isLoading: false,
+      isError: false,
+      isPartial: false,
+    });
+
+    renderCard("0x1", true);
+    expect(mockUseGetAccountPortfolioUsd).toHaveBeenCalledWith("0x1", {
+      maxPages: 5,
+    });
+    expect(screen.getByText(/\$2,500\.00 USD/)).toBeTruthy();
   });
 });

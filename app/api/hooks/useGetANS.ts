@@ -408,6 +408,7 @@ export function useGetAddressFromName(name: string) {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000, // Keep in cache for 1 hour
     refetchOnWindowFocus: false,
+    enabled: normalizedName.endsWith(".apt"),
     queryFn: async (): Promise<string | null> => {
       if (!normalizedName?.endsWith(".apt")) {
         return null;

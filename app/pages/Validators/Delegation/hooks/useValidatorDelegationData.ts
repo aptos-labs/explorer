@@ -12,6 +12,7 @@ import {useWallet} from "../../../../context/wallet-adapter";
 import {
   useAptosClient,
   useNetworkName,
+  useNetworkValue,
 } from "../../../../global-config/GlobalConfig";
 import {addressFromWallet} from "../../../../utils";
 import {
@@ -34,6 +35,7 @@ export interface ValidatorWithExtendedData extends ValidatorData {
 export function useValidatorDelegationData() {
   const aptosClient = useAptosClient();
   const networkName = useNetworkName();
+  const networkValue = useNetworkValue();
   const {validators, isLoading: validatorsLoading} = useGetValidators();
   const {connected, account} = useWallet();
   const {delegatedStakingPools, loading: poolsLoading} =
@@ -88,7 +90,7 @@ export function useValidatorDelegationData() {
   } = useQuery<Types.MoveValue[], ResponseError>({
     queryKey: [
       "validatorCommisionAndState",
-      networkName,
+      networkValue,
       ...validatorAddresses,
     ],
     queryFn: () => {
@@ -139,6 +141,7 @@ export function useValidatorDelegationData() {
       accountAddress,
       validatorAddresses,
       networkName,
+      networkValue,
     ],
     queryFn: () => {
       if (!accountAddress) {

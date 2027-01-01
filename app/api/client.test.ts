@@ -179,5 +179,15 @@ describe("parseRetryAfterHeader & parseRetryAfterMs", () => {
       status: 401,
       message: "Unauthorized",
     });
+
+    const api400 = Object.assign(
+      new Error('Aptos API error 400: {"message":"Move abort 0x1"}'),
+      {status: 400},
+    );
+    await expect(withResponseError(Promise.reject(api400))).rejects.toEqual({
+      type: ResponseErrorType.INVALID_INPUT,
+      message:
+        'Invalid request: Aptos API error 400: {"message":"Move abort 0x1"}',
+    });
   });
 });

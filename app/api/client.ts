@@ -228,9 +228,11 @@ export async function withResponseError<T>(promise: Promise<T>): Promise<T> {
           : {type: ResponseErrorType.TOO_MANY_REQUESTS};
       }
       if (response.status === 400) {
+        const detail =
+          response.statusText || (error instanceof Error ? error.message : "");
         throw {
           type: ResponseErrorType.INVALID_INPUT,
-          message: `Invalid request: ${response.statusText}`,
+          message: detail ? `Invalid request: ${detail}` : "Invalid request",
         };
       }
       if (response.status === 401 || response.status === 403) {

@@ -287,7 +287,7 @@ describe("useGetNameFromAddress batched ANS lookup, caching & deduplication", ()
     errorSpy.mockRestore();
   });
 
-  it("resolves .apt names to standardized addresses via useGetAddressFromName", async () => {
+  it("resolves .apt names to standardized addresses and disables queries for non-.apt inputs", async () => {
     mockGetName.mockResolvedValueOnce({registered_address: "0x1"});
     const client = makeQueryClient();
     const {result} = renderHook(() => useGetAddressFromName("Alice.apt"), {
@@ -301,14 +301,23 @@ describe("useGetNameFromAddress batched ANS lookup, caching & deduplication", ()
         "0x0000000000000000000000000000000000000000000000000000000000000001",
       );
     });
+    expect(mockGetName).toHaveBeenCalledTimes(1);
 
     const nonApt = renderHook(() => useGetAddressFromName("notanans"), {
       wrapper: ({children}) => (
         <TestQueryWrapper client={client}>{children}</TestQueryWrapper>
       ),
     });
-    await waitFor(() => {
-      expect(nonApt.result.current.data).toBeNull();
+    expect(nonApt.result.current.fetchStatus).toBe("idle");
+    expect(nonApt.result.current.data).toBeUndefined();
+
+    const empty = renderHook(() => useGetAddressFromName(""), {
+      wrapper: ({children}) => (
+        <TestQueryWrapper client={client}>{children}</TestQueryWrapper>
+      ),
     });
+    expect(empty.result.current.fetchStatus).toBe("idle");
+    expect(empty.result.current.data).toBeUndefined();
+    expect(mockGetName).toHaveBeenCalledTimes(1);
   });
 });

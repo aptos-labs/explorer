@@ -247,6 +247,15 @@ export default function AccountPage({
             isDeleted={isDeleted}
             isToken={isToken}
             notFoundOnNetwork={notFoundOnNetwork}
+            layoutFetched={layout.isFetched}
+            sequenceNumber={onChainAccountData?.sequence_number}
+            hasSentTransactions={
+              onChainAccountData
+                ? undefined
+                : activity.pending
+                  ? false
+                  : (activity.activity?.hasSentTransactions ?? false)
+            }
           />
         ) : (
           <Stack direction="column" spacing={2} sx={{marginX: 1}}>
@@ -263,7 +272,11 @@ export default function AccountPage({
           marginTop: {md: 0, xs: 2},
         }}
       >
-        {address ? <BalanceCard address={address} /> : <BalanceCardSkeleton />}
+        {address ? (
+          <BalanceCard address={address} isCoinsTab={pathTab === "coins"} />
+        ) : (
+          <BalanceCardSkeleton />
+        )}
       </Grid>
       <Grid
         size={{xs: 12, md: 8, lg: 12}}
