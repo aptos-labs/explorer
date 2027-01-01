@@ -21,6 +21,8 @@ Defined in `app/router.tsx` via `QueryClient.defaultOptions.queries`:
 
 Router navigation preloading (`defaultPreload` in `app/router.tsx`) is set to `false` so hovering across dense transaction/account tables does not trigger bursts of upstream RPC/GraphQL prefetches; route loaders still prefetch non-blockingly on actual navigation.
 
+**SSR dehydration & client hydration (`app/router.tsx`)**: TanStack Router's built-in `dehydrate` / `hydrate` hooks serialize settled, error-free, strictly JSON-serializable server `QueryClient` entries (`shouldDehydrateSsrQuery`, rejecting pending promises, errors, `BigInt`, class instances, and circular references; mutations excluded) and hydrate them directly into the client `QueryClient` before initial render. Routes whose loaders await `ensureQueryData` (such as `/block/:height/:tab`) render with hydrated data on mount without firing a duplicate upstream fetch. Routes with no server-fetched queries omit the hydration payload.
+
 Hooks marked **global default** in the tables below inherit these values. Hooks that explicitly set `staleTime` or `gcTime` override only those fields — all other settings still fall through to these defaults unless also overridden.
 
 ---
@@ -45,7 +47,7 @@ Used by route loaders **and** components. When a route loader pre-fetches data, 
 | `accountModulesQueryOptions` | 1 min | *global default* | Modules change less frequently (scoped by `networkKey`) |
 | `accountTransactionsQueryOptions` | 10 s | *global default* | Account transaction list (scoped by `networkKey`) |
 
-Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting (guarded to no-op during SSR where the per-request cache is not dehydrated). Account prefetches are **tab-aware**: layout probes (`accountResourceQueryOptions` × 4) + `aptBalance` always prefetch; `accountTxnCount`/`accountTxnVersions` only prefetch on the `transactions` tab; `accountResourcesQueryOptions` only prefetches (after layout settles) on the `resources` tab; `/modules/*` routes pass `tab: "modules"`.
+Block detail route loaders (`/block/$height/$tab` via `loadBlockPageData`) await `queryClient.ensureQueryData(blockQueryOptions(...))` so the SSR response dehydrates the finalized block (`staleTime: Infinity`, `refetchOnMount: false`) straight into the client `QueryClient` with zero duplicate fetch on hydration (skipping invalid heights and SSR `network=local`). Account and transaction **detail** route loaders call `prefetchAccountPageData` / `prefetchTransactionPageData` and return without awaiting (guarded to no-op during SSR so account/txn routes do not introduce blocking SSR waterfalls). Account prefetches are **tab-aware**: layout probes (`accountResourceQueryOptions` × 4) + `aptBalance` always prefetch; `accountTxnCount`/`accountTxnVersions` only prefetch on the `transactions` tab; `accountResourcesQueryOptions` only prefetches (after layout settles) on the `resources` tab; `/modules/*` routes pass `tab: "modules"`.
 
 ### Ledger & TPS
 
