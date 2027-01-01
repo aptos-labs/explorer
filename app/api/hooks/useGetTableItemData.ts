@@ -78,7 +78,11 @@ export function useGetTableItemsMetadata(handles: string[]) {
   const isGraphqlSupported = useGetIsGraphqlClientSupported();
 
   return useQuery({
-    queryKey: ["tableItemsMetadata", handles.sort().join(","), networkValue],
+    queryKey: [
+      "tableItemsMetadata",
+      [...handles].sort().join(","),
+      networkValue,
+    ],
     queryFn: () =>
       client.queryIndexer<TableItemsMetadataResponse>({
         query: {

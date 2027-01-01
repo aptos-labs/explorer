@@ -1,5 +1,5 @@
-import {OpenInNew} from "@mui/icons-material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import OpenInNew from "@mui/icons-material/OpenInNew";
 import {
   Box,
   FormControl,
@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import {useState} from "react";
 import {useGetAccountAPTBalance} from "../../api/hooks/useGetAccountAPTBalance";
+import {NON_ZERO_COINS_MAX_PAGES} from "../../api/hooks/useGetAccountCoins";
 import {Card} from "../../components/Card";
 import {getFormattedBalanceStr} from "../../components/IndividualPageContent/ContentValue/CurrencyValue";
 import {BalanceCardSkeleton} from "../../components/PageLoadSkeletons";
@@ -26,6 +27,8 @@ import {useGetAccountPortfolioUsd} from "./hooks/useGetAccountPortfolioUsd";
 
 type BalanceCardProps = {
   address: string;
+  /** True when the account Assets (`coins`) tab is active; non-coins tabs cap eager portfolio pagination to 1 page. */
+  isCoinsTab?: boolean;
 };
 
 type PortfolioProvider = "lightscan" | "yieldai";
@@ -44,12 +47,17 @@ const portfolioProviders: Record<
   },
 };
 
-export default function BalanceCard({address}: BalanceCardProps) {
+export default function BalanceCard({
+  address,
+  isCoinsTab = false,
+}: BalanceCardProps) {
   const {t, locale, formatNumber, formatInteger} = useTranslation();
   const theme = useTheme();
   const balance = useGetAccountAPTBalance(address);
   const networkName = useNetworkName();
-  const portfolio = useGetAccountPortfolioUsd(address);
+  const portfolio = useGetAccountPortfolioUsd(address, {
+    maxPages: isCoinsTab ? NON_ZERO_COINS_MAX_PAGES : 1,
+  });
   const price = portfolio.aptPriceUsd;
   const [portfolioProvider, setPortfolioProvider] =
     useState<PortfolioProvider>("yieldai");
@@ -205,8 +213,8 @@ export default function BalanceCard({address}: BalanceCardProps) {
                   {formatNumber(totalPortfolioUsd, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
-                  })}{" "}
-                  {t("common.usd")}
+                  })}
+                  {portfolio.isPartial ? "+" : ""} {t("common.usd")}
                 </Typography>
                 <Typography
                   color={theme.palette.text.secondary}

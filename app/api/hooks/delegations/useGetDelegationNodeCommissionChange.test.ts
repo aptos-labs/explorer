@@ -15,8 +15,11 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: (options: unknown) => useQueryMock(options),
 }));
 
+const mockClient = {id: "client"};
+
 vi.mock("../../../global-config", () => ({
-  useAptosClient: () => ({id: "client"}),
+  useAptosClient: () => mockClient,
+  useNetworkValue: () => "https://api.mainnet.aptoslabs.com/v1",
 }));
 
 vi.mock("../..", () => ({
@@ -36,16 +39,24 @@ describe("useGetDelegationNodeCommissionChange", () => {
     );
   });
 
-  it("enables the query when the validator address is present", () => {
+  it("enables the query and keys by networkValue instead of the client instance", () => {
     useQueryMock.mockClear();
-    renderHook(() =>
-      useGetDelegationNodeCommissionChange({
-        validatorAddress:
-          "0x890c86c19974b98594a4e5cd7b0b3a69af1b30afc78853a0c11e882801497320",
+    const validatorAddress =
+      "0x890c86c19974b98594a4e5cd7b0b3a69af1b30afc78853a0c11e882801497320";
+    renderHook(() => useGetDelegationNodeCommissionChange({validatorAddress}));
+    expect(useQueryMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enabled: true,
+        queryKey: [
+          "validatorCommissionChange",
+          "https://api.mainnet.aptoslabs.com/v1",
+          validatorAddress,
+        ],
       }),
     );
-    expect(useQueryMock).toHaveBeenCalledWith(
-      expect.objectContaining({enabled: true}),
-    );
+    const firstCallOptions = useQueryMock.mock.calls[0]?.[0] as
+      | {queryKey: unknown[]}
+      | undefined;
+    expect(firstCallOptions?.queryKey).not.toContain(mockClient);
   });
 });

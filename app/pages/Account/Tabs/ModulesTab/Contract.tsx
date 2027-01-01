@@ -207,6 +207,9 @@ function getErrorMessage(error: unknown, t: TFunction = englishT): string {
     if ("message" in errorObj && typeof errorObj.message === "string") {
       return errorObj.message;
     }
+    if ("type" in errorObj && typeof errorObj.type === "string") {
+      return errorObj.type;
+    }
   }
   return t("contract.unknownError");
 }

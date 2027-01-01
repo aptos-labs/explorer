@@ -15,7 +15,7 @@ import {translateNetworkName, useTranslation} from "../../i18n";
 import {truncateAddress} from "../../utils";
 import {getAccountTabHeadLabel} from "./accountTabLabels";
 import NetworkNotFoundNotice from "./Components/NetworkNotFoundNotice";
-import {useIsDaaAccount} from "./hooks/useIsDaaAccount";
+import {shouldProbeDaaAccount, useIsDaaAccount} from "./hooks/useIsDaaAccount";
 
 type AccountTitleProps = {
   address: string;
@@ -29,6 +29,12 @@ type AccountTitleProps = {
   isToken?: boolean;
   /** Address has no resources at all on the current network */
   notFoundOnNetwork?: boolean;
+  /** True once layout resource probes have settled */
+  layoutFetched?: boolean;
+  /** On-chain `0x1::account::Account.sequence_number` when available */
+  sequenceNumber?: string;
+  /** For stateless accounts without an Account resource, whether any sent txn exists */
+  hasSentTransactions?: boolean;
 };
 
 export default function AccountTitle({
@@ -40,15 +46,22 @@ export default function AccountTitle({
   pathTab,
   isDeleted = false,
   notFoundOnNetwork = false,
+  layoutFetched,
+  sequenceNumber,
+  hasSentTransactions,
 }: AccountTitleProps) {
   const {t} = useTranslation();
   const isDAA = useIsDaaAccount(address, {
-    enabled:
-      Boolean(address) &&
-      !notFoundOnNetwork &&
-      !isMultisig &&
-      !isToken &&
-      !isObject,
+    enabled: shouldProbeDaaAccount({
+      address,
+      notFoundOnNetwork,
+      isMultisig,
+      isToken,
+      isObject,
+      layoutFetched,
+      sequenceNumber,
+      hasSentTransactions,
+    }),
   });
   const knownBranding = useKnownAddressBranding(address);
   const knownLabel = useKnownAddressName(address);
