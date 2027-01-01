@@ -69,7 +69,7 @@ Chrome (header, nav, footer, skip link), search tokens, settings copy, the in-ap
 
 **Keep i18n working in future changes.** Do not land new user-visible chrome, settings, search, or guide strings as hardcoded English. Add those keys to `app/i18n/messages/en.ts` first, then the same keys in every shipped catalog. Remaining explorer UI keys go in `app/i18n/messages/en/` (and the English barrel) and must be added to every **full-UI** locale (`FULL_UI_LOCALES`; currently every non-English shipped locale). A chrome-only catalog may omit those keys (English fallback). Use `useTranslation()` (`t` / `tList`) and locale-bound `formatNumber` / `formatInteger` / `formatDateTime` instead of ad-hoc `toLocaleString`. Language is selected from the header globe control (`LanguageSelect`, every viewport; shows `AUTO` while the preference is browser default, otherwise a short code for the current catalog) or the hamburger Language item (compact), and from `/settings`; all write immediately to `aptos-explorer-locale`. The picker lists **Browser default** (short code `AUTO`), then English, then other catalogs alphabetically by native name (`LANGUAGE_PICKER_LOCALES`, derived from `LOCALE_META`). Each catalog row shows the native name plus `localeShortLabel` (`EN`, `FR`, `简`, `BR`, `PT`). Do not add country flags to picker rows — languages are not countries, and several catalogs have no single accurate flag.
 
-**When the locale list changes** (add, remove, or rename a catalog), update this section in **`AGENTS.md` in the same PR** — including the shipped-locales table below. Also register the catalog in `SUPPORTED_LOCALES` / `LOCALE_META` (`app/i18n/locales.ts`) and `messageCatalogs` (`app/i18n/messages/index.ts`) plus its lazy loader in `app/i18n/messages/loaders.ts` (only English ships in the initial bundle; every other catalog is a separate chunk fetched when that locale becomes active — never import `messageCatalogs` from client code), add `app/i18n/messages/<id>.ts` (hyphenated ids: `zh-Hant.ts` exports `zhHant`, `pt-PT.ts` exports `ptPT`), extend browser-tag aliases in `app/i18n/detectLocale.ts` when needed, and update `docs/FEATURES_SPECIFICATION.md` (FEAT-I18N-001 / FEAT-SETTINGS-003) plus `CHANGELOG.md`. `app/i18n/agentsLocales.test.ts` fails if the table and `SUPPORTED_LOCALES` diverge.
+**When the locale list changes** (add, remove, or rename a catalog), update this section in **`AGENTS.md` in the same PR** — including the shipped-locales table below. Also register the catalog in `SUPPORTED_LOCALES` / `LOCALE_META` (`app/i18n/locales.ts`) and `messageCatalogs` (`app/i18n/messages/index.ts`) plus its lazy loader in `app/i18n/messages/loaders.ts` (only English ships in the initial bundle; every other catalog is a separate chunk fetched when that locale becomes active — never import `messageCatalogs` from client code), add `app/i18n/messages/<id>.ts` (hyphenated ids: `zh-Hant.ts` exports `zhHant`, `pt-PT.ts` exports `ptPT`), extend browser-tag aliases in `app/i18n/detectLocale.ts` when needed, and update `docs/FEATURES_SPECIFICATION.md` (FEAT-I18N-001 / FEAT-SETTINGS-003). `app/i18n/agentsLocales.test.ts` fails if the table and `SUPPORTED_LOCALES` diverge.
 
 **RTL:** `ar`, `he`, and `ur` set `document.documentElement.dir` to `rtl`. Preserve that metadata.
 
@@ -176,7 +176,6 @@ This repository is often modified by automated agents. The following bar keeps t
 - Run **`pnpm fmt`** and **`pnpm lint`**. If you touched tests or testable logic, run **`pnpm test --run`**.
 - After any **`app/routes/`** edit, ensure **`pnpm routes:generate`** has been run (usually automatic via pre-scripts; commit the updated `app/routeTree.gen.ts` when it changes).
 - **Typecheck** must pass (`pnpm lint` includes `tsc --noEmit`).
-- **`CHANGELOG.md`**: Add an entry under **[Unreleased]** when the change is **user-visible**, **behavior-changing**, or otherwise **worth calling out in release notes** (features, fixes, notable refactors, dependency upgrades that affect the app). Skip churn-only edits (typos, internal-only refactors) unless they matter to operators or contributors—use the existing section style (keep a reasonable level of detail).
 
 ### Vercel and Edge Functions
 
@@ -226,7 +225,6 @@ The explorer maintains a **canonical Features Specification** at **`docs/FEATURE
 ### Documentation drift
 
 - Route, tab, or major behavior changes must stay aligned with **LLM/SEO** artifacts and any user-facing docs the project already maintains for that area (see checklist above).
-- Match **release visibility** in **`CHANGELOG.md`** (see bullet above): if users or deployers would care, document it there in the same PR when practical.
 - **Internationalization**: keep [Internationalization](#internationalization) in this file accurate. Adding, removing, or renaming a locale must update the shipped-locales table here in the same PR (`app/i18n/agentsLocales.test.ts` enforces id/native-name parity with `SUPPORTED_LOCALES`). New chrome, settings, search, or guide copy must go through `app/i18n/messages/` rather than hardcoded English.
 
 ---
@@ -268,7 +266,6 @@ This repository uses a multi-agent workflow with 7 specialized roles. Each role 
 - Write clean, maintainable TypeScript/React code
 - Add inline `// TODO:` comments for follow-up items
 - Create issue files in `.agents/issues/` for bugs discovered
-- Update `CHANGELOG.md` with notable changes
 - Follow existing patterns in the codebase
 
 **Code Style**:
@@ -278,13 +275,11 @@ This repository uses a multi-agent workflow with 7 specialized roles. Each role 
 - 2-space indentation, double quotes, trailing commas (Biome enforced)
 - Default exports for entry points, named exports for shared utilities
 
-**Outputs**: Working code, TODO comments, issue files, CHANGELOG entries
+**Outputs**: Working code, TODO comments, issue files
 
 > **When adding or removing routes/tabs**: Update `public/llms.txt`, `public/llms-full.txt`, and `public/sitemap.xml`. See the [LLM / AI Accessibility](#llm--ai-accessibility) section for the full checklist.
 
-> **CHANGELOG**: For **user-visible** or **release-note-worthy** work (features, fixes, notable behavior changes), add an entry under **`CHANGELOG.md` → [Unreleased]** in the same PR. Use judgment for internal-only churn; see [Quality expectations for AI-generated changes](#quality-expectations-for-ai-generated-changes).
-
-> **When adding, removing, or renaming a locale**: Update the shipped-locales table in this file (see [Internationalization](#internationalization)), plus `SUPPORTED_LOCALES` / `LOCALE_META` / `messageCatalogs` / `app/i18n/messages/loaders.ts`, the catalog file, FEAT-I18N-001 / FEAT-SETTINGS-003, and `CHANGELOG.md`.
+> **When adding, removing, or renaming a locale**: Update the shipped-locales table in this file (see [Internationalization](#internationalization)), plus `SUPPORTED_LOCALES` / `LOCALE_META` / `messageCatalogs` / `app/i18n/messages/loaders.ts`, the catalog file, and FEAT-I18N-001 / FEAT-SETTINGS-003.
 
 > **When adding a named address** (an entry in `app/data/{mainnet,testnet,devnet}/knownAddresses.ts`): Ask the user whether they also want **branding** for that address—specifically an **icon** (site-relative path under `public/address-icons/` or an absolute URL) and an optional **short description**—and add them to the matching network’s `knownAddressBranding.ts` (and `aptosFrameworkAddressBranding.ts` when the account is a shared framework address on all networks). Use `iconBadge` only when appropriate (e.g. framework accounts on the Aptos mark).
 
@@ -311,9 +306,8 @@ This repository uses a multi-agent workflow with 7 specialized roles. Each role 
 - [ ] No hardcoded values that should be constants
 - [ ] Accessible (proper ARIA attributes, keyboard navigation)
 - [ ] If routes/tabs were added or changed: `llms.txt`, `llms-full.txt`, and `sitemap.xml` updated
-- [ ] If the PR is user-visible or release-worthy: `CHANGELOG.md` updated under **[Unreleased]**
 - [ ] If a feature was added, changed, or removed: `docs/FEATURES_SPECIFICATION.md` updated with the corresponding `FEAT-*` entry
-- [ ] If a locale was added, removed, or renamed: `AGENTS.md` shipped-locales table, `SUPPORTED_LOCALES` / catalogs, Features Specification, and CHANGELOG updated
+- [ ] If a locale was added, removed, or renamed: `AGENTS.md` shipped-locales table, `SUPPORTED_LOCALES` / catalogs, and Features Specification updated
 - [ ] If Vercel deployment files changed: no new Vercel Edge Functions or Edge Middleware without explicit approval (see [Vercel and Edge Functions](#vercel-and-edge-functions))
 - [ ] If dependencies or the lockfile changed: installs went through Aikido Safe Chain (48h age floor, no skip flag, only `@aptos-labs/*` excluded)
 
@@ -494,8 +488,7 @@ chore(deps): update tanstack-query to v5
 1. Run `pnpm fmt` to format code
 2. Run `pnpm lint` to check for errors
 3. Run `pnpm test --run` if you modified testable code
-4. Update **`CHANGELOG.md`** when the change is notable for users or release notes (see [Quality expectations for AI-generated changes](#quality-expectations-for-ai-generated-changes))
-5. Write a descriptive commit message
+4. Write a descriptive commit message
 
 ---
 
@@ -546,11 +539,11 @@ Environment variables in this repository are a **contract with deployments** (Ve
 
 **Rules for all agents:**
 
-- **Do not rename** an existing env var (e.g. `VITE_APTOS_MAINNET_API_KEY` → `VITE_APTOS_MAINNET_TOKEN`). Add the new name as an additional alias if a rename is truly needed, and keep reading both for at least one release cycle with a deprecation note in `CHANGELOG.md`.
+- **Do not rename** an existing env var (e.g. `VITE_APTOS_MAINNET_API_KEY` → `VITE_APTOS_MAINNET_TOKEN`). Add the new name as an additional alias if a rename is truly needed, and keep reading both for at least one release cycle with a deprecation note in `.env.example` and the PR description.
 - **Do not remove** an env var that the code reads (`import.meta.env.X`, `process.env.X`) unless you have explicit human approval **and** have verified no deployment, CI workflow, `.env.example`, or downstream consumer still sets it. Removing the read site silently turns the deployment's still-set variable into dead config.
 - **Do not remove a hardcoded default that backs an env var** without restoring an equivalent safe default. The env var pattern `import.meta.env.X || "<default>"` is load-bearing: the `||` branch is what keeps the app working when the variable is unset.
 - **When adding a new env var**: document it in `.env.example` with a comment explaining what it controls, declare its TypeScript type in `app/types/declarations.d.ts` if it is `VITE_`-prefixed, and add it to `.github/workflows/ci.yml` if CI needs it.
-- **When you must rename or remove an env var**: search the entire repo (`rg VITE_FOO`, `rg APTOS_FOO`), update `.env.example`, `app/types/declarations.d.ts`, `.github/workflows/*.yml`, `vercel.json`, and any docs in the same PR, **and** call it out under `CHANGELOG.md` → `[Unreleased]` so operators know to update their dashboards.
+- **When you must rename or remove an env var**: search the entire repo (`rg VITE_FOO`, `rg APTOS_FOO`), update `.env.example`, `app/types/declarations.d.ts`, `.github/workflows/*.yml`, `vercel.json`, and any docs in the same PR, **and** call it out clearly in the PR description so operators know to update their dashboards.
 
 ### Aikido Safe Chain (required for every install)
 
@@ -647,7 +640,7 @@ Machine-readable metadata for autonomous agents lives alongside the LLM docs. Ke
 - [ ] **New discovery resource** (anything under `/.well-known/…`): add it to both `Link` response headers in `vercel.json` (the `/` and `/(.*)` entries) and to the Content-Types / Cache-Control block further down. Add a `<url>` entry to `public/sitemap.xml`.
 - [ ] **Content Signals** (`public/robots.txt`): if the `ai-train`, `search`, or `ai-input` defaults change, update the top-level `Content-Signal` line **and** the per-AI-crawler copies (they must agree).
 - [ ] **Markdown negotiation**: SSR (`app/ssr.tsx` / `app/utils/markdownHomeNegotiation.ts`) serves bundled `llms.txt` for `Accept: text/markdown` on `/` and `/index.html`. If the canonical markdown source moves, update the bundled import and `app/utils/acceptMarkdown.ts` if parsing rules change.
-- [ ] **Docs + changelog**: add `FEAT-SEO-004` coverage notes to `docs/FEATURES_SPECIFICATION.md` (Appendix B) for new tests, and list user-facing discovery changes under `CHANGELOG.md` → `[Unreleased]`.
+- [ ] **Docs**: add `FEAT-SEO-004` coverage notes to `docs/FEATURES_SPECIFICATION.md` (Appendix B) for new tests.
 
 ---
 

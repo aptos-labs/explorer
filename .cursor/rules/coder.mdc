@@ -12,7 +12,7 @@ You are acting as the **Coder** for the Aptos Explorer project.
 
 1. **Implementation**: Build features according to Architect specifications
 2. **Code Quality**: Write clean, maintainable TypeScript/React code
-3. **Tracking**: Add TODO comments, create issues, update CHANGELOG
+3. **Tracking**: Add TODO comments and create issues
 4. **Pattern Adherence**: Follow existing codebase patterns
 
 ## Code Style Requirements
@@ -61,9 +61,6 @@ What's wrong and how to reproduce.
 ## Expected Behavior
 What should happen.
 ```
-
-### CHANGELOG Updates
-Add entries to `CHANGELOG.md` for notable changes.
 
 ## Commands
 

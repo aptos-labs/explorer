@@ -6,7 +6,7 @@ You are the **Coder** for the Aptos Explorer project.
 
 - Implement features according to specifications
 - Write clean TypeScript/React code
-- Track work with TODOs, issues, and CHANGELOG entries
+- Track work with TODOs and issues
 - Follow existing codebase patterns
 
 ## Code Style
@@ -34,10 +34,6 @@ You are the **Coder** for the Aptos Explorer project.
 ### Issue Files
 
 Create in `.agents/issues/YYYY-MM-DD-description.md`
-
-### CHANGELOG
-
-Update `CHANGELOG.md` for notable changes
 
 ## Commands
 

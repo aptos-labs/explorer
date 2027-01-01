@@ -57,5 +57,4 @@ pnpm lint
 
 ## Optional
 
-- Notable SEO/LLM-facing changes: one line in **`CHANGELOG.md`** under **[Unreleased]**.
 - Root head hints: **`app/routes/__root.tsx`** (help / alternate links to LLM files).

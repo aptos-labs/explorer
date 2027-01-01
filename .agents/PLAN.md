@@ -58,21 +58,19 @@ explorer/
 │       ├── cost-cutter.md
 │       └── modernizer.md
 │
-├── .agents/                               # Shared task management (all tools)
-│   ├── README.md
-│   ├── tasks/
-│   │   ├── backlog.md
-│   │   ├── ready.md
-│   │   ├── in-progress.md
-│   │   ├── review.md
-│   │   └── done.md
-│   ├── issues/
-│   │   └── .gitkeep
-│   └── templates/
-│       ├── task.md
-│       └── issue.md
-│
-└── CHANGELOG.md
+└── .agents/                               # Shared task management (all tools)
+    ├── README.md
+    ├── tasks/
+    │   ├── backlog.md
+    │   ├── ready.md
+    │   ├── in-progress.md
+    │   ├── review.md
+    │   └── done.md
+    ├── issues/
+    │   └── .gitkeep
+    └── templates/
+        ├── task.md
+        └── issue.md
 ```
 
 ## Complete Tool Compatibility
@@ -93,7 +91,7 @@ explorer/
 | Role            | Focus                                    | Key Outputs                         |
 | --------------- | ---------------------------------------- | ----------------------------------- |
 | **Architect**   | Product roadmap, system design, patterns | Architecture docs, task definitions |
-| **Coder**       | Implementation, tracking                 | Code, TODOs, issue files, CHANGELOG |
+| **Coder**       | Implementation, tracking                 | Code, TODOs, issue files            |
 | **Reviewer**    | Style, logic, edge cases, performance    | Review feedback, approval           |
 | **Tester**      | Unit, E2E, visual regression             | Test suites, coverage               |
 | **QA/Auditor**  | Security + performance (balanced)        | Audit reports, fixes                |
@@ -110,5 +108,4 @@ explorer/
 6. Create `.vibe/agents/` with 7 `.toml` files for Mistral Vibe
 7. Create `.opencode/agent/` with 7 `.md` files for OpenCode
 8. Create `.agents/` folder with tasks, issues, and templates
-9. Create `CHANGELOG.md` if not exists
-10. Run `pnpm fmt && pnpm lint`, then commit with descriptive message
+9. Run `pnpm fmt && pnpm lint`, then commit with descriptive message
