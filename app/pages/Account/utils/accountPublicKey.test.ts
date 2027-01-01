@@ -9,6 +9,7 @@ import {
   SigningScheme,
   SigningSchemeInput,
 } from "@aptos-labs/ts-sdk";
+import {MlDsa44PublicKey} from "@aptos-labs/ts-sdk/ml-dsa-44";
 import {SlhDsaSha2128sPublicKey} from "@aptos-labs/ts-sdk/slh-dsa-sha2-128s";
 import {sha3_256} from "@noble/hashes/sha3.js";
 import {describe, expect, it} from "vitest";
@@ -342,6 +343,14 @@ describe("FEAT-ACCOUNT-010 — extractAccountPublicKeyFromSignature & verifyAcco
     const expectedMultiKeyAddress =
       "0x5389dedb78862bd56dfab7458c2ce289d19273207526ac9408b570b995af4bcb";
 
+    // Cross-check the aptos-core vector against @aptos-labs/ts-sdk/ml-dsa-44
+    const vectorSdkAnyPublicKey = new AnyPublicKey(
+      new MlDsa44PublicKey(mlDsa44PublicKeyHex),
+    );
+    expect(vectorSdkAnyPublicKey.authKey().toString()).toBe(
+      expectedSingleKeyAddress,
+    );
+
     for (const rawType of ["ml_dsa44", "ml_dsa_44"]) {
       const verified = extractVerifiedAccountPublicKey(
         {
@@ -393,6 +402,72 @@ describe("FEAT-ACCOUNT-010 — extractAccountPublicKeyFromSignature & verifyAcco
         },
       ],
       derivedAuthenticationKey: expectedMultiKeyAddress,
+    });
+
+    // Also verify freshly generated SingleKey & mixed Ed25519 + ML-DSA-44 MultiKey
+    // against @aptos-labs/ts-sdk/ml-dsa-44's authKey()
+    const generatedMlDsa = Account.generate({
+      scheme: SigningSchemeInput.MlDsa44,
+    });
+    const generatedMlDsaRawHex = generatedMlDsa.publicKey.publicKey.toString();
+    expect(
+      extractVerifiedAccountPublicKey(
+        {
+          type: "single_sender",
+          public_key: {type: "ml_dsa_44", value: generatedMlDsaRawHex},
+          signature: {type: "ml_dsa_44", value: "0xabcd"},
+        },
+        generatedMlDsa.accountAddress.toStringLong(),
+      ),
+    ).toEqual({
+      scheme: "Single Key",
+      keys: [
+        {
+          type: "ml_dsa_44",
+          displayType: "ML-DSA-44",
+          value: generatedMlDsaRawHex,
+        },
+      ],
+      derivedAuthenticationKey: generatedMlDsa.accountAddress.toStringLong(),
+    });
+
+    const edAccount = Account.generate({
+      scheme: SigningSchemeInput.Ed25519,
+      legacy: false,
+    });
+    const generatedMultiKey = new MultiKey({
+      publicKeys: [edAccount.publicKey, generatedMlDsa.publicKey],
+      signaturesRequired: 2,
+    });
+    expect(
+      extractVerifiedAccountPublicKey(
+        {
+          type: "multi_key_signature",
+          public_keys: [
+            {type: "ed25519", value: edAccount.publicKey.publicKey.toString()},
+            {type: "ml_dsa44", value: generatedMlDsaRawHex},
+          ],
+          signatures: [],
+          signatures_required: 2,
+        },
+        generatedMultiKey.authKey().toString(),
+      ),
+    ).toEqual({
+      scheme: "MultiKey",
+      threshold: 2,
+      keys: [
+        {
+          type: "ed25519",
+          displayType: "Ed25519",
+          value: edAccount.publicKey.publicKey.toString(),
+        },
+        {
+          type: "ml_dsa44",
+          displayType: "ML-DSA-44",
+          value: generatedMlDsaRawHex,
+        },
+      ],
+      derivedAuthenticationKey: generatedMultiKey.authKey().toString(),
     });
 
     // Exact 1,312-byte length validation: reject 1,311-byte and 1,313-byte payloads
